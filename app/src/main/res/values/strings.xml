@@ -11,4 +11,8 @@
     <string name="login_titulo">Triple Jardines</string>
     <string name="login_subtitulo">Bienvenido a Triple Jardines</string>
     <string name="forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="dashboard_titulo">Resumen del día</string>
+    <string name="dashboard_visitas_hoy">Visitas de hoy</string>
+    <string name="dashboard_pagos_vencidos">Pagos vencidos</string>
+    <string name="dashboard_insumos_bajos">Insumos bajos</string>
 </resources>
