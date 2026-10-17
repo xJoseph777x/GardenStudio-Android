@@ -4,4 +4,11 @@
     <string name="password">Contraseña</string>
     <string name="login">Iniciar Sesión</string>
     <string name="create_account">Crear Cuenta Nueva</string>
+    <string name="login_bienvenida">Bienvenido a Triple Jardines</string>
+    <string name="dashboard">Panel principal</string>
+    <string name="error_login_campos_obligatorios">Usuario y contraseña son obligatorios</string>
+    <string name="error_login_credenciales">Usuario o contraseña incorrectos</string>
+    <string name="login_titulo">Triple Jardines</string>
+    <string name="login_subtitulo">Bienvenido a Triple Jardines</string>
+    <string name="forgot_password">¿Olvidaste tu contraseña?</string>
 </resources>
