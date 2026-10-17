@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">TripleJardines7</string>
+    <string name="email">Email</string>
+    <string name="password">Contraseña</string>
+    <string name="login">Iniciar Sesión</string>
+    <string name="create_account">Crear Cuenta Nueva</string>
 </resources>
