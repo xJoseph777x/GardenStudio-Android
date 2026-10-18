@@ -15,16 +15,20 @@ sealed interface JardinUiState {
     object Error : JardinUiState
 }
 
-class JardinViewModel(private val repository: JardinRepository) : ViewModel() {
+class JardinViewModel(
+    private val repository: JardinRepository,
+    private val clienteId: Int
+) : ViewModel() {
 
     private val _state = MutableLiveData<JardinUiState>(JardinUiState.Loading)
     val state: LiveData<JardinUiState> get() = _state
 
     val isLoading: LiveData<Boolean> = _state.map { it is JardinUiState.Loading }
+    val hasError: LiveData<Boolean> = _state.map { it is JardinUiState.Error }
 
     init {
         viewModelScope.launch {
-            repository.obtenerJardines().fold(
+            repository.obtenerJardines(clienteId).fold(
                 onSuccess = { _state.value = JardinUiState.Success(it) },
                 onFailure = { _state.value = JardinUiState.Error }
             )

@@ -29,6 +29,7 @@ class DashboardViewModel(private val repository: DashboardRepository) : ViewMode
         _state.map { (it as? DashboardUiState.Success)?.resumen?.insumosBajos ?: 0 }
 
     val isLoading: LiveData<Boolean> = _state.map { it is DashboardUiState.Loading }
+    val hasError: LiveData<Boolean> = _state.map { it is DashboardUiState.Error }
 
     init {
         viewModelScope.launch {

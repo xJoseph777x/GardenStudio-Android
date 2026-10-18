@@ -36,12 +36,24 @@
         android:id="@+id/clienteFragment"
         android:name="com.example.triplejardines7.ui.cliente.ClienteFragment"
         android:label="@string/cliente_titulo"
-        tools:layout="@layout/fragment_cliente" />
+        tools:layout="@layout/fragment_cliente">
+
+        <action
+            android:id="@+id/action_cliente_to_jardin"
+            app:destination="@id/jardinFragment" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/jardinFragment"
         android:name="com.example.triplejardines7.ui.jardin.JardinFragment"
         android:label="@string/jardin_titulo"
-        tools:layout="@layout/fragment_jardin" />
+        tools:layout="@layout/fragment_jardin">
+
+        <argument
+            android:name="clienteId"
+            app:argType="integer" />
+
+    </fragment>
 
 </navigation>

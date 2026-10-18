@@ -7,8 +7,10 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.DEFAULT_ARGS_KEY
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.triplejardines7.databinding.FragmentJardinBinding
@@ -86,13 +88,20 @@ class JardinFragment : Fragment() {
         }
     }
 
+    companion object {
+        const val ARG_CLIENTE_ID = "clienteId"
+    }
+
     private object Factory : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             require(modelClass.isAssignableFrom(JardinViewModel::class.java)) {
                 "Clase de ViewModel desconocida: ${modelClass.name}"
             }
-            return JardinViewModel(AppModule.provideJardinRepository()) as T
+            val args = extras[DEFAULT_ARGS_KEY]
+                ?: throw IllegalArgumentException("Faltan argumentos para JardinFragment")
+            val clienteId = args.getInt(ARG_CLIENTE_ID)
+            return JardinViewModel(AppModule.provideJardinRepository(), clienteId) as T
         }
     }
 }

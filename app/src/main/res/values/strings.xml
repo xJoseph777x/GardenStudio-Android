@@ -19,4 +19,6 @@
     <string name="cliente_error_carga">No se pudieron cargar los clientes</string>
     <string name="dashboard_btn_clientes">Ver clientes</string>
     <string name="jardin_titulo">Jardines</string>
+    <string name="jardin_error_carga">No se pudieron cargar los jardines</string>
+    <string name="dashboard_error_carga">No se pudo cargar el resumen del día</string>
 </resources>

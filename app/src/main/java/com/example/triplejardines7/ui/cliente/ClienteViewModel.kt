@@ -7,6 +7,7 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.example.triplejardines7.data.repository.ClienteRepository
 import com.example.triplejardines7.domain.Cliente
+import com.example.triplejardines7.ui.Event
 import kotlinx.coroutines.launch
 
 sealed interface ClienteUiState {
@@ -21,6 +22,14 @@ class ClienteViewModel(private val repository: ClienteRepository) : ViewModel() 
     val state: LiveData<ClienteUiState> get() = _state
 
     val isLoading: LiveData<Boolean> = _state.map { it is ClienteUiState.Loading }
+    val hasError: LiveData<Boolean> = _state.map { it is ClienteUiState.Error }
+
+    private val _navigationEvent = MutableLiveData<Event<Int>>()
+    val navigationEvent: LiveData<Event<Int>> get() = _navigationEvent
+
+    fun onClienteSeleccionado(clienteId: Int) {
+        _navigationEvent.value = Event(clienteId)
+    }
 
     init {
         viewModelScope.launch {

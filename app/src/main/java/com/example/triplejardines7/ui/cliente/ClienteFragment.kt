@@ -5,16 +5,19 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentClienteBinding
 import com.example.triplejardines7.domain.Cliente
 import com.example.triplejardines7.ui.AppModule
+import com.example.triplejardines7.ui.jardin.JardinFragment
 
 class ClienteFragment : Fragment() {
 
@@ -22,7 +25,7 @@ class ClienteFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: ClienteViewModel by viewModels { Factory }
-    private val adapter = ClienteAdapter()
+    private val adapter = ClienteAdapter { viewModel.onClienteSeleccionado(it.id) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -41,20 +44,18 @@ class ClienteFragment : Fragment() {
         binding.rvClientes.layoutManager = LinearLayoutManager(requireContext())
         binding.rvClientes.adapter = adapter
 
-        // El ViewModel no puede traducir el error sin Context: el texto se resuelve aquí.
         viewModel.state.observe(viewLifecycleOwner) { state ->
-            when (state) {
-                is ClienteUiState.Success -> {
-                    adapter.submit(state.clientes)
-                    binding.tvError.visibility = View.GONE
-                }
-                is ClienteUiState.Error -> {
-                    binding.tvError.text = getString(R.string.cliente_error_carga)
-                    binding.tvError.visibility = View.VISIBLE
-                }
-                ClienteUiState.Loading -> {
-                    binding.tvError.visibility = View.GONE
-                }
+            if (state is ClienteUiState.Success) {
+                adapter.submit(state.clientes)
+            }
+        }
+
+        viewModel.navigationEvent.observe(viewLifecycleOwner) { event ->
+            event.getContentIfNotHandled()?.let { clienteId ->
+                findNavController().navigate(
+                    R.id.action_cliente_to_jardin,
+                    bundleOf(JardinFragment.ARG_CLIENTE_ID to clienteId)
+                )
             }
         }
     }
@@ -65,7 +66,9 @@ class ClienteFragment : Fragment() {
         _binding = null
     }
 
-    private class ClienteAdapter : RecyclerView.Adapter<ClienteAdapter.ClienteViewHolder>() {
+    private class ClienteAdapter(
+        private val onClick: (Cliente) -> Unit
+    ) : RecyclerView.Adapter<ClienteAdapter.ClienteViewHolder>() {
 
         private val clientes = mutableListOf<Cliente>()
 
@@ -84,16 +87,17 @@ class ClienteFragment : Fragment() {
         override fun getItemCount(): Int = clientes.size
 
         override fun onBindViewHolder(holder: ClienteViewHolder, position: Int) {
-            holder.bind(clientes[position])
+            holder.bind(clientes[position], onClick)
         }
 
         class ClienteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             private val tvNombre: TextView = itemView.findViewById(android.R.id.text1)
             private val tvTelefono: TextView = itemView.findViewById(android.R.id.text2)
 
-            fun bind(cliente: Cliente) {
+            fun bind(cliente: Cliente, onClick: (Cliente) -> Unit) {
                 tvNombre.text = cliente.nombre
                 tvTelefono.text = cliente.telefono
+                itemView.setOnClickListener { onClick(cliente) }
             }
         }
     }

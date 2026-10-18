@@ -37,6 +37,17 @@
             android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
             tools:visibility="visible" />
 
+        <TextView
+            android:id="@+id/tvError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/jardin_error_carga"
+            android:textColor="?attr/colorError"
+            android:textSize="14sp"
+            android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvJardines"
             android:layout_width="match_parent"
