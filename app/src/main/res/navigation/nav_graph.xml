@@ -19,12 +19,10 @@
 
     </fragment>
 
-    <!-- Destino provisional del Módulo 2; la clase aún no existe. -->
     <fragment
         android:id="@+id/dashboardFragment"
         android:name="com.example.triplejardines7.ui.dashboard.DashboardFragment"
-        android:label="@string/dashboard"
-        tools:ignore="MissingClass">
+        android:label="@string/dashboard">
 
         <action
             android:id="@+id/action_dashboard_to_cliente"

@@ -45,14 +45,11 @@
 |---|---|---|
 | 1. Login | 01, 01b, 02, 03b, 04, 04b | Terminado y commiteado (8f49483, a0af597). El caso de credenciales inválidas no se puede probar: el repositorio temporal siempre devuelve éxito. |
 | 2. Dashboard | 05, 06, 10 | Compila y está commiteado (f795ef8, 756ccce). Con mensaje de error unificado (tarea 10). |
-| 3. Clientes | 07, 09, 11 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). La tarea 09 (navegación a Jardines) está commiteada en 48dfc52; la tarea 11 (filas Material3 y estado vacío) se commitea aparte. |
-| 4. Jardines | 08, 09, 10, 11 | Compila y está commiteado (756ccce, 48dfc52). Las tareas 09 y 10 (jardines por cliente, vista de error unificada) están commiteadas en 48dfc52; la tarea 11 (filas Material3 y estado vacío) se commitea aparte. |
+| 3. Clientes | 07, 09, 11, 12 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). Tarea 09 (navegación a Jardines) en 48dfc52, tarea 11 (filas Material3 y estado vacío) en 859ea3e y tarea 12 (limpieza del aviso `bundleOf`) en el commit "Tarea 12". |
+| 4. Jardines | 08, 09, 10, 11 | Compila y está commiteado (756ccce, 48dfc52). Tareas 09 y 10 (jardines por cliente, vista de error unificada) en 48dfc52 y tarea 11 (filas Material3 y estado vacío) en 859ea3e. |
 
 ## Pendientes y decisiones abiertas
-- **Commits:** la tarea `08-jardines.md`, el movimiento de `tareas/` y el estado de `CONTEXT.md` en el índice (aparece como borrado) siguen sin commitear. Revisar antes de commitear.
 - **Jardines sin cliente:** resuelta en la tarea 09. `Jardin` tiene `clienteId` y el Fragment lo recibe como argumento de navegación desde Clientes. El acceso temporal desde Dashboard se eliminó.
-- **Limpieza de `nav_graph.xml`:** el comentario "la clase aún no existe" en el destino `dashboardFragment` está desactualizado, y también `tools:ignore="MissingClass"`. Va en una tarea de limpieza aparte.
-- **CONTEXT.md:** en "Dependencias entre capas" hay dos líneas que dicen casi lo mismo sobre factories y AppModule. Unificar en una tarea futura.
 
 ## Riesgos conocidos
 - Los ViewModels usan `init { viewModelScope.launch { repo.x().fold(...) } }` sin `try/catch`. Si un repositorio lanza una excepción en lugar de devolver `Result.failure`, el estado se queda en `Loading` y la app se cae. Hoy no ocurre porque los repositorios temporales siempre devuelven éxito.
