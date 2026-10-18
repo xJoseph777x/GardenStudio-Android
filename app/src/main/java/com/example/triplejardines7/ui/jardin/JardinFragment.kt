@@ -11,6 +11,7 @@ import androidx.lifecycle.DEFAULT_ARGS_KEY
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.triplejardines7.R
@@ -47,6 +48,11 @@ class JardinFragment : Fragment() {
             if (state is JardinUiState.Success) {
                 adapter.submit(state.jardines)
             }
+        }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevNuevoJardin.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_jardin_to_jardin_form)
         }
     }
 

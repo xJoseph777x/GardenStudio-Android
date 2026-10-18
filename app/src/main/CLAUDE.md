@@ -39,6 +39,7 @@
 ## Pendientes de borrado (al iniciar la etapa lógica)
 - Dashboard a Clientes (sin marca `TEMPORAL-DISEÑO`): `action_dashboard_to_cliente`, `btnClientes`, `dashboard_btn_clientes` y su listener en `DashboardFragment`. Decidir si se conserva como acceso definitivo.
 - Clientes a Alta de cliente: `action_dev_cliente_to_cliente_form`, `btnDevNuevoCliente`, `dev_btn_nuevo_cliente` y su listener en `ClienteFragment`.
+- Jardines a Alta de jardín: `action_dev_jardin_to_jardin_form`, `btnDevNuevoJardin`, `dev_btn_nuevo_jardin` y su listener en `JardinFragment`.
 
 ## Estado del proyecto (18/10/2026)
 
@@ -46,8 +47,8 @@
 |---|---|---|
 | 1. Login | 01, 01b, 02, 03b, 04, 04b | Terminado y commiteado (8f49483, a0af597). El caso de credenciales inválidas no se puede probar: el repositorio temporal siempre devuelve éxito. |
 | 2. Dashboard | 05, 06, 10 | Compila y está commiteado (f795ef8, 756ccce). Con mensaje de error unificado (tarea 10). |
-| 3. Clientes | 07, 09, 11, 12, 13 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). Tarea 09 (navegación a Jardines) en 48dfc52, tarea 11 (filas Material3 y estado vacío) en 859ea3e y tarea 12 (limpieza del aviso `bundleOf`) en 2bef744 y tarea 13 (alta de cliente en maqueta) en 81d7ce5. |
-| 4. Jardines | 08, 09, 10, 11 | Compila y está commiteado (756ccce, 48dfc52). Tareas 09 y 10 (jardines por cliente, vista de error unificada) en 48dfc52 y tarea 11 (filas Material3 y estado vacío) en 859ea3e. |
+| 3. Clientes | 07, 09, 11, 12, 13 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). Tarea 09 (navegación a Jardines) en 48dfc52, tarea 11 (filas Material3 y estado vacío) en 859ea3e y tarea 12 (limpieza del aviso `bundleOf`) en 2bef744 y tarea 13 (alta de cliente en maqueta) en 81d7ce5. Tarea 14 (scroll en el formulario) sin commitear. |
+| 4. Jardines | 08, 09, 10, 11, 14 | Compila y está commiteado (756ccce, 48dfc52). Tareas 09 y 10 (jardines por cliente, vista de error unificada) en 48dfc52 y tarea 11 (filas Material3 y estado vacío) en 859ea3e. Tarea 14 (alta de jardín en maqueta) sin commitear. |
 
 ## Pendientes y decisiones abiertas
 - **Jardines sin cliente:** resuelta en la tarea 09. `Jardin` tiene `clienteId` y el Fragment lo recibe como argumento de navegación desde Clientes. El acceso temporal desde Dashboard se eliminó.

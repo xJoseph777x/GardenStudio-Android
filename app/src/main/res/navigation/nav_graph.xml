@@ -63,6 +63,17 @@
             android:name="clienteId"
             app:argType="integer" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_jardin_to_jardin_form"
+            app:destination="@id/jardinFormFragment" />
+
     </fragment>
+
+    <fragment
+        android:id="@+id/jardinFormFragment"
+        android:name="com.example.triplejardines7.ui.jardin.JardinFormFragment"
+        android:label="@string/jardin_form_titulo"
+        tools:layout="@layout/fragment_jardin_form" />
 
 </navigation>

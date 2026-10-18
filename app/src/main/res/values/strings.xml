@@ -29,4 +29,10 @@
     <string name="cliente_form_guardar">Guardar</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_nuevo_cliente">Nuevo cliente</string>
+    <string name="jardin_form_titulo">Nuevo jardín</string>
+    <string name="jardin_form_nombre">Nombre</string>
+    <string name="jardin_form_direccion">Dirección</string>
+    <string name="jardin_form_guardar">Guardar</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_nuevo_jardin">Nuevo jardín</string>
 </resources>
