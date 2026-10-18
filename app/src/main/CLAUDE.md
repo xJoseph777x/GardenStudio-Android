@@ -45,8 +45,8 @@
 |---|---|---|
 | 1. Login | 01, 01b, 02, 03b, 04, 04b | Terminado y commiteado (8f49483, a0af597). El caso de credenciales inválidas no se puede probar: el repositorio temporal siempre devuelve éxito. |
 | 2. Dashboard | 05, 06, 10 | Compila y está commiteado (f795ef8, 756ccce). Con mensaje de error unificado (tarea 10). |
-| 3. Clientes | 07, 09 | Compila y está commiteado (52ade9f, 756ccce). La tarea 09 (navegación a Jardines tocando una fila) sin commitear. |
-| 4. Jardines | 08, 09, 10 | Compila y está commiteado (756ccce). La tarea 09 (jardines por cliente vía argumento `clienteId`) sin commitear. Con vista de error unificada (tarea 10). |
+| 3. Clientes | 07, 09, 11 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). La tarea 09 (navegación a Jardines) está commiteada en 48dfc52; la tarea 11 (filas Material3 y estado vacío) se commitea aparte. |
+| 4. Jardines | 08, 09, 10, 11 | Compila y está commiteado (756ccce, 48dfc52). Las tareas 09 y 10 (jardines por cliente, vista de error unificada) están commiteadas en 48dfc52; la tarea 11 (filas Material3 y estado vacío) se commitea aparte. |
 
 ## Pendientes y decisiones abiertas
 - **Commits:** la tarea `08-jardines.md`, el movimiento de `tareas/` y el estado de `CONTEXT.md` en el índice (aparece como borrado) siguen sin commitear. Revisar antes de commitear.
@@ -57,7 +57,6 @@
 ## Riesgos conocidos
 - Los ViewModels usan `init { viewModelScope.launch { repo.x().fold(...) } }` sin `try/catch`. Si un repositorio lanza una excepción en lugar de devolver `Result.failure`, el estado se queda en `Loading` y la app se cae. Hoy no ocurre porque los repositorios temporales siempre devuelven éxito.
 - `RecyclerView` no está declarado en `build.gradle.kts` ni en `libs.versions.toml`. Llega de forma transitiva (`recyclerview:1.1.0` vía `material:1.10.0`). Reportar antes de declararlo.
-- Clientes y Jardines usan `android.R.layout.simple_list_item_2` como fila, no un estilo Material3.
 - Git muestra avisos de "LF will be replaced by CRLF". Son normales en Windows y no indican error.
 
 ## Preferencias del usuario

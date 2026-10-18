@@ -17,8 +17,10 @@
     <string name="dashboard_insumos_bajos">Insumos bajos</string>
     <string name="cliente_titulo">Clientes</string>
     <string name="cliente_error_carga">No se pudieron cargar los clientes</string>
+    <string name="cliente_vacio">Aún no hay clientes</string>
     <string name="dashboard_btn_clientes">Ver clientes</string>
     <string name="jardin_titulo">Jardines</string>
     <string name="jardin_error_carga">No se pudieron cargar los jardines</string>
+    <string name="jardin_vacio">Este cliente aún no tiene jardines</string>
     <string name="dashboard_error_carga">No se pudo cargar el resumen del día</string>
 </resources>

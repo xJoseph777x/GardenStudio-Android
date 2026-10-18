@@ -23,6 +23,8 @@ class ClienteViewModel(private val repository: ClienteRepository) : ViewModel() 
 
     val isLoading: LiveData<Boolean> = _state.map { it is ClienteUiState.Loading }
     val hasError: LiveData<Boolean> = _state.map { it is ClienteUiState.Error }
+    val hasEmpty: LiveData<Boolean> =
+        _state.map { it is ClienteUiState.Success && it.clientes.isEmpty() }
 
     private val _navigationEvent = MutableLiveData<Event<Int>>()
     val navigationEvent: LiveData<Event<Int>> get() = _navigationEvent

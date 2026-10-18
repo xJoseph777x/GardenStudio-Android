@@ -80,7 +80,7 @@ class ClienteFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClienteViewHolder {
             val view = LayoutInflater.from(parent.context)
-                .inflate(android.R.layout.simple_list_item_2, parent, false)
+                .inflate(R.layout.item_cliente, parent, false)
             return ClienteViewHolder(view)
         }
 
@@ -91,8 +91,8 @@ class ClienteFragment : Fragment() {
         }
 
         class ClienteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-            private val tvNombre: TextView = itemView.findViewById(android.R.id.text1)
-            private val tvTelefono: TextView = itemView.findViewById(android.R.id.text2)
+            private val tvNombre: TextView = itemView.findViewById(R.id.tvNombre)
+            private val tvTelefono: TextView = itemView.findViewById(R.id.tvTelefono)
 
             fun bind(cliente: Cliente, onClick: (Cliente) -> Unit) {
                 tvNombre.text = cliente.nombre

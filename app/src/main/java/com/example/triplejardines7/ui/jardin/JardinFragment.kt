@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentJardinBinding
 import com.example.triplejardines7.domain.Jardin
 import com.example.triplejardines7.ui.AppModule
@@ -67,7 +68,7 @@ class JardinFragment : Fragment() {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): JardinViewHolder {
             val view = LayoutInflater.from(parent.context)
-                .inflate(android.R.layout.simple_list_item_2, parent, false)
+                .inflate(R.layout.item_jardin, parent, false)
             return JardinViewHolder(view)
         }
 
@@ -78,8 +79,8 @@ class JardinFragment : Fragment() {
         }
 
         class JardinViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-            private val tvNombre: TextView = itemView.findViewById(android.R.id.text1)
-            private val tvDireccion: TextView = itemView.findViewById(android.R.id.text2)
+            private val tvNombre: TextView = itemView.findViewById(R.id.tvNombre)
+            private val tvDireccion: TextView = itemView.findViewById(R.id.tvDireccion)
 
             fun bind(jardin: Jardin) {
                 tvNombre.text = jardin.nombre

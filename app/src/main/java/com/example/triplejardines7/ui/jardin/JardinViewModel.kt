@@ -25,6 +25,8 @@ class JardinViewModel(
 
     val isLoading: LiveData<Boolean> = _state.map { it is JardinUiState.Loading }
     val hasError: LiveData<Boolean> = _state.map { it is JardinUiState.Error }
+    val hasEmpty: LiveData<Boolean> =
+        _state.map { it is JardinUiState.Success && it.jardines.isEmpty() }
 
     init {
         viewModelScope.launch {
