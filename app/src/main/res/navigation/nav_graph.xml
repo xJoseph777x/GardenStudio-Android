@@ -24,6 +24,18 @@
         android:id="@+id/dashboardFragment"
         android:name="com.example.triplejardines7.ui.dashboard.DashboardFragment"
         android:label="@string/dashboard"
-        tools:ignore="MissingClass" />
+        tools:ignore="MissingClass">
+
+        <action
+            android:id="@+id/action_dashboard_to_cliente"
+            app:destination="@id/clienteFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/clienteFragment"
+        android:name="com.example.triplejardines7.ui.cliente.ClienteFragment"
+        android:label="@string/cliente_titulo"
+        tools:layout="@layout/fragment_cliente" />
 
 </navigation>

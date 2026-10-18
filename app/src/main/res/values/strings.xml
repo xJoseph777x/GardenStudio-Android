@@ -15,4 +15,7 @@
     <string name="dashboard_visitas_hoy">Visitas de hoy</string>
     <string name="dashboard_pagos_vencidos">Pagos vencidos</string>
     <string name="dashboard_insumos_bajos">Insumos bajos</string>
+    <string name="cliente_titulo">Clientes</string>
+    <string name="cliente_error_carga">No se pudieron cargar los clientes</string>
+    <string name="dashboard_btn_clientes">Ver clientes</string>
 </resources>
