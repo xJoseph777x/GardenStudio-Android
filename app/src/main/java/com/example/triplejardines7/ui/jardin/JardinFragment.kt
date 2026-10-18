@@ -1,0 +1,98 @@
+package com.example.triplejardines7.ui.jardin
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.triplejardines7.databinding.FragmentJardinBinding
+import com.example.triplejardines7.domain.Jardin
+import com.example.triplejardines7.ui.AppModule
+
+class JardinFragment : Fragment() {
+
+    private var _binding: FragmentJardinBinding? = null
+    private val binding get() = _binding!!
+
+    private val viewModel: JardinViewModel by viewModels { Factory }
+    private val adapter = JardinAdapter()
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentJardinBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        binding.viewModel = viewModel
+        binding.lifecycleOwner = viewLifecycleOwner
+
+        binding.rvJardines.layoutManager = LinearLayoutManager(requireContext())
+        binding.rvJardines.adapter = adapter
+
+        viewModel.state.observe(viewLifecycleOwner) { state ->
+            if (state is JardinUiState.Success) {
+                adapter.submit(state.jardines)
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        binding.rvJardines.adapter = null
+        _binding = null
+    }
+
+    private class JardinAdapter : RecyclerView.Adapter<JardinAdapter.JardinViewHolder>() {
+
+        private val jardines = mutableListOf<Jardin>()
+
+        fun submit(items: List<Jardin>) {
+            jardines.clear()
+            jardines.addAll(items)
+            notifyDataSetChanged()
+        }
+
+        override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): JardinViewHolder {
+            val view = LayoutInflater.from(parent.context)
+                .inflate(android.R.layout.simple_list_item_2, parent, false)
+            return JardinViewHolder(view)
+        }
+
+        override fun getItemCount(): Int = jardines.size
+
+        override fun onBindViewHolder(holder: JardinViewHolder, position: Int) {
+            holder.bind(jardines[position])
+        }
+
+        class JardinViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+            private val tvNombre: TextView = itemView.findViewById(android.R.id.text1)
+            private val tvDireccion: TextView = itemView.findViewById(android.R.id.text2)
+
+            fun bind(jardin: Jardin) {
+                tvNombre.text = jardin.nombre
+                tvDireccion.text = jardin.direccion
+            }
+        }
+    }
+
+    private object Factory : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            require(modelClass.isAssignableFrom(JardinViewModel::class.java)) {
+                "Clase de ViewModel desconocida: ${modelClass.name}"
+            }
+            return JardinViewModel(AppModule.provideJardinRepository()) as T
+        }
+    }
+}

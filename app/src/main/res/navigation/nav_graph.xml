@@ -38,4 +38,10 @@
         android:label="@string/cliente_titulo"
         tools:layout="@layout/fragment_cliente" />
 
+    <fragment
+        android:id="@+id/jardinFragment"
+        android:name="com.example.triplejardines7.ui.jardin.JardinFragment"
+        android:label="@string/jardin_titulo"
+        tools:layout="@layout/fragment_jardin" />
+
 </navigation>
