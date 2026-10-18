@@ -24,8 +24,9 @@
         android:name="com.example.triplejardines7.ui.dashboard.DashboardFragment"
         android:label="@string/dashboard">
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dashboard_to_cliente"
+            android:id="@+id/action_dev_dashboard_to_cliente"
             app:destination="@id/clienteFragment" />
 
     </fragment>

@@ -37,7 +37,7 @@
 - No inventar propiedades en el ViewModel por adelantado. No crear `BindingAdapter`.
 
 ## Pendientes de borrado (al iniciar la etapa lógica)
-- Dashboard a Clientes (sin marca `TEMPORAL-DISEÑO`): `action_dashboard_to_cliente`, `btnClientes`, `dashboard_btn_clientes` y su listener en `DashboardFragment`. Decidir si se conserva como acceso definitivo.
+- Dashboard a Clientes: `action_dev_dashboard_to_cliente`, `btnDevClientes`, `dev_btn_clientes` y su listener en `DashboardFragment`. Decidido como temporal (antes sin marca).
 - Clientes a Alta de cliente: `action_dev_cliente_to_cliente_form`, `btnDevNuevoCliente`, `dev_btn_nuevo_cliente` y su listener en `ClienteFragment`.
 - Jardines a Alta de jardín: `action_dev_jardin_to_jardin_form`, `btnDevNuevoJardin`, `dev_btn_nuevo_jardin` y su listener en `JardinFragment`.
 

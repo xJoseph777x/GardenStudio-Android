@@ -34,8 +34,9 @@ class DashboardFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        binding.btnClientes.setOnClickListener {
-            findNavController().navigate(R.id.action_dashboard_to_cliente)
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevClientes.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_dashboard_to_cliente)
         }
     }
 

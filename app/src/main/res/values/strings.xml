@@ -18,7 +18,8 @@
     <string name="cliente_titulo">Clientes</string>
     <string name="cliente_error_carga">No se pudieron cargar los clientes</string>
     <string name="cliente_vacio">Aún no hay clientes</string>
-    <string name="dashboard_btn_clientes">Ver clientes</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_clientes">Ver clientes</string>
     <string name="jardin_titulo">Jardines</string>
     <string name="jardin_error_carga">No se pudieron cargar los jardines</string>
     <string name="jardin_vacio">Este cliente aún no tiene jardines</string>
