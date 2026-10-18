@@ -40,7 +40,18 @@
             android:id="@+id/action_cliente_to_jardin"
             app:destination="@id/jardinFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_cliente_to_cliente_form"
+            app:destination="@id/clienteFormFragment" />
+
     </fragment>
+
+    <fragment
+        android:id="@+id/clienteFormFragment"
+        android:name="com.example.triplejardines7.ui.cliente.ClienteFormFragment"
+        android:label="@string/cliente_form_titulo"
+        tools:layout="@layout/fragment_cliente_form" />
 
     <fragment
         android:id="@+id/jardinFragment"

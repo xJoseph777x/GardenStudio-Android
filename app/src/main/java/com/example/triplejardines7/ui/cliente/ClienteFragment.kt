@@ -57,6 +57,11 @@ class ClienteFragment : Fragment() {
                 )
             }
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevNuevoCliente.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_cliente_to_cliente_form)
+        }
     }
 
     override fun onDestroyView() {

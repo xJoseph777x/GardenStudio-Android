@@ -23,4 +23,10 @@
     <string name="jardin_error_carga">No se pudieron cargar los jardines</string>
     <string name="jardin_vacio">Este cliente aún no tiene jardines</string>
     <string name="dashboard_error_carga">No se pudo cargar el resumen del día</string>
+    <string name="cliente_form_titulo">Nuevo cliente</string>
+    <string name="cliente_form_nombre">Nombre</string>
+    <string name="cliente_form_telefono">Teléfono</string>
+    <string name="cliente_form_guardar">Guardar</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_nuevo_cliente">Nuevo cliente</string>
 </resources>
