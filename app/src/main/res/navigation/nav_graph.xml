@@ -39,6 +39,11 @@
             android:id="@+id/action_dev_dashboard_to_insumo"
             app:destination="@id/insumoFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_dashboard_to_visita"
+            app:destination="@id/visitaFragment" />
+
     </fragment>
 
     <fragment
@@ -98,5 +103,11 @@
         android:name="com.example.triplejardines7.ui.insumo.InsumoFragment"
         android:label="@string/insumo_titulo"
         tools:layout="@layout/fragment_insumo" />
+
+    <fragment
+        android:id="@+id/visitaFragment"
+        android:name="com.example.triplejardines7.ui.visita.VisitaFragment"
+        android:label="@string/visita_titulo"
+        tools:layout="@layout/fragment_visita" />
 
 </navigation>

@@ -64,4 +64,9 @@
     <string name="insumo_stock_bajo">Stock bajo</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_inventario">Inventario</string>
+    <string name="visita_titulo">Agenda de visitas</string>
+    <string name="visita_filtro_zona">Zona</string>
+    <string name="visita_reasignar">Reasignar</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_agenda">Agenda</string>
 </resources>
