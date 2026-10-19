@@ -101,4 +101,13 @@
     <string name="pedido_filtro_estado">Estado</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_pedidos">Pedidos</string>
+    <string name="pedido_form_titulo">Nuevo pedido</string>
+    <string name="pedido_form_seccion_cliente">Cliente</string>
+    <string name="pedido_form_cliente">Cliente</string>
+    <string name="pedido_form_seccion_plantas">Plantas</string>
+    <string name="pedido_form_agregar_planta">Agregar planta</string>
+    <string name="pedido_form_total">Total</string>
+    <string name="pedido_form_guardar">Guardar</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_nuevo_pedido">Nuevo pedido</string>
 </resources>

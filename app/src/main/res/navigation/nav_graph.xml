@@ -143,6 +143,19 @@
         android:id="@+id/pedidoFragment"
         android:name="com.example.triplejardines7.ui.pedido.PedidoFragment"
         android:label="@string/pedido_titulo"
-        tools:layout="@layout/fragment_pedido" />
+        tools:layout="@layout/fragment_pedido">
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_pedido_to_pedido_form"
+            app:destination="@id/pedidoFormFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/pedidoFormFragment"
+        android:name="com.example.triplejardines7.ui.pedido.PedidoFormFragment"
+        android:label="@string/pedido_form_titulo"
+        tools:layout="@layout/fragment_pedido_form" />
 
 </navigation>

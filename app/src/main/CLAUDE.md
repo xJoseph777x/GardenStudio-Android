@@ -74,6 +74,7 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 - Agenda a Alta de visita: `action_dev_visita_to_visita_form`, `btnDevNuevaVisita`, `dev_btn_nueva_visita` y su listener en `VisitaFragment`.
 - Agenda a Registro de visita: `action_dev_visita_to_registro_visita`, `btnDevRegistrarVisita`, `dev_btn_registrar_visita` y su listener en `VisitaFragment`.
 - Dashboard a Pedidos: `action_dev_dashboard_to_pedido`, `btnDevPedidos`, `dev_btn_pedidos` y su listener en `DashboardFragment`.
+- Pedidos a Alta de pedido: `action_dev_pedido_to_pedido_form`, `btnDevNuevoPedido`, `dev_btn_nuevo_pedido` y su listener en `PedidoFragment`.
 
 ## Estado del proyecto (18/10/2026)
 
@@ -87,7 +88,7 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 | 6. Inventario | 18 | Maqueta de lista en diseño (tarea 18). Sin lógica ni historial. |
 | 7. Agenda de Visitas | 19, 20 | Maqueta de lista (tarea 19), con filtro por zona y botón Reasignar solo visuales, y de alta de visita (tarea 20). Sin lógica ni pantalla de reasignación. |
 | 8. Registro de Visitas | 21 | Maqueta del registro de visita en diseño (tarea 21): checklist por tipo de servicio, insumos, observaciones y fotos antes/después, solo visuales. Sin lógica ni cámara. |
-| 9. Pedidos | 22 | Maqueta de lista en diseño (tarea 22), con filtro por estado solo visual. Sin lógica ni alta de pedido. |
+| 9. Pedidos | 22, 23 | Maqueta de lista (tarea 22), con filtro por estado solo visual, y de alta de pedido (tarea 23). Sin lógica ni detalle del pedido. |
 
 ## Pendientes y decisiones abiertas
 - **Jardines sin cliente:** resuelta en la tarea 09. `Jardin` tiene `clienteId` y el Fragment lo recibe como argumento de navegación desde Clientes. El acceso temporal desde Dashboard se eliminó.
