@@ -35,9 +35,9 @@ Si dos reglas chocan, gana la de número menor:
 
 ## Patrón de código
 - Layouts: solo estructura y enlaces `@{...}` hacia `viewModel`, declarado en `<data>`. Sin lógica de negocio ni cálculos o consultas en el XML.
-- Nombres: `<Nombre>Fragment.kt` y `<Nombre>ViewModel.kt` en `ui/<modulo>/`; layout `fragment_<nombre>.xml` (snake_case); IDs con prefijo por tipo (`tvX`, `btnX`, `etX`, `tilX`, `rvX`, `progressX`).
+- Nombres: `<Nombre>Fragment.kt` y `<Nombre>ViewModel.kt` en `ui/<modulo>/`; layout `fragment_<nombre>.xml` (snake_case); IDs con prefijo por tipo (`tvX`, `btnX`, `etX`, `tilX`, `rvX`, `progressX`, `cardX`, `ivX`, `rgX`, `rbX`).
 - Textos visibles en `res/values/strings.xml`, nunca hardcodeados. Colores en `res/values/colors.xml`, referenciados desde el tema.
-- ViewModel: extiende `ViewModel`, sin imports de `android.*`, sin Context, sin navegación. `_state` privado arranca en `Loading`, `state` público de solo lectura. `Failure` pasa a `Error`. Recibe sus dependencias por constructor.
+- ViewModel: extiende `ViewModel`, sin imports de `android.*`, sin Context, sin navegación. `_state` privado arranca en `Loading`, `state` público de solo lectura. `Failure` pasa a `Error`. Recibe sus dependencias por constructor. Excepción: las pantallas que no cargan datos al abrir (Login) arrancan en `Idle`.
 - Fragment: `private object Factory : ViewModelProvider.Factory` anidada al final, con `require(modelClass.isAssignableFrom(...))`. Se usa con `by viewModels { Factory }` (sin constructor: `by viewModels()`). Asigna `binding.viewModel` y `binding.lifecycleOwner = viewLifecycleOwner`. En `onDestroyView` libera `_binding` (y `rvX.adapter = null` si hay RecyclerView).
 - Repositorios temporales con el comentario `// TEMPORAL: reemplazar por repositorio con Room`. Solo `ui/AppModule.kt` instancia repositorios (`provideXRepository()`), sin factories. El comentario se actualizará cuando se decida el almacenamiento.
 - Eventos de un solo uso (navegación, mensajes): clase `Event` en `ui/Event.kt`, observada en el Fragment, no en el XML.
@@ -73,9 +73,9 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 
 | Módulo | Tareas | Estado |
 |---|---|---|
-| 1. Login | 01, 01b, 02, 03b, 04, 04b | Terminado y commiteado (8f49483, a0af597). El caso de credenciales inválidas no se puede probar: el repositorio temporal siempre devuelve éxito. |
-| 2. Dashboard | 05, 06, 10 | Compila y está commiteado (f795ef8, 756ccce). Con mensaje de error unificado (tarea 10). |
-| 3. Clientes | 07, 09, 11, 12, 13, 14 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). Tarea 09 (navegación a Jardines) en 48dfc52, tarea 11 (filas Material3 y estado vacío) en 859ea3e y tarea 12 (limpieza del aviso `bundleOf`) en 2bef744 y tarea 13 (alta de cliente en maqueta) en 81d7ce5. Tarea 14 (scroll en el formulario) en 2e2e03d. |
+| 1. Login | 01, 01b, 02, 03b, 04, 04b, 16 | Terminado y commiteado (8f49483, a0af597). El caso de credenciales inválidas no se puede probar: el repositorio temporal siempre devuelve éxito. Tarea 16 (quitar `id` sin prefijo de la raíz) sin commitear. |
+| 2. Dashboard | 05, 06, 10, 16 | Compila y está commiteado (f795ef8, 756ccce). Con mensaje de error unificado (tarea 10). Tarea 16 (6 indicadores de la referencia, `state` público, quitar `id` sin prefijo) sin commitear. |
+| 3. Clientes | 07, 09, 11, 12, 13, 14, 16 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). Tarea 09 (navegación a Jardines) en 48dfc52, tarea 11 (filas Material3 y estado vacío) en 859ea3e y tarea 12 (limpieza del aviso `bundleOf`) en 2bef744 y tarea 13 (alta de cliente en maqueta) en 81d7ce5. Tarea 14 (scroll en el formulario) en 2e2e03d. Tarea 16 (alta de cliente con los datos de `Persona`) sin commitear. |
 | 4. Jardines | 08, 09, 10, 11, 14 | Compila y está commiteado (756ccce, 48dfc52). Tareas 09 y 10 (jardines por cliente, vista de error unificada) en 48dfc52 y tarea 11 (filas Material3 y estado vacío) en 859ea3e. Tarea 14 (alta de jardín en maqueta) en 2e2e03d. |
 
 ## Pendientes y decisiones abiertas

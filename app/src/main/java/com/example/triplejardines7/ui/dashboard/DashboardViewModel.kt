@@ -18,6 +18,7 @@ sealed interface DashboardUiState {
 class DashboardViewModel(private val repository: DashboardRepository) : ViewModel() {
 
     private val _state = MutableLiveData<DashboardUiState>(DashboardUiState.Loading)
+    val state: LiveData<DashboardUiState> get() = _state
 
     val visitasHoy: LiveData<Int> =
         _state.map { (it as? DashboardUiState.Success)?.resumen?.visitasHoy ?: 0 }

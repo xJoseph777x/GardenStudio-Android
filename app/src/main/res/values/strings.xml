@@ -15,6 +15,9 @@
     <string name="dashboard_visitas_hoy">Visitas de hoy</string>
     <string name="dashboard_pagos_vencidos">Pagos vencidos</string>
     <string name="dashboard_insumos_bajos">Insumos bajos</string>
+    <string name="dashboard_jardines_pendientes">Jardines pendientes</string>
+    <string name="dashboard_servicios_proximos">Servicios próximos</string>
+    <string name="dashboard_actividades_pendientes">Actividades pendientes</string>
     <string name="cliente_titulo">Clientes</string>
     <string name="cliente_error_carga">No se pudieron cargar los clientes</string>
     <string name="cliente_vacio">Aún no hay clientes</string>
@@ -28,6 +31,21 @@
     <string name="cliente_form_nombre">Nombre</string>
     <string name="cliente_form_telefono">Teléfono</string>
     <string name="cliente_form_guardar">Guardar</string>
+    <string name="cliente_form_seccion_nombre">Nombre</string>
+    <string name="cliente_form_seccion_identificacion">Identificación</string>
+    <string name="cliente_form_seccion_contacto">Contacto</string>
+    <string name="cliente_form_seccion_domicilio">Domicilio</string>
+    <string name="cliente_form_apellido_paterno">Apellido paterno</string>
+    <string name="cliente_form_apellido_materno">Apellido materno</string>
+    <string name="cliente_form_curp">CURP</string>
+    <string name="cliente_form_rfc">RFC</string>
+    <string name="cliente_form_fecha_nacimiento">Fecha de nacimiento</string>
+    <string name="cliente_form_sexo">Sexo</string>
+    <string name="cliente_form_sexo_masculino">Masculino</string>
+    <string name="cliente_form_sexo_femenino">Femenino</string>
+    <string name="cliente_form_correo">Correo electrónico</string>
+    <string name="cliente_form_direccion">Dirección</string>
+    <string name="cliente_form_codigo_postal">Código postal</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_nuevo_cliente">Nuevo cliente</string>
     <string name="jardin_form_titulo">Nuevo jardín</string>
