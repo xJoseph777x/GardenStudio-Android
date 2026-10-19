@@ -60,4 +60,8 @@
     <string name="planta_agotada">Agotada</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_catalogo">Catálogo</string>
+    <string name="insumo_titulo">Inventario</string>
+    <string name="insumo_stock_bajo">Stock bajo</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_inventario">Inventario</string>
 </resources>

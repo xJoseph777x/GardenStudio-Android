@@ -43,6 +43,11 @@ class DashboardFragment : Fragment() {
         binding.btnDevCatalogo.setOnClickListener {
             findNavController().navigate(R.id.action_dev_dashboard_to_planta)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevInventario.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_dashboard_to_insumo)
+        }
     }
 
     override fun onDestroyView() {
