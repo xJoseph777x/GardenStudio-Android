@@ -108,6 +108,19 @@
         android:id="@+id/visitaFragment"
         android:name="com.example.triplejardines7.ui.visita.VisitaFragment"
         android:label="@string/visita_titulo"
-        tools:layout="@layout/fragment_visita" />
+        tools:layout="@layout/fragment_visita">
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_visita_to_visita_form"
+            app:destination="@id/visitaFormFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/visitaFormFragment"
+        android:name="com.example.triplejardines7.ui.visita.VisitaFormFragment"
+        android:label="@string/visita_form_titulo"
+        tools:layout="@layout/fragment_visita_form" />
 
 </navigation>

@@ -69,4 +69,16 @@
     <string name="visita_reasignar">Reasignar</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_agenda">Agenda</string>
+    <string name="visita_form_titulo">Nueva visita</string>
+    <string name="visita_form_seccion_lugar">Lugar</string>
+    <string name="visita_form_jardin">Jardín</string>
+    <string name="visita_form_zona">Zona</string>
+    <string name="visita_form_seccion_horario">Fecha y hora</string>
+    <string name="visita_form_fecha">Fecha</string>
+    <string name="visita_form_hora">Hora</string>
+    <string name="visita_form_seccion_asignacion">Asignación</string>
+    <string name="visita_form_jardinero">Jardinero</string>
+    <string name="visita_form_guardar">Guardar</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_nueva_visita">Nueva visita</string>
 </resources>
