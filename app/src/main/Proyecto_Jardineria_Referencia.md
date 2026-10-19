@@ -153,7 +153,7 @@ Organiza y programa las visitas de mantenimiento asignando jardinero, jardín, f
 
 ### Módulo 8 — Registro de Visitas
 
-M�dulo que usa el jardinero en campo. Desde su dispositivo registra actividades realizadas, insumos utilizados, observaciones y fotografías antes/después del servicio.
+Módulo que usa el jardinero en campo. Desde su dispositivo registra actividades realizadas, insumos utilizados, observaciones y fotografías antes/después del servicio.
 
 **Mejora aprobada:** checklist configurable por tipo de servicio (poda, riego, fertilización, etc.) en lugar de solo campo de texto libre. Estandariza el trabajo y facilita reportes.
 
