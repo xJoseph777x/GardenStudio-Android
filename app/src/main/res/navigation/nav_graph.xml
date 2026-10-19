@@ -167,6 +167,19 @@
         android:id="@+id/pagoFragment"
         android:name="com.example.triplejardines7.ui.pago.PagoFragment"
         android:label="@string/pago_titulo"
-        tools:layout="@layout/fragment_pago" />
+        tools:layout="@layout/fragment_pago">
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_pago_to_contrato"
+            app:destination="@id/contratoFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/contratoFragment"
+        android:name="com.example.triplejardines7.ui.contrato.ContratoFragment"
+        android:label="@string/contrato_titulo"
+        tools:layout="@layout/fragment_contrato" />
 
 </navigation>

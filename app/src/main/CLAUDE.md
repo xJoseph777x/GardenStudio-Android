@@ -76,6 +76,7 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 - Dashboard a Pedidos: `action_dev_dashboard_to_pedido`, `btnDevPedidos`, `dev_btn_pedidos` y su listener en `DashboardFragment`.
 - Pedidos a Alta de pedido: `action_dev_pedido_to_pedido_form`, `btnDevNuevoPedido`, `dev_btn_nuevo_pedido` y su listener en `PedidoFragment`.
 - Dashboard a Pagos: `action_dev_dashboard_to_pago`, `btnDevPagos`, `dev_btn_pagos` y su listener en `DashboardFragment`.
+- Pagos a Contratos: `action_dev_pago_to_contrato`, `btnDevContratos`, `dev_btn_contratos` y su listener en `PagoFragment`.
 
 ## Estado del proyecto (18/10/2026)
 
@@ -90,7 +91,7 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 | 7. Agenda de Visitas | 19, 20 | Maqueta de lista (tarea 19), con filtro por zona y botón Reasignar solo visuales, y de alta de visita (tarea 20). Sin lógica ni pantalla de reasignación. |
 | 8. Registro de Visitas | 21 | Maqueta del registro de visita en diseño (tarea 21): checklist por tipo de servicio, insumos, observaciones y fotos antes/después, solo visuales. Sin lógica ni cámara. |
 | 9. Pedidos | 22, 23 | Maqueta de lista (tarea 22), con filtro por estado solo visual, y de alta de pedido (tarea 23). Sin lógica ni detalle del pedido. |
-| 10. Pagos y Contratos | 24 | Maqueta de lista de pagos en diseño (tarea 24), con adeudo total y filtro por tipo solo visuales. Sin lógica, alta de pago ni contratos. |
+| 10. Pagos y Contratos | 24, 25 | Maqueta de lista de pagos (tarea 24), con adeudo total y filtro por tipo, y de lista de contratos (tarea 25), con filtro por estado; filtros solo visuales. Sin lógica ni altas. |
 
 ## Pendientes y decisiones abiertas
 - **Jardines sin cliente:** resuelta en la tarea 09. `Jardin` tiene `clienteId` y el Fragment lo recibe como argumento de navegación desde Clientes. El acceso temporal desde Dashboard se eliminó.
