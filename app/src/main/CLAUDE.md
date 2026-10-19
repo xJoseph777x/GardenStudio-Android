@@ -35,7 +35,7 @@ Si dos reglas chocan, gana la de número menor:
 
 ## Patrón de código
 - Layouts: solo estructura y enlaces `@{...}` hacia `viewModel`, declarado en `<data>`. Sin lógica de negocio ni cálculos o consultas en el XML.
-- Nombres: `<Nombre>Fragment.kt` y `<Nombre>ViewModel.kt` en `ui/<modulo>/`; layout `fragment_<nombre>.xml` (snake_case); IDs con prefijo por tipo (`tvX`, `btnX`, `etX`, `tilX`, `rvX`, `progressX`, `cardX`, `ivX`, `rgX`, `rbX`).
+- Nombres: `<Nombre>Fragment.kt` y `<Nombre>ViewModel.kt` en `ui/<modulo>/`; layout `fragment_<nombre>.xml` (snake_case); IDs con prefijo por tipo (`tvX`, `btnX`, `etX`, `tilX`, `rvX`, `progressX`, `cardX`, `ivX`, `rgX`, `rbX`, `cbX`).
 - Textos visibles en `res/values/strings.xml`, nunca hardcodeados. Colores en `res/values/colors.xml`, referenciados desde el tema.
 - ViewModel: extiende `ViewModel`, sin imports de `android.*`, sin Context, sin navegación. `_state` privado arranca en `Loading`, `state` público de solo lectura. `Failure` pasa a `Error`. Recibe sus dependencias por constructor. Excepción: las pantallas que no cargan datos al abrir (Login) arrancan en `Idle`.
 - Fragment: `private object Factory : ViewModelProvider.Factory` anidada al final, con `require(modelClass.isAssignableFrom(...))`. Se usa con `by viewModels { Factory }` (sin constructor: `by viewModels()`). Asigna `binding.viewModel` y `binding.lifecycleOwner = viewLifecycleOwner`. En `onDestroyView` libera `_binding` (y `rvX.adapter = null` si hay RecyclerView).
@@ -56,7 +56,7 @@ Si dos reglas chocan, gana la de número menor:
 
 ## Referencia del dominio
 Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo manda sobre este.
-- Módulos (13): 1 Login y Roles, 2 Dashboard, 3 Clientes, 4 Jardines, 5 Catálogo de Plantas, 6 Inventario, 7 Agenda de Visitas, 8 Registro de Visitas, 9 Pedidos, 10 Pagos y Contratos, 11 Valoración de Jardineros, 12 Portafolio, 13 Reportes. La app cubre los módulos 1 a 4; los módulos 5, 6 y 7 están en maqueta de diseño.
+- Módulos (13): 1 Login y Roles, 2 Dashboard, 3 Clientes, 4 Jardines, 5 Catálogo de Plantas, 6 Inventario, 7 Agenda de Visitas, 8 Registro de Visitas, 9 Pedidos, 10 Pagos y Contratos, 11 Valoración de Jardineros, 12 Portafolio, 13 Reportes. La app cubre los módulos 1 a 4; los módulos 5 a 8 están en maqueta de diseño.
 - Persona (base compartida): `Cliente` y `Usuario` heredan de `Persona`. `Persona` usa clases aparte: `Correo`, `Telefono` y `Nombres` (varios correos y teléfonos por persona).
 - Reglas UML (Parte 3 del archivo): aplican a los diagramas, no al código Kotlin.
 
@@ -72,6 +72,7 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 - Dashboard a Inventario: `action_dev_dashboard_to_insumo`, `btnDevInventario`, `dev_btn_inventario` y su listener en `DashboardFragment`.
 - Dashboard a Agenda: `action_dev_dashboard_to_visita`, `btnDevAgenda`, `dev_btn_agenda` y su listener en `DashboardFragment`.
 - Agenda a Alta de visita: `action_dev_visita_to_visita_form`, `btnDevNuevaVisita`, `dev_btn_nueva_visita` y su listener en `VisitaFragment`.
+- Agenda a Registro de visita: `action_dev_visita_to_registro_visita`, `btnDevRegistrarVisita`, `dev_btn_registrar_visita` y su listener en `VisitaFragment`.
 
 ## Estado del proyecto (18/10/2026)
 
@@ -84,6 +85,7 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 | 5. Catálogo de Plantas | 17 | Maqueta de lista en diseño (tarea 17). Sin lógica ni detalle. |
 | 6. Inventario | 18 | Maqueta de lista en diseño (tarea 18). Sin lógica ni historial. |
 | 7. Agenda de Visitas | 19, 20 | Maqueta de lista (tarea 19), con filtro por zona y botón Reasignar solo visuales, y de alta de visita (tarea 20). Sin lógica ni pantalla de reasignación. |
+| 8. Registro de Visitas | 21 | Maqueta del registro de visita en diseño (tarea 21): checklist por tipo de servicio, insumos, observaciones y fotos antes/después, solo visuales. Sin lógica ni cámara. |
 
 ## Pendientes y decisiones abiertas
 - **Jardines sin cliente:** resuelta en la tarea 09. `Jardin` tiene `clienteId` y el Fragment lo recibe como argumento de navegación desde Clientes. El acceso temporal desde Dashboard se eliminó.

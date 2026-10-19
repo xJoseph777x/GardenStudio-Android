@@ -81,4 +81,20 @@
     <string name="visita_form_guardar">Guardar</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_nueva_visita">Nueva visita</string>
+    <string name="registro_visita_titulo">Registro de visita</string>
+    <string name="registro_visita_seccion_servicio">Servicio</string>
+    <string name="registro_visita_tipo_servicio">Tipo de servicio</string>
+    <string name="registro_visita_seccion_actividades">Actividades realizadas</string>
+    <string name="registro_visita_seccion_insumos">Insumos utilizados</string>
+    <string name="registro_visita_agregar_insumo">Agregar insumo</string>
+    <string name="registro_visita_seccion_observaciones">Observaciones</string>
+    <string name="registro_visita_observaciones">Notas del servicio</string>
+    <string name="registro_visita_seccion_fotos">Fotografías</string>
+    <string name="registro_visita_foto_antes">Antes</string>
+    <string name="registro_visita_foto_despues">Después</string>
+    <string name="registro_visita_foto_antes_descripcion">Foto antes del servicio</string>
+    <string name="registro_visita_foto_despues_descripcion">Foto después del servicio</string>
+    <string name="registro_visita_finalizar">Finalizar visita</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_registrar_visita">Registrar visita</string>
 </resources>
