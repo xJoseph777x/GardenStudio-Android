@@ -68,6 +68,7 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 - Dashboard a Clientes: `action_dev_dashboard_to_cliente`, `btnDevClientes`, `dev_btn_clientes` y su listener en `DashboardFragment`. Decidido como temporal (antes sin marca).
 - Clientes a Alta de cliente: `action_dev_cliente_to_cliente_form`, `btnDevNuevoCliente`, `dev_btn_nuevo_cliente` y su listener en `ClienteFragment`.
 - Jardines a Alta de jardín: `action_dev_jardin_to_jardin_form`, `btnDevNuevoJardin`, `dev_btn_nuevo_jardin` y su listener en `JardinFragment`.
+- Dashboard a Catálogo: `action_dev_dashboard_to_planta`, `btnDevCatalogo`, `dev_btn_catalogo` y su listener en `DashboardFragment`.
 
 ## Estado del proyecto (18/10/2026)
 
@@ -77,6 +78,7 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 | 2. Dashboard | 05, 06, 10, 16 | Compila y está commiteado (f795ef8, 756ccce). Con mensaje de error unificado (tarea 10). Tarea 16 (6 indicadores de la referencia, `state` público, quitar `id` sin prefijo) sin commitear. |
 | 3. Clientes | 07, 09, 11, 12, 13, 14, 16 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). Tarea 09 (navegación a Jardines) en 48dfc52, tarea 11 (filas Material3 y estado vacío) en 859ea3e y tarea 12 (limpieza del aviso `bundleOf`) en 2bef744 y tarea 13 (alta de cliente en maqueta) en 81d7ce5. Tarea 14 (scroll en el formulario) en 2e2e03d. Tarea 16 (alta de cliente con los datos de `Persona`) sin commitear. |
 | 4. Jardines | 08, 09, 10, 11, 14 | Compila y está commiteado (756ccce, 48dfc52). Tareas 09 y 10 (jardines por cliente, vista de error unificada) en 48dfc52 y tarea 11 (filas Material3 y estado vacío) en 859ea3e. Tarea 14 (alta de jardín en maqueta) en 2e2e03d. |
+| 5. Catálogo de Plantas | 17 | Maqueta de lista en diseño (tarea 17). Sin lógica ni detalle. |
 
 ## Pendientes y decisiones abiertas
 - **Jardines sin cliente:** resuelta en la tarea 09. `Jardin` tiene `clienteId` y el Fragment lo recibe como argumento de navegación desde Clientes. El acceso temporal desde Dashboard se eliminó.

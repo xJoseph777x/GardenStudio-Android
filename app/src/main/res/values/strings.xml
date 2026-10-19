@@ -54,4 +54,10 @@
     <string name="jardin_form_guardar">Guardar</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_nuevo_jardin">Nuevo jardín</string>
+    <string name="planta_titulo">Catálogo de plantas</string>
+    <string name="planta_foto_descripcion">Foto de la planta</string>
+    <string name="planta_disponible">Disponible</string>
+    <string name="planta_agotada">Agotada</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_catalogo">Catálogo</string>
 </resources>

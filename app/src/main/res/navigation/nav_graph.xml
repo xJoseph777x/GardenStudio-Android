@@ -29,6 +29,11 @@
             android:id="@+id/action_dev_dashboard_to_cliente"
             app:destination="@id/clienteFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_dashboard_to_planta"
+            app:destination="@id/plantaFragment" />
+
     </fragment>
 
     <fragment
@@ -76,5 +81,11 @@
         android:name="com.example.triplejardines7.ui.jardin.JardinFormFragment"
         android:label="@string/jardin_form_titulo"
         tools:layout="@layout/fragment_jardin_form" />
+
+    <fragment
+        android:id="@+id/plantaFragment"
+        android:name="com.example.triplejardines7.ui.planta.PlantaFragment"
+        android:label="@string/planta_titulo"
+        tools:layout="@layout/fragment_planta" />
 
 </navigation>

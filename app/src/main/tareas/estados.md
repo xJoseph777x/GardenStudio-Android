@@ -1,43 +1,52 @@
 # Estados de verificación
 
-## Tarea 16: Correcciones de la revisión visual
+## Tarea 17: Catálogo de Plantas (maqueta visual)
 
 ### Verificación
 
 | Punto | Estado | Evidencia |
 |---|---|---|
-| Fallo 1: `loginRoot` quitado de la raíz | OK | `res/layout/fragment_login.xml:15` (`NestedScrollView` sin `id`) |
-| Fallo 1: `dashboardRoot` quitado de la raíz | OK | `res/layout/fragment_dashboard.xml:15` (`NestedScrollView` sin `id`) |
-| Fallo 1: `grep "loginRoot\|dashboardRoot"` en `res/` y `java/` vacío | OK | Sin resultados |
-| Fallo 2: `state` público de solo lectura en `DashboardViewModel` | OK | `ui/dashboard/DashboardViewModel.kt:21` |
-| Fallo 2: resto del ViewModel sin cambios | OK | `git diff`: 1 línea añadida |
-| Fallo 3: excepción de `Idle` en `CLAUDE.md` | OK | `CLAUDE.md:40` |
-| Fallo 3: `LoginViewModel.kt` sin tocar | OK | No aparece en `git status` |
-| Fallo 4: 6 tarjetas en el orden de la referencia | OK | `fragment_dashboard.xml:37,74,110,147,184,220` (visitas, jardines pendientes, pagos, insumos, servicios próximos, actividades pendientes) |
-| Fallo 4: tarjetas nuevas con la misma estructura y `tools:text="0"`, sin `@{...}` | OK | `fragment_dashboard.xml:74-106,184-252`; los únicos `@{...}` son los previos (`:64,137,174,272,283`) |
-| Fallo 4: tarjetas existentes, botón temporal, `ProgressBar` y `tvError` sin cambios | OK | `git diff` de `fragment_dashboard.xml`: solo inserciones y la línea del `id` |
-| Fallo 5: sección Nombre (`tvSeccionNombre`, nombre y dos apellidos) | OK | `fragment_cliente_form.xml:36,45-88` |
-| Fallo 5: sección Identificación (CURP 18, RFC 13, fecha `date`, `rgSexo` con 2 opciones) | OK | `fragment_cliente_form.xml:94,103-115,120-132,137-148,162-178` |
-| Fallo 5: sección Contacto (correo y el `tilTelefono` existente) | OK | `fragment_cliente_form.xml:184,193-220` |
-| Fallo 5: sección Domicilio (dirección y código postal 5) | OK | `fragment_cliente_form.xml:226,235-263` |
-| Fallo 5: IDs previos conservados (`tvTitulo`, `tilNombre`, `etNombre`, `tilTelefono`, `etTelefono`, `btnGuardar`) | OK | `fragment_cliente_form.xml:27,45,53,209,217,268` |
-| Fallo 5: sin `onClick`, `@{...}` ni validaciones | OK | `grep "@{"` en `fragment_cliente_form.xml`: sin resultados |
-| 18 strings nuevos, cada uno usado una vez | OK | `res/values/strings.xml:18-20,34-48` |
-| Strings existentes sin modificar | OK | `git diff` de `strings.xml`: 18 inserciones, 0 borrados |
-| Prefijos `cardX`, `ivX`, `rgX`, `rbX` en `CLAUDE.md` | OK | `CLAUDE.md:38` |
-| Estado de los módulos 1, 2 y 3 actualizado | OK | `CLAUDE.md`, tabla "Estado del proyecto" |
-| `grep TEMPORAL-DISEÑO` sigue en 12 marcas | OK | 12 resultados |
-| Archivos no listados sin tocar | OK | `git status`: solo los 7 archivos de la tarea más la propia tarea 16 |
+| `PlantaViewModel : ViewModel()`, sin constructor, propiedades ni funciones | OK | `ui/planta/PlantaViewModel.kt:6` |
+| Comentario de maqueta en el ViewModel | OK | `ui/planta/PlantaViewModel.kt:5` |
+| `PlantaViewModel` sin imports de `android.*` | OK | `ui/planta/PlantaViewModel.kt:3` |
+| `PlantaFragment`: `FragmentPlantaBinding.inflate` | OK | `ui/planta/PlantaFragment.kt:23` |
+| Asigna `binding.viewModel` y `binding.lifecycleOwner = viewLifecycleOwner` | OK | `ui/planta/PlantaFragment.kt:29-30` |
+| `by viewModels()` sin `Factory` | OK | `ui/planta/PlantaFragment.kt:16` |
+| `onDestroyView` libera `_binding` | OK | `ui/planta/PlantaFragment.kt:33-36` |
+| Sin adaptador, `LinearLayoutManager`, navegación ni lógica | OK | `ui/planta/PlantaFragment.kt:1-37` |
+| `fragment_planta.xml`: `<layout>` con `<data>` y `viewModel` de tipo `PlantaViewModel` | OK | `res/layout/fragment_planta.xml:2-11` |
+| Raíz `LinearLayout` vertical, `?attr/colorSurface`, padding 24dp, `tools:context` | OK | `res/layout/fragment_planta.xml:13-19` |
+| `tvTitulo` con `planta_titulo` y `HeadlineSmall` | OK | `res/layout/fragment_planta.xml:21-27` |
+| `rvPlantas` (`0dp`, `weight=1`, `marginTop=16dp`, `tools:listitem`, `tools:itemCount="4"`) | OK | `res/layout/fragment_planta.xml:29-36` |
+| `item_planta.xml`: `MaterialCardView` `Filled`, `LinearLayout` horizontal con padding 16dp | OK | `res/layout/item_planta.xml:2-14` |
+| `ivFoto` 64dp con `@mipmap/ic_launcher` y `planta_foto_descripcion` | OK | `res/layout/item_planta.xml:16-21` |
+| `tvNombre` (`TitleMedium`), `tvPrecio` y `tvDisponibilidad` (`BodyMedium`) con `tools:text` | OK | `res/layout/item_planta.xml:30-52` |
+| Layouts nuevos sin textos fijos ni `@{...}` | OK | `grep` en `fragment_planta.xml` e `item_planta.xml`: sin resultados |
+| `btnDevCatalogo` justo después de `btnDevClientes`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_dashboard.xml:266-274` |
+| Listener temporal en `DashboardFragment` con comentario TEMPORAL-DISEÑO | OK | `ui/dashboard/DashboardFragment.kt:42-45` |
+| `btnDevClientes` y su listener intactos | OK | `git diff`: solo inserciones en `DashboardFragment.kt` y `fragment_dashboard.xml` |
+| Destino `plantaFragment` al final de `nav_graph.xml` | OK | `res/navigation/nav_graph.xml:85-89` |
+| Acción `action_dev_dashboard_to_planta` en `dashboardFragment` con comentario TEMPORAL-DISEÑO | OK | `res/navigation/nav_graph.xml:32-35` |
+| IDs, acciones y argumentos existentes intactos | OK | `git diff` de `nav_graph.xml`: 11 inserciones, 0 borrados |
+| Strings nuevos (`planta_titulo`, `planta_foto_descripcion`, `planta_disponible`, `planta_agotada`, `dev_btn_catalogo`) | OK | `res/values/strings.xml:57-62` |
+| Strings existentes sin modificar | OK | `git diff` de `strings.xml`: 6 inserciones, 0 borrados |
+| `grep TEMPORAL-DISEÑO`: 4 puntos más (de 12 a 16) | OK | `DashboardFragment.kt:42`, `fragment_dashboard.xml:266`, `nav_graph.xml:32`, `strings.xml:61` |
+| `grep dev_`: 3 elementos temporales nuevos | OK | `btnDevCatalogo`, `action_dev_dashboard_to_planta`, `dev_btn_catalogo` |
+| Pendiente de borrado agregado a `CLAUDE.md` | OK | `CLAUDE.md:71` |
+| Fila del módulo 5 en la tabla de estado | OK | `CLAUDE.md:81` |
+| Archivos no listados sin tocar | OK | `git status`: solo los archivos de la tarea |
 | Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --rerun-tasks`: BUILD SUCCESSFUL, sin warnings |
 
 ### Archivos creados
-- Ninguno.
+- `app/src/main/java/com/example/triplejardines7/ui/planta/PlantaViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/planta/PlantaFragment.kt`
+- `app/src/main/res/layout/fragment_planta.xml`
+- `app/src/main/res/layout/item_planta.xml`
 
 ### Archivos modificados
-- `app/src/main/res/layout/fragment_login.xml`
 - `app/src/main/res/layout/fragment_dashboard.xml`
-- `app/src/main/res/layout/fragment_cliente_form.xml`
-- `app/src/main/java/com/example/triplejardines7/ui/dashboard/DashboardViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/dashboard/DashboardFragment.kt`
+- `app/src/main/res/navigation/nav_graph.xml`
 - `app/src/main/res/values/strings.xml`
 - `app/src/main/CLAUDE.md`
 - `app/src/main/tareas/estados.md`
@@ -46,10 +55,8 @@
 - Ninguno.
 
 ### Desviaciones / notas
-- **Reporte de la tarea 15:** se commiteó en `1397ac6` antes de reemplazar este archivo, para no perderlo.
-- **`tvSexo`:** se agregó una etiqueta (`BodyMedium`) encima de `rgSexo` para usar `cliente_form_sexo`. La tarea pedía ese string, pero no nombraba la vista que lo muestra.
-- **Comentarios de sección:** se agregaron comentarios XML (`<!-- Sección: ... -->`) en el formulario de cliente para ubicar cada bloque.
-- **Strings agrupados:** los del Dashboard van tras `dashboard_insumos_bajos` y los del formulario tras `cliente_form_guardar`, no al final del archivo.
-- **Compilación forzada:** se compiló con `--rerun-tasks` para que Kotlin se recompilara y los avisos fueran visibles.
-- **Pendiente de revisión manual:** que el formulario se desplace con el teclado abierto y que las 6 tarjetas se vean bien en tema claro y oscuro.
-- No se hizo commit de la tarea 16.
+- **`planta_agotada` sin uso:** la tarea lo pedía, pero solo cabe un `tools:text` por vista y se usó `planta_disponible`. Queda reservado para la etapa lógica (disponible o agotada según el stock).
+- **Alineación de la fila:** `item_planta.xml` lleva `gravity="center_vertical"` y la columna de texto usa `0dp` con `weight=1` y `marginStart="16dp"`. La tarea no lo detallaba; sirve para que la foto y el texto queden alineados.
+- **`CLAUDE.md:59` dice "La app cubre hoy los módulos 1 a 4":** no se cambió porque la tarea solo autorizaba tocar "Pendientes de borrado" y la tabla de estado. Conviene actualizarlo en una tarea próxima.
+- **Pendiente de revisión manual:** que el botón "Catálogo" abra la lista. La pantalla se verá vacía en el dispositivo, porque las filas de ejemplo (`tools:`) solo aparecen en la vista previa del editor.
+- No se hizo commit.
