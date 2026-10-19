@@ -1,54 +1,57 @@
 # Estados de verificación
 
-## Tarea 23: Alta de pedido (maqueta visual)
+## Tarea 24: Pagos (maqueta visual)
 
 ### Verificación
 
 | Punto | Estado | Evidencia |
 |---|---|---|
-| `PedidoFormViewModel : ViewModel()`, sin constructor, propiedades ni funciones | OK | `ui/pedido/PedidoFormViewModel.kt:6` |
-| Comentario de maqueta en el ViewModel | OK | `ui/pedido/PedidoFormViewModel.kt:5` |
-| `PedidoFormViewModel` sin imports de `android.*` | OK | `ui/pedido/PedidoFormViewModel.kt:3` |
-| `PedidoFormFragment`: `FragmentPedidoFormBinding.inflate` | OK | `ui/pedido/PedidoFormFragment.kt:23` |
-| Asigna `binding.viewModel` y `binding.lifecycleOwner = viewLifecycleOwner` | OK | `ui/pedido/PedidoFormFragment.kt:29-30` |
-| `by viewModels()` sin `Factory` | OK | `ui/pedido/PedidoFormFragment.kt:16` |
-| `onDestroyView` libera `_binding` | OK | `ui/pedido/PedidoFormFragment.kt:33-36` |
-| Sin adaptadores, navegación ni lógica | OK | `ui/pedido/PedidoFormFragment.kt:1-37` |
-| `fragment_pedido_form.xml`: `<layout>` con `<data>` y `viewModel` de tipo `PedidoFormViewModel` | OK | `res/layout/fragment_pedido_form.xml:6-11` |
-| Raíz `NestedScrollView` (`fillViewport`, `colorSurface`, `tools:context`) con `LinearLayout` y padding 24dp | OK | `res/layout/fragment_pedido_form.xml:13-24` |
-| `tvTitulo` con `pedido_form_titulo` y `HeadlineSmall` | OK | `res/layout/fragment_pedido_form.xml:26-32` |
-| Sección Cliente: `tilCliente`/`etCliente` como menú desplegable con comentario | OK | `res/layout/fragment_pedido_form.xml:34-59` |
-| Sección Plantas: `rvDetalle` (`wrap_content`, sin scroll anidado, `item_detalle_pedido`, 3 filas) con comentario | OK | `res/layout/fragment_pedido_form.xml:61-79` |
-| `btnAgregarPlanta` (`OutlinedButton`) con `pedido_form_agregar_planta` | OK | `res/layout/fragment_pedido_form.xml:81-88` |
-| `cardTotal` con `tvTotalEtiqueta` (peso 1) y `tvTotal` (`TitleLarge`, `tools:text`) y comentario | OK | `res/layout/fragment_pedido_form.xml:90-124` |
-| `btnGuardar` con `pedido_form_guardar`, sin `onClick` ni listener | OK | `res/layout/fragment_pedido_form.xml:126-133` |
-| `item_detalle_pedido.xml`: `tvNombre` y `tvCantidad` (peso 1) y `tvSubtotal` con `tools:text` | OK | `res/layout/item_detalle_pedido.xml:2-42` |
-| Layouts nuevos sin textos fijos ni `@{...}` | OK | `grep` en `fragment_pedido_form.xml` e `item_detalle_pedido.xml`: sin resultados |
-| Total no se calcula en el XML | OK | `tvTotal` solo tiene `tools:text`: `res/layout/fragment_pedido_form.xml:115-121` |
-| `btnDevNuevoPedido` después de `rvPedidos`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_pedido.xml:55-63` |
-| Listener temporal en `PedidoFragment` con comentario TEMPORAL-DISEÑO e imports | OK | `ui/pedido/PedidoFragment.kt:9-10`, `ui/pedido/PedidoFragment.kt:34-37` |
-| Destino `pedidoFormFragment` al final de `nav_graph.xml` | OK | `res/navigation/nav_graph.xml:155-159` |
-| Acción `action_dev_pedido_to_pedido_form` en `pedidoFragment` con comentario TEMPORAL-DISEÑO | OK | `res/navigation/nav_graph.xml:148-151` |
-| IDs, acciones y argumentos existentes intactos | OK | `git diff` de `nav_graph.xml`: 15 inserciones, 1 cambio (cierre de `pedidoFragment` para alojar la acción) |
-| Strings nuevos (`pedido_form_*` y `dev_btn_nuevo_pedido`) | OK | `res/values/strings.xml:104-112` |
-| Strings existentes sin modificar | OK | `git diff` de `strings.xml`: 9 inserciones, 0 borrados |
-| `grep TEMPORAL-DISEÑO` (sin `.md`): de 36 a 40 marcas | OK | `PedidoFragment.kt:34`, `fragment_pedido.xml:55`, `nav_graph.xml:148`, `strings.xml:111` |
-| `grep dev_`: 3 elementos temporales nuevos | OK | `btnDevNuevoPedido`, `action_dev_pedido_to_pedido_form`, `dev_btn_nuevo_pedido` |
-| Pendiente de borrado agregado a `CLAUDE.md` | OK | `CLAUDE.md:77` |
-| Fila del módulo 9 actualizada | OK | `CLAUDE.md:91` |
+| `PagoViewModel : ViewModel()`, sin constructor, propiedades ni funciones | OK | `ui/pago/PagoViewModel.kt:6` |
+| Comentario de maqueta en el ViewModel | OK | `ui/pago/PagoViewModel.kt:5` |
+| `PagoViewModel` sin imports de `android.*` | OK | `ui/pago/PagoViewModel.kt:3` |
+| `PagoFragment`: `FragmentPagoBinding.inflate` | OK | `ui/pago/PagoFragment.kt:23` |
+| Asigna `binding.viewModel` y `binding.lifecycleOwner = viewLifecycleOwner` | OK | `ui/pago/PagoFragment.kt:29-30` |
+| `by viewModels()` sin `Factory` | OK | `ui/pago/PagoFragment.kt:16` |
+| `onDestroyView` libera `_binding` | OK | `ui/pago/PagoFragment.kt:33-36` |
+| Sin adaptador, navegación ni lógica | OK | `ui/pago/PagoFragment.kt:1-37` |
+| `fragment_pago.xml`: `<layout>` con `<data>` y `viewModel` de tipo `PagoViewModel` | OK | `res/layout/fragment_pago.xml:2-11` |
+| Raíz `LinearLayout` vertical, `?attr/colorSurface`, padding 24dp, `tools:context` | OK | `res/layout/fragment_pago.xml:13-19` |
+| `tvTitulo` con `pago_titulo` y `HeadlineSmall` | OK | `res/layout/fragment_pago.xml:21-27` |
+| `cardAdeudo` (`Elevated`) con `tvAdeudoEtiqueta` y `tvAdeudoValor` (`colorError`, `tools:text`) y comentario | OK | `res/layout/fragment_pago.xml:29-62` |
+| `tilTipo` (`ExposedDropdownMenu`, hint `pago_filtro_tipo`) con `etTipo` (`inputType="none"`) y comentario | OK | `res/layout/fragment_pago.xml:64-79` |
+| `rvPagos` (`0dp`, `weight=1`, `marginTop=16dp`, `tools:listitem`, `tools:itemCount="4"`) | OK | `res/layout/fragment_pago.xml:81-88` |
+| `item_pago.xml`: `MaterialCardView` `Filled`, `LinearLayout` vertical con padding 16dp | OK | `res/layout/item_pago.xml:2-13` |
+| Fila superior: `tvConcepto` (peso 1) y `tvEstado` (`LabelLarge`, `colorPrimary`) con comentario | OK | `res/layout/item_pago.xml:15-38` |
+| `tvCliente` y `tvTipo` (`BodyMedium`, `colorOnSurfaceVariant`) con `tools:text` | OK | `res/layout/item_pago.xml:40-56` |
+| Fila inferior: `tvFecha` (peso 1) y `tvMonto` (`TitleSmall`) con `tools:text` | OK | `res/layout/item_pago.xml:58-82` |
+| Layouts nuevos sin textos fijos ni `@{...}` | OK | `grep` en `fragment_pago.xml` e `item_pago.xml`: sin resultados |
+| Adeudo no se calcula en el XML | OK | `tvAdeudoValor` solo tiene `tools:text`: `res/layout/fragment_pago.xml:51-58` |
+| `btnDevPagos` justo después de `btnDevPedidos`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_dashboard.xml:306-314` |
+| Listener temporal en `DashboardFragment` con comentario TEMPORAL-DISEÑO | OK | `ui/dashboard/DashboardFragment.kt:62-65` |
+| Botones, tarjetas y listeners existentes intactos (`cardPagos` sin listener) | OK | `git diff`: solo inserciones en `DashboardFragment.kt` (5) y `fragment_dashboard.xml` (10) |
+| Destino `pagoFragment` al final de `nav_graph.xml` | OK | `res/navigation/nav_graph.xml:166-170` |
+| Acción `action_dev_dashboard_to_pago` en `dashboardFragment` con comentario TEMPORAL-DISEÑO | OK | `res/navigation/nav_graph.xml:52-55` |
+| IDs, acciones y argumentos existentes intactos | OK | `git diff` de `nav_graph.xml`: 11 inserciones, 0 borrados |
+| Strings nuevos (`pago_titulo`, `pago_adeudo_total`, `pago_filtro_tipo`, `dev_btn_pagos`) | OK | `res/values/strings.xml:113-117` |
+| Strings existentes sin modificar | OK | `git diff` de `strings.xml`: 5 inserciones, 0 borrados |
+| `grep TEMPORAL-DISEÑO` (sin `.md`): de 40 a 44 marcas | OK | `DashboardFragment.kt:62`, `fragment_dashboard.xml:306`, `nav_graph.xml:52`, `strings.xml:116` |
+| `grep dev_`: 3 elementos temporales nuevos | OK | `btnDevPagos`, `action_dev_dashboard_to_pago`, `dev_btn_pagos` |
+| Línea "La app cubre..." actualizada | OK | `CLAUDE.md:59` |
+| Pendiente de borrado agregado a `CLAUDE.md` | OK | `CLAUDE.md:78` |
+| Fila del módulo 10 en la tabla de estado | OK | `CLAUDE.md:93` |
 | Archivos no listados sin tocar | OK | `git status`: solo los archivos de la tarea |
 | Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug`: BUILD SUCCESSFUL, sin warnings |
 
 ### Archivos creados
-- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoFormViewModel.kt`
-- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoFormFragment.kt`
-- `app/src/main/res/layout/fragment_pedido_form.xml`
-- `app/src/main/res/layout/item_detalle_pedido.xml`
-- `app/src/main/tareas/23-alta-pedido-maqueta.md`
+- `app/src/main/java/com/example/triplejardines7/ui/pago/PagoViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pago/PagoFragment.kt`
+- `app/src/main/res/layout/fragment_pago.xml`
+- `app/src/main/res/layout/item_pago.xml`
+- `app/src/main/tareas/24-pagos-maqueta.md`
 
 ### Archivos modificados
-- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoFragment.kt`
-- `app/src/main/res/layout/fragment_pedido.xml`
+- `app/src/main/res/layout/fragment_dashboard.xml`
+- `app/src/main/java/com/example/triplejardines7/ui/dashboard/DashboardFragment.kt`
 - `app/src/main/res/navigation/nav_graph.xml`
 - `app/src/main/res/values/strings.xml`
 - `app/src/main/CLAUDE.md`
@@ -58,7 +61,8 @@
 - Ninguno.
 
 ### Desviaciones / notas
-- **Sin estado ni fecha en el formulario:** el pedido nuevo nace en el estado inicial y con la fecha del día; los dos los pondrá la lógica, no el usuario.
-- **Strings repetidos a propósito:** `pedido_form_seccion_cliente` y `pedido_form_cliente` dicen "Cliente". Se separan porque uno es encabezado y otro es hint, como en el alta de cliente (`cliente_form_seccion_nombre` y `cliente_form_nombre`).
-- **Pendiente de revisión manual:** el botón "Nuevo pedido" abre el formulario; el menú de clientes se abre vacío y la lista de plantas no tiene filas en el dispositivo. Las filas de ejemplo solo aparecen en la vista previa del editor.
+- **Solo `UI_Pago`:** la referencia define dos pantallas para el módulo 10 (`UI_Contrato` y `UI_Pago`). Esta tarea cubre los pagos; los contratos quedan para la siguiente.
+- **Tarjeta "Pagos vencidos" del Dashboard sin conectar:** el shortcut aprobado (de la alerta al estado de cuenta) es lógica y se hará en esa etapa. Mientras tanto se usa el botón temporal.
+- **Estado como texto:** `tvEstado` usa `colorPrimary` para todos los estados. En la etapa lógica, "vencido" debería usar `colorError`, como el adeudo.
+- **Pendiente de revisión manual:** el botón "Pagos" abre la pantalla con el título, el adeudo (sin valor en el dispositivo) y el filtro; la lista se verá vacía. Las filas de ejemplo solo aparecen en la vista previa del editor.
 - No se hizo commit.

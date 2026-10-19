@@ -110,4 +110,9 @@
     <string name="pedido_form_guardar">Guardar</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_nuevo_pedido">Nuevo pedido</string>
+    <string name="pago_titulo">Pagos</string>
+    <string name="pago_adeudo_total">Adeudo total</string>
+    <string name="pago_filtro_tipo">Tipo de pago</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_pagos">Pagos</string>
 </resources>
