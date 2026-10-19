@@ -97,4 +97,8 @@
     <string name="registro_visita_finalizar">Finalizar visita</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_registrar_visita">Registrar visita</string>
+    <string name="pedido_titulo">Pedidos</string>
+    <string name="pedido_filtro_estado">Estado</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_pedidos">Pedidos</string>
 </resources>
