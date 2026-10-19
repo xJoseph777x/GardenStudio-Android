@@ -1,17 +1,52 @@
 # CLAUDE.md: Triple Jardines
 
+## Prioridad de reglas
+Si dos reglas chocan, gana la de número menor:
+1. App con XML para el diseño, dejando solo el espacio para DataBinding.
+2. Objetivo a corto plazo: pantallas y diseño, no la lógica.
+3. `app/src/main/Proyecto_Jardineria_Referencia.md` (dominio: roles, módulos, reglas UML).
+4. Este archivo.
+
 ## Proyecto
-- App Android en Kotlin para vendedores de Triple Jardines.
+- App Android en Kotlin para la gestión de jardinería y viveros. La app final es para los 4 roles: Administrador, Jardinero, Vendedor y Cliente. El rol determina qué módulos ve cada usuario.
 - Raíz del repo: `C:\Users\josep\res\Repositorio\TripleJardines7`. Código en `app/src/main`. Rama: `main`.
-- Stack: Kotlin, minSdk 28, targetSdk 36, AGP 9.2.1, DataBinding estricto (`dataBinding = true`), Navigation Component, Material 1.10.0, LiveData/ViewModel.
+- Stack: Kotlin, minSdk 28, targetSdk 36, AGP 9.2.1, DataBinding estricto (`dataBinding = true`), Navigation Component (un solo NavHostFragment en MainActivity), Material 1.10.0, Fragment KTX, Navigation KTX, LiveData/ViewModel.
 - Compilar: `./gradlew :app:assembleDebug` desde la raíz del repo.
 
-## Fuente de verdad
-- Leer `app/src/main/CONTEXT.md` antes de cualquier cambio. Sus reglas tienen prioridad sobre cualquier otra indicación.
-- Cada módulo tiene su tarea en `app/src/main/tareas/`. Hacer solo lo que indica la tarea.
+## Arquitectura: MVVM (3 capas)
+
+| Capa | Contenido |
+|---|---|
+| Vista | Layouts XML en `res/layout` (estructura y enlaces `@{...}`) y Fragments en `ui/<modulo>/` |
+| VistaModelo | ViewModels en `ui/<modulo>/` (estado en LiveData y lógica de presentación) |
+| Modelo | Entidades puras en `domain/`, sin dependencias de Android |
+
+- Dependencia: Vista → VistaModelo → Modelo. La Vista nunca accede al Modelo directamente.
+- `ui/AppModule.kt` es el único lugar que instancia repositorios.
+- Almacenamiento: pendiente (ver "Pendiente para la etapa lógica").
+
+## Etapa actual: diseño de pantallas (visual)
+- Se prioriza lo visual y dejar la puerta abierta a DataBinding en los XML. La lógica de negocio llega en una etapa posterior.
+- Excepción: los accesos de prueba entre pantallas (botones, acciones del grafo, strings) son temporales y se permiten fuera de la lista de la tarea, siempre que se registren en "Pendientes de borrado".
+- Marca obligatoria: comentario `TEMPORAL-DISEÑO: borrar en etapa lógica` en XML y Kotlin, strings con prefijo `dev_`, acciones `action_dev_...`, IDs `btnDevX`. Se localizan con `grep "TEMPORAL-DISEÑO"` y `grep dev_`.
+- Los botones temporales usan listener directo en el Fragment. Los botones definitivos se enlazan con `@{() -> viewModel.onX()}`, el ViewModel emite un `Event` y el Fragment navega.
+- Datos dinámicos futuros: la vista existe con su `id` y valores de ejemplo con atributos `tools:` (`tools:text`, `tools:listitem`). Se cambian por `@{viewModel.x}` en la etapa lógica.
+- No inventar propiedades en el ViewModel por adelantado. No crear `BindingAdapter`.
+
+## Patrón de código
+- Layouts: solo estructura y enlaces `@{...}` hacia `viewModel`, declarado en `<data>`. Sin lógica de negocio ni cálculos o consultas en el XML.
+- Nombres: `<Nombre>Fragment.kt` y `<Nombre>ViewModel.kt` en `ui/<modulo>/`; layout `fragment_<nombre>.xml` (snake_case); IDs con prefijo por tipo (`tvX`, `btnX`, `etX`, `tilX`, `rvX`, `progressX`).
+- Textos visibles en `res/values/strings.xml`, nunca hardcodeados. Colores en `res/values/colors.xml`, referenciados desde el tema.
+- ViewModel: extiende `ViewModel`, sin imports de `android.*`, sin Context, sin navegación. `_state` privado arranca en `Loading`, `state` público de solo lectura. `Failure` pasa a `Error`. Recibe sus dependencias por constructor.
+- Fragment: `private object Factory : ViewModelProvider.Factory` anidada al final, con `require(modelClass.isAssignableFrom(...))`. Se usa con `by viewModels { Factory }` (sin constructor: `by viewModels()`). Asigna `binding.viewModel` y `binding.lifecycleOwner = viewLifecycleOwner`. En `onDestroyView` libera `_binding` (y `rvX.adapter = null` si hay RecyclerView).
+- Repositorios temporales con el comentario `// TEMPORAL: reemplazar por repositorio con Room`. Solo `ui/AppModule.kt` instancia repositorios (`provideXRepository()`), sin factories. El comentario se actualizará cuando se decida el almacenamiento.
+- Eventos de un solo uso (navegación, mensajes): clase `Event` en `ui/Event.kt`, observada en el Fragment, no en el XML.
+- Texto de error: el Fragment lo escribe en la vista desde `state`. No hay `BindingAdapter` aprobado.
+- Sin pruebas ni librerías extra sin aprobación.
 
 ## Reglas de trabajo
-- No tocar archivos fuera de la lista de la tarea. Si algo requiere un archivo no listado, detenerse y reportarlo.
+- Cada módulo tiene su tarea en `app/src/main/tareas/`. Hacer solo lo que indica la tarea.
+- No tocar archivos fuera de la lista de la tarea (salvo la excepción de la etapa visual). Si algo requiere un archivo no listado, detenerse y reportarlo.
 - Antes de editar, mostrar el plan o el diff y esperar confirmación explícita.
 - Al terminar, listar archivos creados, modificados y eliminados, y explicar las decisiones y desviaciones.
 - No hacer commits sin pedirlo.
@@ -19,22 +54,15 @@
 - No crear archivos fuera de la lista de la tarea.
 - No revertir ni "corregir" cambios de otros módulos sin reportarlo primero.
 
-## Patrón de código (módulos 1 a 4)
-- Layouts: solo estructura y enlaces `@{...}` hacia `viewModel`, declarado en `<data>`. Sin lógica de negocio.
-- Textos visibles en `res/values/strings.xml`, nunca hardcodeados. IDs con prefijo por tipo (`tvX`, `btnX`, `etX`, `rvX`, `progressX`).
-- ViewModel: extiende `ViewModel`, sin imports de `android.*`, sin Context, sin navegación. `_state` privado arranca en `Loading`, `state` público de solo lectura. `Failure` pasa a `Error`.
-- Fragment: `private object Factory : ViewModelProvider.Factory` anidada al final, con `require(modelClass.isAssignableFrom(...))`. Se usa con `by viewModels { Factory }`. Asigna `binding.viewModel` y `binding.lifecycleOwner = viewLifecycleOwner`. En `onDestroyView` libera `_binding` (y `rvX.adapter = null` si hay RecyclerView).
-- Repositorios temporales con el comentario `// TEMPORAL: reemplazar por repositorio con Room`. Solo `ui/AppModule.kt` instancia repositorios (`provideXRepository()`), sin factories.
-- Eventos de un solo uso (navegación): clase `Event` en `ui/Event.kt`, observada en el Fragment.
-- Texto de error: el Fragment lo escribe en la vista desde `state`, según la excepción de CONTEXT.md. No hay `BindingAdapter` aprobado.
+## Referencia del dominio
+Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo manda sobre este.
+- Módulos (13): 1 Login y Roles, 2 Dashboard, 3 Clientes, 4 Jardines, 5 Catálogo de Plantas, 6 Inventario, 7 Agenda de Visitas, 8 Registro de Visitas, 9 Pedidos, 10 Pagos y Contratos, 11 Valoración de Jardineros, 12 Portafolio, 13 Reportes. La app cubre hoy los módulos 1 a 4.
+- Persona (base compartida): `Cliente` y `Usuario` heredan de `Persona`. `Persona` usa clases aparte: `Correo`, `Telefono` y `Nombres` (varios correos y teléfonos por persona).
+- Reglas UML (Parte 3 del archivo): aplican a los diagramas, no al código Kotlin.
 
-## Etapa actual: diseño de pantallas (visual)
-- Se prioriza lo visual y dejar la puerta abierta a DataBinding en los XML. La lógica de negocio llega en una etapa posterior.
-- Accesos de prueba entre pantallas (botones, acciones del grafo, strings) son temporales y se permiten fuera de la lista de la tarea, siempre que se registren en "Pendientes de borrado".
-- Marca obligatoria: comentario `TEMPORAL-DISEÑO: borrar en etapa lógica` en XML y Kotlin, strings con prefijo `dev_`, acciones `action_dev_...`, IDs `btnDevX`. Se localizan con `grep "TEMPORAL-DISEÑO"` y `grep dev_`.
-- Los botones temporales usan listener directo en el Fragment. Los botones definitivos se enlazan con `@{() -> viewModel.onX()}`, el ViewModel emite un `Event` y el Fragment navega.
-- Datos dinámicos futuros: la vista existe con su `id` y valores de ejemplo con atributos `tools:` (`tools:text`, `tools:listitem`). Se cambian por `@{viewModel.x}` en la etapa lógica.
-- No inventar propiedades en el ViewModel por adelantado. No crear `BindingAdapter`.
+## Pendiente para la etapa lógica
+- Almacenamiento: sin decidir (Room local o conexión a un servidor). No escribir `Room`, `ConexionBD` ni `TablaX` hasta resolverlo. Las reglas de `data/dao` y `AppDatabase` quedan en suspenso.
+- `Persona`: no existe aún en `domain/`. Hoy `Cliente` y `Jardin` son `data class` sueltas. Crear `Persona` y hacer que `Cliente` herede de ella.
 
 ## Pendientes de borrado (al iniciar la etapa lógica)
 - Dashboard a Clientes: `action_dev_dashboard_to_cliente`, `btnDevClientes`, `dev_btn_clientes` y su listener en `DashboardFragment`. Decidido como temporal (antes sin marca).
