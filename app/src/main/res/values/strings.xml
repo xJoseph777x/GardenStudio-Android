@@ -120,4 +120,7 @@
     <string name="contrato_mensualidad">Mensualidad</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_contratos">Contratos</string>
+    <string name="calificacion_titulo">Ranking de jardineros</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_ranking">Ranking de jardineros</string>
 </resources>

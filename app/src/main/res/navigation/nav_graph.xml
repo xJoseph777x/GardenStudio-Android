@@ -54,6 +54,11 @@
             android:id="@+id/action_dev_dashboard_to_pago"
             app:destination="@id/pagoFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_dashboard_to_calificacion"
+            app:destination="@id/calificacionFragment" />
+
     </fragment>
 
     <fragment
@@ -181,5 +186,11 @@
         android:name="com.example.triplejardines7.ui.contrato.ContratoFragment"
         android:label="@string/contrato_titulo"
         tools:layout="@layout/fragment_contrato" />
+
+    <fragment
+        android:id="@+id/calificacionFragment"
+        android:name="com.example.triplejardines7.ui.calificacion.CalificacionFragment"
+        android:label="@string/calificacion_titulo"
+        tools:layout="@layout/fragment_calificacion" />
 
 </navigation>

@@ -63,6 +63,11 @@ class DashboardFragment : Fragment() {
         binding.btnDevPagos.setOnClickListener {
             findNavController().navigate(R.id.action_dev_dashboard_to_pago)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevRanking.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_dashboard_to_calificacion)
+        }
     }
 
     override fun onDestroyView() {
