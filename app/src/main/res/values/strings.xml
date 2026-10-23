@@ -237,4 +237,40 @@
     <string name="planta_detalle_fertilizacion">Fertilización</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_detalle_planta">Ver detalle</string>
+    <string name="planta_form_titulo">Nueva planta</string>
+    <string name="planta_form_agregar_foto">Agregar foto</string>
+    <string name="planta_form_seccion_datos">Datos</string>
+    <string name="planta_form_nombre">Nombre</string>
+    <string name="planta_form_precio">Precio</string>
+    <string name="planta_form_prefijo_moneda">$</string>
+    <string name="planta_form_seccion_cuidados">Guía de cuidado</string>
+    <string name="planta_form_nota_disponibilidad">La disponibilidad se calcula con el inventario.</string>
+    <string name="planta_form_guardar">Guardar</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_nueva_planta">Nueva planta</string>
+    <string name="insumo_form_titulo">Nuevo insumo</string>
+    <string name="insumo_form_seccion_datos">Datos</string>
+    <string name="insumo_form_nombre">Nombre</string>
+    <string name="insumo_form_tipo">Tipo de insumo</string>
+    <string name="insumo_form_planta">Planta del catálogo</string>
+    <string name="insumo_form_planta_ayuda">Solo para insumos de tipo planta</string>
+    <string name="insumo_form_seccion_existencias">Existencias</string>
+    <string name="insumo_form_existencia">Existencia inicial</string>
+    <string name="insumo_form_minimo">Nivel mínimo</string>
+    <string name="insumo_form_nota_minimo">Se mostrará una alerta cuando la existencia baje del nivel mínimo.</string>
+    <string name="insumo_form_guardar">Guardar</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_nuevo_insumo">Nuevo insumo</string>
+    <string name="historial_jardinero_titulo">Historial del jardinero</string>
+    <string name="historial_jardinero_seccion_calificaciones">Calificaciones recibidas</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_historial_jardinero">Historial de un jardinero</string>
+    <string name="reasignar_visita_titulo">Reasignar visita</string>
+    <string name="reasignar_visita_seccion_actual">Jardinero actual</string>
+    <string name="reasignar_visita_seccion_nuevo">Nuevo jardinero</string>
+    <string name="reasignar_visita_jardinero">Jardinero</string>
+    <string name="reasignar_visita_jardinero_ayuda">Se muestran los jardineros de la zona de la visita</string>
+    <string name="reasignar_visita_confirmar">Confirmar reasignación</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_reasignar_visita">Reasignar visita</string>
 </resources>

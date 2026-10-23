@@ -35,6 +35,11 @@ class InsumoFragment : Fragment() {
         binding.btnDevHistorial.setOnClickListener {
             findNavController().navigate(R.id.action_dev_insumo_to_historial_insumo)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevNuevoInsumo.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_insumo_to_insumo_form)
+        }
     }
 
     override fun onDestroyView() {

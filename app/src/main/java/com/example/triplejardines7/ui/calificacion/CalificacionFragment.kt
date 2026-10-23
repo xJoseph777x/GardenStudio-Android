@@ -35,6 +35,11 @@ class CalificacionFragment : Fragment() {
         binding.btnDevCalificarVisita.setOnClickListener {
             findNavController().navigate(R.id.action_dev_calificacion_to_calificar_visita)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevHistorialJardinero.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_calificacion_to_historial_jardinero)
+        }
     }
 
     override fun onDestroyView() {

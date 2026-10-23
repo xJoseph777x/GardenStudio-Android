@@ -40,6 +40,11 @@ class VisitaFragment : Fragment() {
         binding.btnDevRegistrarVisita.setOnClickListener {
             findNavController().navigate(R.id.action_dev_visita_to_registro_visita)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevReasignarVisita.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_visita_to_reasignar_visita)
+        }
     }
 
     override fun onDestroyView() {

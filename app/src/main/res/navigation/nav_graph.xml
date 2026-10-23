@@ -143,6 +143,11 @@
             android:id="@+id/action_dev_planta_to_planta_detalle"
             app:destination="@id/plantaDetalleFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_planta_to_planta_form"
+            app:destination="@id/plantaFormFragment" />
+
     </fragment>
 
     <fragment
@@ -155,6 +160,11 @@
         <action
             android:id="@+id/action_dev_insumo_to_historial_insumo"
             app:destination="@id/historialInsumoFragment" />
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_insumo_to_insumo_form"
+            app:destination="@id/insumoFormFragment" />
 
     </fragment>
 
@@ -173,6 +183,11 @@
         <action
             android:id="@+id/action_dev_visita_to_registro_visita"
             app:destination="@id/registroVisitaFragment" />
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_visita_to_reasignar_visita"
+            app:destination="@id/reasignarVisitaFragment" />
 
     </fragment>
 
@@ -258,6 +273,11 @@
         <action
             android:id="@+id/action_dev_calificacion_to_calificar_visita"
             app:destination="@id/calificarVisitaFragment" />
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_calificacion_to_historial_jardinero"
+            app:destination="@id/historialJardineroFragment" />
 
     </fragment>
 
@@ -345,5 +365,29 @@
         android:name="com.example.triplejardines7.ui.planta.PlantaDetalleFragment"
         android:label="@string/planta_detalle_titulo"
         tools:layout="@layout/fragment_planta_detalle" />
+
+    <fragment
+        android:id="@+id/plantaFormFragment"
+        android:name="com.example.triplejardines7.ui.planta.PlantaFormFragment"
+        android:label="@string/planta_form_titulo"
+        tools:layout="@layout/fragment_planta_form" />
+
+    <fragment
+        android:id="@+id/insumoFormFragment"
+        android:name="com.example.triplejardines7.ui.insumo.InsumoFormFragment"
+        android:label="@string/insumo_form_titulo"
+        tools:layout="@layout/fragment_insumo_form" />
+
+    <fragment
+        android:id="@+id/historialJardineroFragment"
+        android:name="com.example.triplejardines7.ui.calificacion.HistorialJardineroFragment"
+        android:label="@string/historial_jardinero_titulo"
+        tools:layout="@layout/fragment_historial_jardinero" />
+
+    <fragment
+        android:id="@+id/reasignarVisitaFragment"
+        android:name="com.example.triplejardines7.ui.visita.ReasignarVisitaFragment"
+        android:label="@string/reasignar_visita_titulo"
+        tools:layout="@layout/fragment_reasignar_visita" />
 
 </navigation>

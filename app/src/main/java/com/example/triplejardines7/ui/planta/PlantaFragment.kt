@@ -35,6 +35,11 @@ class PlantaFragment : Fragment() {
         binding.btnDevDetallePlanta.setOnClickListener {
             findNavController().navigate(R.id.action_dev_planta_to_planta_detalle)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevNuevaPlanta.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_planta_to_planta_form)
+        }
     }
 
     override fun onDestroyView() {

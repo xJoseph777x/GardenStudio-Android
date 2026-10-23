@@ -1,180 +1,141 @@
 # Estados de verificación
 
-## Tarea 39: Detalle de planta (maqueta visual)
+## Tarea 43: Reasignar visita (maqueta visual)
 
 ### Verificación
 
 | Punto | Estado | Evidencia |
 |---|---|---|
-| `PlantaDetalleViewModel : ViewModel()`, sin constructor, propiedades ni funciones, sin `android.*` | OK | `ui/planta/PlantaDetalleViewModel.kt:1-6` |
-| `PlantaDetalleFragment` con `inflate`, `viewModel`, `lifecycleOwner`, `by viewModels()` y `_binding = null` | OK | `ui/planta/PlantaDetalleFragment.kt:16-36` |
-| `<layout>` con `<data>` y `viewModel` de tipo `PlantaDetalleViewModel`; raíz `NestedScrollView` con `tools:context` | OK | `res/layout/fragment_planta_detalle.xml:5-17` |
-| `cardFoto` con `ivFoto` (200dp, `centerCrop`, `planta_foto_descripcion`) y comentario | OK | `res/layout/fragment_planta_detalle.xml:33-49` |
-| `tvNombre`, `tvPrecio` (`colorPrimary`) y `tvDisponibilidad` con comentario de inventario | OK | `res/layout/fragment_planta_detalle.xml:51-85` |
-| Guía de cuidado: `cardCuidados` con Cuidados, Riego, Poda y Fertilización (etiqueta y valor) | OK | `res/layout/fragment_planta_detalle.xml:87-178` |
-| Sin campo de temporada | OK | `grep temporada` en el layout: sin resultados |
-| Layout nuevo sin textos fijos ni `@{...}` | OK | `grep` de `@{`, `android:text="` y `android:hint="` sin `@`: sin resultados |
-| `btnDevDetallePlanta` después de `rvPlantas`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_planta.xml:38-46` |
-| Listener temporal en `PlantaFragment` con imports | OK | `ui/planta/PlantaFragment.kt:9-10`, `ui/planta/PlantaFragment.kt:34-37` |
-| Acción `action_dev_planta_to_planta_detalle` y destino `plantaDetalleFragment` | OK | `res/navigation/nav_graph.xml:141-144`, `res/navigation/nav_graph.xml:343-347` |
-| Strings nuevos sin modificar existentes (`planta_foto_descripcion` y `planta_disponible` se reutilizan) | OK | `res/values/strings.xml:232-239` |
-| `grep TEMPORAL-DISEÑO` (sin `.md`): de 100 a 104 marcas | OK | `PlantaFragment.kt`, `fragment_planta.xml`, `nav_graph.xml`, `strings.xml` |
-| `CLAUDE.md`: pendiente de borrado y fila del módulo 5 | OK | `CLAUDE.md:93`, `CLAUDE.md:103` |
-| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug`: BUILD SUCCESSFUL, sin warnings |
-
-### Archivos creados
-- `ui/planta/PlantaDetalleViewModel.kt`, `ui/planta/PlantaDetalleFragment.kt`, `res/layout/fragment_planta_detalle.xml`, `tareas/39-detalle-planta-maqueta.md`.
-
-### Archivos modificados
-- `ui/planta/PlantaFragment.kt`, `res/layout/fragment_planta.xml`, `res/navigation/nav_graph.xml`, `res/values/strings.xml`, `CLAUDE.md`, `tareas/estados.md`.
-
-### Desviaciones / notas
-- **Temporada fuera:** la referencia la deja como "mejora pendiente de decisión". Si se aprueba, cabe como un quinto bloque en la guía de cuidado.
-- **Foto sin imagen:** el recuadro muestra solo el fondo `colorSurfaceVariant`; no se crearon drawables.
-- **Pendiente de revisión manual:** en el dispositivo los datos salen sin valor.
-- No se hizo commit.
-
-## Tarea 38: Detalle del jardín con historial de mantenimiento (maqueta visual)
-
-### Verificación
-
-| Punto | Estado | Evidencia |
-|---|---|---|
-| `JardinDetalleViewModel : ViewModel()`, sin constructor, propiedades ni funciones, sin `android.*` | OK | `ui/jardin/JardinDetalleViewModel.kt:1-6` |
-| `JardinDetalleFragment` con `inflate`, `viewModel`, `lifecycleOwner`, `by viewModels()` y `_binding = null` | OK | `ui/jardin/JardinDetalleFragment.kt:16-36` |
-| `<layout>` con `<data>` y `viewModel` de tipo `JardinDetalleViewModel`; raíz `NestedScrollView` con `tools:context` | OK | `res/layout/fragment_jardin_detalle.xml:5-17` |
-| `cardDatos` con `tvNombre`, `tvDireccion` y `tvCliente` (`tools:text`) y comentario | OK | `res/layout/fragment_jardin_detalle.xml:33-74` |
-| Sección Características: `cardCaracteristicas` con `tvSuperficie`, `tvZona` y `tvDescripcion` y comentario | OK | `res/layout/fragment_jardin_detalle.xml:76-127` |
-| Sección Historial: `rvHistorial` con `item_historial_jardin` (3 filas) y comentario | OK | `res/layout/fragment_jardin_detalle.xml:129-147` |
-| `btnProgramarVisita` (`OutlinedButton`) sin listener, con comentario de la tarea 20 | OK | `res/layout/fragment_jardin_detalle.xml:149-156` |
-| `item_historial_jardin.xml`: `tvFecha`, `tvServicio`, `tvJardinero` y `tvObservaciones` (2 líneas máx.) | OK | `res/layout/item_historial_jardin.xml:15-48` |
-| Layouts nuevos sin textos fijos ni `@{...}` | OK | `grep` de `@{`, `android:text="` y `android:hint="` sin `@`: sin resultados |
-| `btnDevDetalleJardin` después de `btnDevNuevoJardin`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_jardin.xml:80-88` |
-| Listener temporal en `JardinFragment`; adaptador, `Factory` y `ARG_CLIENTE_ID` intactos | OK | `ui/jardin/JardinFragment.kt:58-61`, `ui/jardin/JardinFragment.kt:104-116` |
-| Acción `action_dev_jardin_to_jardin_detalle`, destino `jardinDetalleFragment` y argumento `clienteId` intacto | OK | `res/navigation/nav_graph.xml:114`, `res/navigation/nav_graph.xml:123-125`, `res/navigation/nav_graph.xml:330-334` |
-| Strings nuevos sin modificar existentes | OK | `res/values/strings.xml:226-231` |
-| `grep TEMPORAL-DISEÑO` (sin `.md`): de 96 a 100 marcas | OK | `JardinFragment.kt`, `fragment_jardin.xml`, `nav_graph.xml`, `strings.xml` |
-| `CLAUDE.md`: pendiente de borrado, fila del módulo 4 y decisión "Características del jardín" | OK | `CLAUDE.md:92`, `CLAUDE.md:101`, `CLAUDE.md:114` |
-| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug`: BUILD SUCCESSFUL, sin warnings |
-
-### Archivos creados
-- `ui/jardin/JardinDetalleViewModel.kt`, `ui/jardin/JardinDetalleFragment.kt`, `res/layout/fragment_jardin_detalle.xml`, `res/layout/item_historial_jardin.xml`, `tareas/38-detalle-jardin-maqueta.md`.
-
-### Archivos modificados
-- `ui/jardin/JardinFragment.kt`, `res/layout/fragment_jardin.xml`, `res/navigation/nav_graph.xml`, `res/values/strings.xml`, `CLAUDE.md`, `tareas/estados.md`.
-
-### Desviaciones / notas
-- **Características provisionales:** la referencia dice "características físicas" sin detallarlas. Se usaron superficie, zona y descripción como propuesta; quedó como decisión abierta en `CLAUDE.md`, junto con agregarlas a `Jardin` y al alta de jardín.
-- **Zona en el jardín:** si la zona queda como dato del jardín, el campo Zona del alta de visita (tarea 20) puede llenarse solo al elegir el jardín.
-- **Pendiente de revisión manual:** en el dispositivo los datos salen sin valor y el historial vacío.
-- No se hizo commit.
-
-## Tarea 37: Alta de pago (maqueta visual)
-
-### Verificación
-
-| Punto | Estado | Evidencia |
-|---|---|---|
-| `PagoFormViewModel : ViewModel()`, sin constructor, propiedades ni funciones, sin `android.*` | OK | `ui/pago/PagoFormViewModel.kt:1-6` |
-| `PagoFormFragment` con `inflate`, `viewModel`, `lifecycleOwner`, `by viewModels()` y `_binding = null` | OK | `ui/pago/PagoFormFragment.kt:16-36` |
-| `<layout>` con `<data>` y `viewModel` de tipo `PagoFormViewModel`; raíz `NestedScrollView` con `tools:context` | OK | `res/layout/fragment_pago_form.xml:6-18` |
-| Sección Cliente: `tilCliente`/`etCliente` (menú) con comentario | OK | `res/layout/fragment_pago_form.xml:34-59` |
-| Sección Pago: `tilTipo` (menú), `tilConcepto` (texto) y `tilPedido` (menú con `helperText`) con comentarios | OK | `res/layout/fragment_pago_form.xml:61-120` |
-| Sección Monto y fecha: `tilMonto` (`numberDecimal`, prefijo `$`) y `tilFecha` (`date`) lado a lado | OK | `res/layout/fragment_pago_form.xml:122-172` |
-| `btnGuardar` sin `onClick` ni listener | OK | `res/layout/fragment_pago_form.xml:174-181` |
+| `ReasignarVisitaViewModel : ViewModel()`, sin constructor, propiedades ni funciones, sin `android.*` | OK | `ui/visita/ReasignarVisitaViewModel.kt:1-6` |
+| `ReasignarVisitaFragment` con `inflate`, `viewModel`, `lifecycleOwner`, `by viewModels()` y `_binding = null` | OK | `ui/visita/ReasignarVisitaFragment.kt:16-36` |
+| `<layout>` con `<data>` y `viewModel` de tipo `ReasignarVisitaViewModel`; raíz `NestedScrollView` con `tools:context` | OK | `res/layout/fragment_reasignar_visita.xml:6-18` |
+| `cardVisita` con `tvFechaHora`, `tvJardin` y `tvZona` (`tools:text`) y comentario | OK | `res/layout/fragment_reasignar_visita.xml:34-75` |
+| Sección Jardinero actual: `tvJardineroActual` | OK | `res/layout/fragment_reasignar_visita.xml:77-94` |
+| Sección Nuevo jardinero: `tilJardinero` (menú con `helperText` de zona) y comentario | OK | `res/layout/fragment_reasignar_visita.xml:96-122` |
+| `btnConfirmar` sin `onClick` ni listener | OK | `res/layout/fragment_reasignar_visita.xml:124-131` |
 | Layout nuevo sin textos fijos ni `@{...}` | OK | `grep` de `@{`, `android:text="`, `android:hint="` y `helperText="` sin `@`: sin resultados |
-| `btnDevNuevoPago` después de `btnDevEstadoCuenta`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_pago.xml:110-118` |
-| Listener temporal en `PagoFragment` | OK | `ui/pago/PagoFragment.kt:44-47` |
-| Acción `action_dev_pago_to_pago_form` y destino `pagoFormFragment` | OK | `res/navigation/nav_graph.xml:219-222`, `res/navigation/nav_graph.xml:319-323` |
-| Strings nuevos sin modificar existentes | OK | `res/values/strings.xml:211-225` |
-| `grep TEMPORAL-DISEÑO` (sin `.md`): de 92 a 96 marcas | OK | `PagoFragment.kt`, `fragment_pago.xml`, `nav_graph.xml`, `strings.xml` |
-| `CLAUDE.md`: pendiente de borrado, fila del módulo 10 y decisión de accesos | OK | `CLAUDE.md:91`, `CLAUDE.md:106`, `CLAUDE.md:113` |
+| `btnDevReasignarVisita` después de `btnDevRegistrarVisita`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_visita.xml:75-83` |
+| Listener temporal en `VisitaFragment` | OK | `ui/visita/VisitaFragment.kt:44-47` |
+| Acción `action_dev_visita_to_reasignar_visita` y destino `reasignarVisitaFragment` | OK | `res/navigation/nav_graph.xml:187-190`, `res/navigation/nav_graph.xml:387-391` |
+| Strings nuevos sin modificar existentes | OK | `res/values/strings.xml:268-275` |
+| `item_visita.xml` sin tocar (su `btnReasignar` se conecta en la etapa lógica) | OK | `git status`: no aparece |
+| `grep TEMPORAL-DISEÑO` (sin `.md`): de 116 a 120 marcas | OK | `VisitaFragment.kt`, `fragment_visita.xml`, `nav_graph.xml`, `strings.xml` |
+| `CLAUDE.md`: pendiente de borrado, fila del módulo 7 y nota "Botón Reasignar" | OK | `CLAUDE.md:97`, `CLAUDE.md:109`, `CLAUDE.md:119` |
 | Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug`: BUILD SUCCESSFUL, sin warnings |
 
 ### Archivos creados
-- `ui/pago/PagoFormViewModel.kt`, `ui/pago/PagoFormFragment.kt`, `res/layout/fragment_pago_form.xml`, `tareas/37-alta-pago-maqueta.md`.
+- `ui/visita/ReasignarVisitaViewModel.kt`, `ui/visita/ReasignarVisitaFragment.kt`, `res/layout/fragment_reasignar_visita.xml`, `tareas/43-reasignar-visita-maqueta.md`.
 
 ### Archivos modificados
-- `ui/pago/PagoFragment.kt`, `res/layout/fragment_pago.xml`, `res/navigation/nav_graph.xml`, `res/values/strings.xml`, `CLAUDE.md`, `tareas/estados.md`.
+- `ui/visita/VisitaFragment.kt`, `res/layout/fragment_visita.xml`, `res/navigation/nav_graph.xml`, `res/values/strings.xml`, `CLAUDE.md`, `tareas/estados.md`.
 
 ### Desviaciones / notas
-- **Pedido relacionado siempre visible:** en la maqueta se ve siempre, con el texto de ayuda "Solo para compras de plantas". En la etapa lógica se muestra solo con ese tipo de pago.
-- **Sin método de pago ni comprobante:** la referencia no los pide; se agregan si el equipo lo decide.
-- **Pendiente de revisión manual:** los menús de cliente, tipo y pedido se abren vacíos.
+- **Solo el jardinero:** la reasignación cambia el jardinero; cambiar fecha, hora o jardín sería editar la visita (otra pantalla, si el equipo la pide).
+- **Agenda con cuatro botones temporales:** la lista de la Agenda tiene ahora cuatro accesos temporales debajo; en pantallas pequeñas le quitan espacio. Desaparecen al borrar los TEMPORAL-DISEÑO.
+- **Pendiente de revisión manual:** el menú de jardineros se abre vacío.
 - No se hizo commit.
 
-## Tarea 36: Estado de cuenta (maqueta visual)
+## Tarea 42: Historial de un jardinero (maqueta visual)
 
 ### Verificación
 
 | Punto | Estado | Evidencia |
 |---|---|---|
-| `EstadoCuentaViewModel : ViewModel()`, sin constructor, propiedades ni funciones, sin `android.*` | OK | `ui/pago/EstadoCuentaViewModel.kt:1-6` |
-| `EstadoCuentaFragment` con `inflate`, `viewModel`, `lifecycleOwner`, `by viewModels()` y `_binding = null` | OK | `ui/pago/EstadoCuentaFragment.kt:16-36` |
-| `<layout>` con `<data>` y `viewModel` de tipo `EstadoCuentaViewModel`; raíz `NestedScrollView` con `tools:context` | OK | `res/layout/fragment_estado_cuenta.xml:5-17` |
-| `cardCliente` con `tvCliente` y `tvContrato` (`tools:text`) y comentario | OK | `res/layout/fragment_estado_cuenta.xml:33-65` |
-| `cardResumen` con Cargado, Pagado y Adeudo (`colorError`) en tres columnas y comentario | OK | `res/layout/fragment_estado_cuenta.xml:67-158` |
-| `rvMovimientos` con `item_estado_cuenta` (4 filas) | OK | `res/layout/fragment_estado_cuenta.xml:160-177` |
-| `btnRegistrarPago` sin listener, con comentario de la tarea 37 | OK | `res/layout/fragment_estado_cuenta.xml:179-186` |
-| `item_estado_cuenta.xml`: `tvConcepto`/`tvMonto` y `tvFecha`/`tvEstado`, sin repetir el cliente | OK | `res/layout/item_estado_cuenta.xml:16-56` |
+| `HistorialJardineroViewModel : ViewModel()`, sin constructor, propiedades ni funciones, sin `android.*` | OK | `ui/calificacion/HistorialJardineroViewModel.kt:1-6` |
+| `HistorialJardineroFragment` con `inflate`, `viewModel`, `lifecycleOwner`, `by viewModels()` y `_binding = null` | OK | `ui/calificacion/HistorialJardineroFragment.kt:16-36` |
+| `<layout>` con `<data>` y `viewModel` de tipo `HistorialJardineroViewModel`; raíz `NestedScrollView` con `tools:context` | OK | `res/layout/fragment_historial_jardinero.xml:5-17` |
+| `cardResumen` con `tvJardinero`, `tvPromedio`, `ratingPromedio` (indicador), `tvCantidad` y `tvVisitas`, y comentario | OK | `res/layout/fragment_historial_jardinero.xml:33-102` |
+| `rvCalificaciones` con `item_calificacion_visita` (3 filas) | OK | `res/layout/fragment_historial_jardinero.xml:104-121` |
+| `item_calificacion_visita.xml`: `tvFecha`, `ratingCalificacion` (indicador), `tvJardin` y `tvComentario` (3 líneas máx.) | OK | `res/layout/item_calificacion_visita.xml:22-62` |
+| RatingBar nuevas con prefijo `ratingX` | OK | `ratingPromedio`, `ratingCalificacion` |
 | Layouts nuevos sin textos fijos ni `@{...}` | OK | `grep` de `@{`, `android:text="` y `android:hint="` sin `@`: sin resultados |
-| `btnDevEstadoCuenta` después de `btnDevContratos`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_pago.xml:100-108` |
-| Listener temporal en `PagoFragment` | OK | `ui/pago/PagoFragment.kt:39-42` |
-| Acción `action_dev_pago_to_estado_cuenta` y destino `estadoCuentaFragment` | OK | `res/navigation/nav_graph.xml:214-217`, `res/navigation/nav_graph.xml:308-312` |
-| Strings nuevos sin modificar existentes | OK | `res/values/strings.xml:203-210` |
-| `grep TEMPORAL-DISEÑO` (sin `.md`): de 88 a 92 marcas | OK | `PagoFragment.kt`, `fragment_pago.xml`, `nav_graph.xml`, `strings.xml` |
-| `CLAUDE.md`: pendiente de borrado, fila del módulo 10 y decisión "Accesos al estado de cuenta" | OK | `CLAUDE.md:90`, `CLAUDE.md:112`, tabla de estado |
+| `btnDevHistorialJardinero` después de `btnDevCalificarVisita`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_calificacion.xml:47-55` |
+| Listener temporal en `CalificacionFragment` | OK | `ui/calificacion/CalificacionFragment.kt:39-42` |
+| Acción `action_dev_calificacion_to_historial_jardinero` y destino `historialJardineroFragment` | OK | `res/navigation/nav_graph.xml:272-275`, `res/navigation/nav_graph.xml:376-380` |
+| Strings nuevos sin modificar existentes | OK | `res/values/strings.xml:264-267` |
+| `item_calificacion_jardinero.xml` (tarea 26) sin tocar | OK | `git status`: no aparece |
+| `grep TEMPORAL-DISEÑO` (sin `.md`): de 112 a 116 marcas | OK | `CalificacionFragment.kt`, `fragment_calificacion.xml`, `nav_graph.xml`, `strings.xml` |
+| `CLAUDE.md`: pendiente de borrado, fila del módulo 11 y nota del prefijo `rbPromedio` | OK | `CLAUDE.md:96`, `CLAUDE.md:112`, `CLAUDE.md:118` |
 | Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug`: BUILD SUCCESSFUL, sin warnings |
 
 ### Archivos creados
-- `ui/pago/EstadoCuentaViewModel.kt`, `ui/pago/EstadoCuentaFragment.kt`, `res/layout/fragment_estado_cuenta.xml`, `res/layout/item_estado_cuenta.xml`, `tareas/36-estado-cuenta-maqueta.md`.
+- `ui/calificacion/HistorialJardineroViewModel.kt`, `ui/calificacion/HistorialJardineroFragment.kt`, `res/layout/fragment_historial_jardinero.xml`, `res/layout/item_calificacion_visita.xml`, `tareas/42-historial-jardinero-maqueta.md`.
 
 ### Archivos modificados
-- `ui/pago/PagoFragment.kt`, `res/layout/fragment_pago.xml`, `res/navigation/nav_graph.xml`, `res/values/strings.xml`, `CLAUDE.md`, `tareas/estados.md`.
+- `ui/calificacion/CalificacionFragment.kt`, `res/layout/fragment_calificacion.xml`, `res/navigation/nav_graph.xml`, `res/values/strings.xml`, `CLAUDE.md`, `tareas/estados.md`.
 
 ### Desviaciones / notas
-- **Fila propia `item_estado_cuenta.xml`:** no se reutilizó `item_pago.xml` porque repite el cliente en cada fila; aquí el cliente ya está arriba.
-- **Accesos definitivos sin conectar:** `btnVerEstadoCuenta` del detalle del cliente y la tarjeta "Pagos vencidos" del Dashboard abrirán esta pantalla en la etapa lógica (anotado en `CLAUDE.md`).
-- **Pendiente de revisión manual:** en el dispositivo los totales salen sin valor y la lista vacía.
+- **Prefijo `rbPromedio` (tarea 26):** la RatingBar del ranking usa `rb`, que en `CLAUDE.md` es RadioButton. No se cambió (es otra tarea); quedó anotado en "Pendientes y decisiones abiertas" para renombrarla a `ratingPromedio`.
+- **Clic en el ranking sin conectar:** en la etapa lógica, tocar un jardinero del ranking debe abrir este historial con su id.
+- **Pendiente de revisión manual:** en el dispositivo el resumen sale sin valores y la lista vacía.
 - No se hizo commit.
 
-## Tarea 35: Detalle del cliente (maqueta visual)
+## Tarea 41: Alta de insumo (maqueta visual)
 
 ### Verificación
 
 | Punto | Estado | Evidencia |
 |---|---|---|
-| `ClienteDetalleViewModel : ViewModel()`, sin constructor, propiedades ni funciones, sin `android.*` | OK | `ui/cliente/ClienteDetalleViewModel.kt:1-6` |
-| `ClienteDetalleFragment` con `inflate`, `viewModel`, `lifecycleOwner`, `by viewModels()` y `_binding = null` | OK | `ui/cliente/ClienteDetalleFragment.kt:16-36` |
-| Sin adaptadores, listeners ni lógica | OK | `ui/cliente/ClienteDetalleFragment.kt:1-37` |
-| `<layout>` con `<data>` y `viewModel` de tipo `ClienteDetalleViewModel` | OK | `res/layout/fragment_cliente_detalle.xml:5-10` |
-| Raíz `NestedScrollView` (`fillViewport`, `colorSurface`, `tools:context`) | OK | `res/layout/fragment_cliente_detalle.xml:12-17` |
-| `tvTitulo` con `cliente_detalle_titulo` | OK | `res/layout/fragment_cliente_detalle.xml:26` |
-| `cardDatos` con `tvNombre`, `tvRfc`, `tvTelefono`, `tvCorreo` y `tvDireccion` (`tools:text`) y comentario | OK | `res/layout/fragment_cliente_detalle.xml:33-90` |
-| Sección Jardines: `rvJardines` con `item_jardin` (2 filas) | OK | `res/layout/fragment_cliente_detalle.xml:92-109` |
-| Sección Contratos activos: `rvContratos` con `item_contrato` (1 fila) | OK | `res/layout/fragment_cliente_detalle.xml:111-128` |
-| Sección Estado de cuenta: `cardEstadoCuenta` con `tvAdeudoEtiqueta` y `tvAdeudo` (`colorError`) y comentario | OK | `res/layout/fragment_cliente_detalle.xml:130-174` |
-| `btnVerEstadoCuenta` (`OutlinedButton`) sin listener, con comentario de la tarea 36 | OK | `res/layout/fragment_cliente_detalle.xml:176-183` |
-| Layout nuevo sin textos fijos ni `@{...}` | OK | `grep` de `@{`, `android:text="` y `android:hint="` sin `@`: sin resultados |
-| `btnDevDetalleCliente` después de `btnDevNuevoCliente`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_cliente.xml:80-88` |
-| Listener temporal en `ClienteFragment` | OK | `ui/cliente/ClienteFragment.kt:66-69` |
-| Navegación existente intacta (`action_cliente_to_jardin` y el adaptador) | OK | `ui/cliente/ClienteFragment.kt:55`, `res/navigation/nav_graph.xml:86`; `git diff` de `ClienteFragment.kt`: 5 inserciones, 0 borrados |
-| Acción `action_dev_cliente_to_cliente_detalle` en `clienteFragment` y destino `clienteDetalleFragment` | OK | `res/navigation/nav_graph.xml:95-97`, `res/navigation/nav_graph.xml:297-301` |
-| Strings nuevos sin modificar existentes | OK | `res/values/strings.xml:195-202`; `git diff`: 8 inserciones, 0 borrados |
-| `grep TEMPORAL-DISEÑO` (sin `.md`): de 84 a 88 marcas | OK | `ClienteFragment.kt`, `fragment_cliente.xml`, `nav_graph.xml`, `strings.xml` |
-| `CLAUDE.md`: pendiente de borrado, fila del módulo 3 y decisión "Clic en un cliente" | OK | `CLAUDE.md:89`, `CLAUDE.md:97`, `CLAUDE.md:111` |
-| Archivos no listados sin tocar | OK | `git status`: solo los archivos de la tarea |
+| `InsumoFormViewModel : ViewModel()`, sin constructor, propiedades ni funciones, sin `android.*` | OK | `ui/insumo/InsumoFormViewModel.kt:1-6` |
+| `InsumoFormFragment` con `inflate`, `viewModel`, `lifecycleOwner`, `by viewModels()` y `_binding = null` | OK | `ui/insumo/InsumoFormFragment.kt:16-36` |
+| `<layout>` con `<data>` y `viewModel` de tipo `InsumoFormViewModel`; raíz `NestedScrollView` con `tools:context` | OK | `res/layout/fragment_insumo_form.xml:6-18` |
+| Sección Datos: `tilNombre`, `tilTipo` (menú) y `tilPlanta` (menú con `helperText`), con comentarios | OK | `res/layout/fragment_insumo_form.xml:34-93` |
+| Sección Existencias: `tilExistencia` y `tilMinimo` (`number`) lado a lado, y `tvMinimoNota` | OK | `res/layout/fragment_insumo_form.xml:95-154` |
+| `btnGuardar` sin `onClick` ni listener | OK | `res/layout/fragment_insumo_form.xml:156-163` |
+| Layout nuevo sin textos fijos ni `@{...}` | OK | `grep` de `@{`, `android:text="`, `android:hint="` y `helperText="` sin `@`: sin resultados |
+| `btnDevNuevoInsumo` después de `btnDevHistorial`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_insumo.xml:48-56` |
+| Listener temporal en `InsumoFragment` | OK | `ui/insumo/InsumoFragment.kt:39-42` |
+| Acción `action_dev_insumo_to_insumo_form` y destino `insumoFormFragment` | OK | `res/navigation/nav_graph.xml:164-167`, `res/navigation/nav_graph.xml:365-369` |
+| Strings nuevos sin modificar existentes | OK | `res/values/strings.xml:251-263` |
+| `grep TEMPORAL-DISEÑO` (sin `.md`): de 108 a 112 marcas | OK | `InsumoFragment.kt`, `fragment_insumo.xml`, `nav_graph.xml`, `strings.xml` |
+| `CLAUDE.md`: pendiente de borrado y fila del módulo 6 | OK | `CLAUDE.md:95`, `CLAUDE.md:106` |
 | Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug`: BUILD SUCCESSFUL, sin warnings |
 
 ### Archivos creados
-- `app/src/main/java/com/example/triplejardines7/ui/cliente/ClienteDetalleViewModel.kt`
-- `app/src/main/java/com/example/triplejardines7/ui/cliente/ClienteDetalleFragment.kt`
-- `app/src/main/res/layout/fragment_cliente_detalle.xml`
-- `app/src/main/tareas/35-detalle-cliente-maqueta.md`
+- `ui/insumo/InsumoFormViewModel.kt`, `ui/insumo/InsumoFormFragment.kt`, `res/layout/fragment_insumo_form.xml`, `tareas/41-alta-insumo-maqueta.md`.
 
 ### Archivos modificados
-- `app/src/main/java/com/example/triplejardines7/ui/cliente/ClienteFragment.kt`
-- `app/src/main/res/layout/fragment_cliente.xml`
+- `ui/insumo/InsumoFragment.kt`, `res/layout/fragment_insumo.xml`, `res/navigation/nav_graph.xml`, `res/values/strings.xml`, `CLAUDE.md`, `tareas/estados.md`.
+
+### Desviaciones / notas
+- **Planta del catálogo siempre visible:** en la maqueta se ve siempre con su texto de ayuda; en la etapa lógica se muestra solo si el tipo es planta. Conecta el Inventario con el Catálogo ("disponibilidad de planta depende del stock").
+- **Sin unidad de medida ni precio:** la referencia no los pide. Si el equipo los necesita (por ejemplo, kilos de tierra o litros de fertilizante), se agregan en otra tarea.
+- **Pendiente de revisión manual:** los menús de tipo y planta se abren vacíos.
+- No se hizo commit.
+
+## Tarea 40: Alta de planta (maqueta visual)
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| `PlantaFormViewModel : ViewModel()`, sin constructor, propiedades ni funciones, sin `android.*` | OK | `ui/planta/PlantaFormViewModel.kt:1-6` |
+| `PlantaFormFragment` con `inflate`, `viewModel`, `lifecycleOwner`, `by viewModels()` y `_binding = null` | OK | `ui/planta/PlantaFormFragment.kt:16-36` |
+| `<layout>` con `<data>` y `viewModel` de tipo `PlantaFormViewModel`; raíz `NestedScrollView` con `tools:context` | OK | `res/layout/fragment_planta_form.xml:6-18` |
+| `cardFoto` (`Outlined`, clicable) con `ivFoto` y `tvAgregarFoto`, y comentario | OK | `res/layout/fragment_planta_form.xml:34-69` |
+| Sección Datos: `tilNombre` (`textCapWords`) y `tilPrecio` (`numberDecimal`, prefijo `$`) | OK | `res/layout/fragment_planta_form.xml:71-112` |
+| Sección Guía de cuidado: `tilCuidados`, `tilRiego`, `tilPoda` y `tilFertilizacion` multilínea, con los strings del detalle | OK | `res/layout/fragment_planta_form.xml:114-194` |
+| `tvDisponibilidadNota` con `planta_form_nota_disponibilidad` | OK | `res/layout/fragment_planta_form.xml:196-203` |
+| `btnGuardar` sin `onClick` ni listener | OK | `res/layout/fragment_planta_form.xml:205-212` |
+| Sin campos de disponibilidad ni temporada | OK | Solo la nota informativa; `grep temporada`: sin resultados |
+| Layout nuevo sin textos fijos ni `@{...}` | OK | `grep` de `@{`, `android:text="` y `android:hint="` sin `@`: sin resultados |
+| `btnDevNuevaPlanta` después de `btnDevDetallePlanta`, con comentario TEMPORAL-DISEÑO | OK | `res/layout/fragment_planta.xml:48-56` |
+| Listener temporal en `PlantaFragment` | OK | `ui/planta/PlantaFragment.kt:39-42` |
+| Acción `action_dev_planta_to_planta_form` y destino `plantaFormFragment` | OK | `res/navigation/nav_graph.xml:146-149`, `res/navigation/nav_graph.xml:354-358` |
+| Strings nuevos sin modificar existentes | OK | `res/values/strings.xml:240-250` |
+| `grep TEMPORAL-DISEÑO` (sin `.md`): de 104 a 108 marcas | OK | `PlantaFragment.kt`, `fragment_planta.xml`, `nav_graph.xml`, `strings.xml` |
+| `CLAUDE.md`: pendiente de borrado y fila del módulo 5 | OK | `CLAUDE.md:94`, `CLAUDE.md:104` |
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug`: BUILD SUCCESSFUL, sin warnings |
+
+### Archivos creados
+- `app/src/main/java/com/example/triplejardines7/ui/planta/PlantaFormViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/planta/PlantaFormFragment.kt`
+- `app/src/main/res/layout/fragment_planta_form.xml`
+- `app/src/main/tareas/40-alta-planta-maqueta.md`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/ui/planta/PlantaFragment.kt`
+- `app/src/main/res/layout/fragment_planta.xml`
 - `app/src/main/res/navigation/nav_graph.xml`
 - `app/src/main/res/values/strings.xml`
 - `app/src/main/CLAUDE.md`
@@ -184,7 +145,7 @@
 - Ninguno.
 
 ### Desviaciones / notas
-- **Reutilización de filas:** `item_contrato.xml` muestra el nombre del cliente en cada fila; dentro del detalle del cliente es redundante. Si molesta, en la etapa lógica se puede ocultar o crear una fila propia.
-- **Clic en la lista de clientes sin cambiar:** sigue abriendo Jardines (tarea 09). Cambiarlo es lógica; quedó anotado en "Pendientes y decisiones abiertas" de `CLAUDE.md`.
-- **Pendiente de revisión manual:** el botón "Ver detalle" abre la pantalla; en el dispositivo las listas se ven vacías y los datos sin valor. Las filas de ejemplo solo aparecen en la vista previa del editor.
+- **Disponibilidad no se captura:** según la referencia, "la disponibilidad de planta depende del stock" del Inventario. En lugar de un campo, el formulario muestra una nota.
+- **Strings reutilizados:** los hints de la guía de cuidado usan los strings del detalle (`planta_detalle_cuidados`, `_riego`, `_poda`, `_fertilizacion`) para que ambas pantallas digan lo mismo.
+- **Pendiente de revisión manual:** el recuadro de foto no abre nada; el selector de imágenes es lógica.
 - No se hizo commit.
