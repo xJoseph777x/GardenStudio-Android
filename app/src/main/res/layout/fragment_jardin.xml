@@ -67,24 +67,14 @@
             android:layout_weight="1"
             tools:listitem="@layout/item_jardin" />
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevNuevoJardin"
+            android:id="@+id/btnNuevoJardin"
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_nuevo_jardin"
-            android:textAllCaps="false" />
-
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevDetalleJardin"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_detalle_jardin"
+            android:onClick="@{() -> viewModel.onNuevoJardin()}"
+            android:text="@string/jardin_nuevo"
             android:textAllCaps="false" />
 
     </LinearLayout>

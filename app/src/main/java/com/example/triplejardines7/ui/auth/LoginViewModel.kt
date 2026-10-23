@@ -7,6 +7,7 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.example.triplejardines7.data.repository.AuthRepository
 import com.example.triplejardines7.ui.Event
+import com.example.triplejardines7.ui.llamadaSegura
 import kotlinx.coroutines.launch
 
 enum class LoginError {
@@ -42,7 +43,7 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
         _state.value = LoginUiState.Loading
         viewModelScope.launch {
-            authRepository.login(usuario, contrasena).fold(
+            llamadaSegura { authRepository.login(usuario, contrasena) }.fold(
                 onSuccess = {
                     _state.value = LoginUiState.Success
                     _navigationEvent.value = Event(Unit)

@@ -8,6 +8,8 @@
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.planta.PlantaFormViewModel" />
+
+        <import type="com.example.triplejardines7.domain.Temporada" />
     </data>
 
     <androidx.core.widget.NestedScrollView
@@ -31,7 +33,16 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Selección de foto: se enlaza en la etapa lógica. -->
+            <TextView
+                android:id="@+id/tvObligatorios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/form_obligatorios"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <!-- Foto de la galería: tocar la tarjeta abre el selector de fotos. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardFoto"
                 style="@style/Widget.Material3.CardView.Outlined"
@@ -39,7 +50,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:onClick="@{() -> viewModel.onElegirFoto()}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -60,7 +72,7 @@
                         android:layout_height="wrap_content"
                         android:gravity="center"
                         android:padding="8dp"
-                        android:text="@string/planta_form_agregar_foto"
+                        android:text="@{viewModel.tieneFoto ? @string/planta_form_cambiar_foto : @string/planta_form_agregar_foto}"
                         android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
                         android:textColor="?attr/colorPrimary" />
 
@@ -88,6 +100,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etNombre"
+                    android:text="@={viewModel.nombre}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapWords" />
@@ -105,11 +118,69 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPrecio"
+                    android:text="@={viewModel.precio}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="numberDecimal" />
 
             </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/tvTemporadaEtiqueta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/planta_form_temporada"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <RadioGroup
+                android:id="@+id/rgTemporada"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rbPrimavera"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="@{viewModel.temporada == Temporada.PRIMAVERA}"
+                    android:onClick="@{() -> viewModel.onTemporadaSeleccionada(Temporada.PRIMAVERA)}"
+                    android:text="@string/temporada_primavera" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rbVerano"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="@{viewModel.temporada == Temporada.VERANO}"
+                    android:onClick="@{() -> viewModel.onTemporadaSeleccionada(Temporada.VERANO)}"
+                    android:text="@string/temporada_verano" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rbOtono"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="@{viewModel.temporada == Temporada.OTONO}"
+                    android:onClick="@{() -> viewModel.onTemporadaSeleccionada(Temporada.OTONO)}"
+                    android:text="@string/temporada_otono" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rbInvierno"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="@{viewModel.temporada == Temporada.INVIERNO}"
+                    android:onClick="@{() -> viewModel.onTemporadaSeleccionada(Temporada.INVIERNO)}"
+                    android:text="@string/temporada_invierno" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/rbTodoElAnio"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="@{viewModel.temporada == Temporada.TODO_EL_ANIO}"
+                    android:onClick="@{() -> viewModel.onTemporadaSeleccionada(Temporada.TODO_EL_ANIO)}"
+                    android:text="@string/temporada_todo_el_anio" />
+
+            </RadioGroup>
 
             <!-- Sección: Guía de cuidado -->
             <TextView
@@ -131,6 +202,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCuidados"
+                    android:text="@={viewModel.cuidados}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="top|start"
@@ -149,6 +221,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etRiego"
+                    android:text="@={viewModel.riego}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="top|start"
@@ -167,6 +240,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPoda"
+                    android:text="@={viewModel.poda}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="top|start"
@@ -185,6 +259,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etFertilizacion"
+                    android:text="@={viewModel.fertilizacion}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="top|start"
@@ -208,6 +283,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
+                android:enabled="@{!viewModel.isSaving}"
+                android:onClick="@{() -> viewModel.guardar()}"
                 android:text="@string/planta_form_guardar"
                 android:textAllCaps="false" />
 

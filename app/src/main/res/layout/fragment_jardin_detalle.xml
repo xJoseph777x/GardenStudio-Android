@@ -4,6 +4,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.jardin.JardinDetalleViewModel" />
@@ -30,131 +32,168 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Datos del jardín: se enlazan en la etapa lógica. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardDatos"
-                style="@style/Widget.Material3.CardView.Elevated"
+            <ProgressBar
+                android:id="@+id/progressDetalle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/tvError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                android:layout_marginTop="16dp"
+                android:text="@string/jardin_detalle_error_carga"
+                android:textColor="?attr/colorError"
+                android:textSize="14sp"
+                android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+                tools:visibility="visible" />
 
-                <LinearLayout
+            <!-- Contenido: solo se muestra cuando el jardín se cargó. -->
+            <LinearLayout
+                android:id="@+id/layoutContenido"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="@{viewModel.hasJardin ? View.VISIBLE : View.GONE}">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardDatos"
+                    style="@style/Widget.Material3.CardView.Elevated"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:layout_marginTop="16dp">
 
-                    <TextView
-                        android:id="@+id/tvNombre"
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
-                        android:textColor="?attr/colorOnSurface"
-                        tools:text="Nombre del jardín" />
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                    <TextView
-                        android:id="@+id/tvDireccion"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Dirección" />
+                        <TextView
+                            android:id="@+id/tvNombre"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@{viewModel.nombre}"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Nombre del jardín" />
 
-                    <TextView
-                        android:id="@+id/tvCliente"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Cliente" />
+                        <TextView
+                            android:id="@+id/tvDireccion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@{viewModel.direccion}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="Dirección" />
 
-                </LinearLayout>
+                        <TextView
+                            android:id="@+id/tvCliente"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@{@string/jardin_detalle_cliente(viewModel.nombreCliente)}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:visibility="@{viewModel.tieneCliente ? View.VISIBLE : View.GONE}"
+                            tools:text="Cliente" />
 
-            </com.google.android.material.card.MaterialCardView>
+                    </LinearLayout>
 
-            <!-- Sección: Características -->
-            <TextView
-                android:id="@+id/tvSeccionCaracteristicas"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/jardin_detalle_seccion_caracteristicas"
-                android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                </com.google.android.material.card.MaterialCardView>
 
-            <!-- Características físicas: los campos definitivos se deciden con el modelo Jardin. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardCaracteristicas"
-                style="@style/Widget.Material3.CardView.Filled"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp">
-
-                <LinearLayout
+                <!-- Sección: Características -->
+                <TextView
+                    android:id="@+id/tvSeccionCaracteristicas"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:layout_marginTop="24dp"
+                    android:text="@string/jardin_detalle_seccion_caracteristicas"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
-                    <TextView
-                        android:id="@+id/tvSuperficie"
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardCaracteristicas"
+                    style="@style/Widget.Material3.CardView.Filled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp">
+
+                    <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnSurface"
-                        tools:text="Superficie: 0 m²" />
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                    <TextView
-                        android:id="@+id/tvZona"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnSurface"
-                        tools:text="Zona" />
+                        <TextView
+                            android:id="@+id/tvZona"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@{@string/jardin_zona(viewModel.zona)}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Zona" />
 
-                    <TextView
-                        android:id="@+id/tvDescripcion"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Descripción del terreno, áreas verdes y riego" />
+                        <TextView
+                            android:id="@+id/tvSuperficie"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@{@string/jardin_detalle_superficie(viewModel.superficie)}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="?attr/colorOnSurface"
+                            android:visibility="@{viewModel.tieneSuperficie ? View.VISIBLE : View.GONE}"
+                            tools:text="Superficie: 0 m²" />
 
-                </LinearLayout>
+                        <TextView
+                            android:id="@+id/tvDescripcion"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@{viewModel.descripcion}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            android:visibility="@{viewModel.tieneDescripcion ? View.VISIBLE : View.GONE}"
+                            tools:text="Descripción del terreno, áreas verdes y riego" />
 
-            </com.google.android.material.card.MaterialCardView>
+                    </LinearLayout>
 
-            <!-- Sección: Historial de mantenimiento -->
-            <TextView
-                android:id="@+id/tvSeccionHistorial"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/jardin_detalle_seccion_historial"
-                android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                </com.google.android.material.card.MaterialCardView>
 
-            <!-- Historial de mantenimiento (visitas registradas): se carga en la etapa lógica. -->
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvHistorial"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:nestedScrollingEnabled="false"
-                tools:itemCount="3"
-                tools:listitem="@layout/item_historial_jardin" />
+                <!-- Sección: Historial de mantenimiento -->
+                <TextView
+                    android:id="@+id/tvSeccionHistorial"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/jardin_detalle_seccion_historial"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Navegación al alta de visita (tarea 20) con este jardín: se enlaza en la etapa lógica. -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnProgramarVisita"
-                style="@style/Widget.Material3.Button.OutlinedButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/jardin_detalle_programar_visita"
-                android:textAllCaps="false" />
+                <!-- Historial de mantenimiento (visitas registradas): se carga con el módulo 8. -->
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/rvHistorial"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:nestedScrollingEnabled="false"
+                    tools:itemCount="3"
+                    tools:listitem="@layout/item_historial_jardin" />
+
+                <!-- Navegación al alta de visita (tarea 20) con este jardín: se enlaza con el módulo 7. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnProgramarVisita"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/jardin_detalle_programar_visita"
+                    android:textAllCaps="false" />
+
+            </LinearLayout>
 
         </LinearLayout>
 

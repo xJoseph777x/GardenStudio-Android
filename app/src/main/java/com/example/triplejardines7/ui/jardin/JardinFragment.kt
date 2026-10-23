@@ -12,7 +12,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentJardinBinding
@@ -25,7 +27,7 @@ class JardinFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: JardinViewModel by viewModels { Factory }
-    private val adapter = JardinAdapter()
+    private val adapter = JardinAdapter { viewModel.onJardinSeleccionado(it.id) }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -45,19 +47,25 @@ class JardinFragment : Fragment() {
         binding.rvJardines.adapter = adapter
 
         viewModel.state.observe(viewLifecycleOwner) { state ->
-            if (state is JardinUiState.Success) {
-                adapter.submit(state.jardines)
+            when (state) {
+                is JardinUiState.Success -> adapter.submitList(state.jardines)
+                JardinUiState.Empty -> adapter.submitList(emptyList())
+                else -> Unit
             }
         }
 
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevNuevoJardin.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_jardin_to_jardin_form)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevDetalleJardin.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_jardin_to_jardin_detalle)
+        viewModel.navigationEvent.observe(viewLifecycleOwner) { event ->
+            when (val destino = event.getContentIfNotHandled()) {
+                is JardinNavegacion.Detalle -> findNavController().navigate(
+                    R.id.action_jardin_to_jardin_detalle,
+                    Bundle().apply { putLong(JardinDetalleFragment.ARG_JARDIN_ID, destino.jardinId) }
+                )
+                is JardinNavegacion.Nuevo -> findNavController().navigate(
+                    R.id.action_jardin_to_jardin_form,
+                    Bundle().apply { putLong(JardinFormFragment.ARG_CLIENTE_ID, destino.clienteId) }
+                )
+                null -> Unit
+            }
         }
     }
 
@@ -67,15 +75,9 @@ class JardinFragment : Fragment() {
         _binding = null
     }
 
-    private class JardinAdapter : RecyclerView.Adapter<JardinAdapter.JardinViewHolder>() {
-
-        private val jardines = mutableListOf<Jardin>()
-
-        fun submit(items: List<Jardin>) {
-            jardines.clear()
-            jardines.addAll(items)
-            notifyDataSetChanged()
-        }
+    private class JardinAdapter(
+        private val onClick: (Jardin) -> Unit
+    ) : ListAdapter<Jardin, JardinAdapter.JardinViewHolder>(JardinDiff) {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): JardinViewHolder {
             val view = LayoutInflater.from(parent.context)
@@ -83,20 +85,29 @@ class JardinFragment : Fragment() {
             return JardinViewHolder(view)
         }
 
-        override fun getItemCount(): Int = jardines.size
-
         override fun onBindViewHolder(holder: JardinViewHolder, position: Int) {
-            holder.bind(jardines[position])
+            holder.bind(getItem(position), onClick)
         }
 
         class JardinViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
             private val tvNombre: TextView = itemView.findViewById(R.id.tvNombre)
             private val tvDireccion: TextView = itemView.findViewById(R.id.tvDireccion)
+            private val tvZona: TextView = itemView.findViewById(R.id.tvZona)
 
-            fun bind(jardin: Jardin) {
+            fun bind(jardin: Jardin, onClick: (Jardin) -> Unit) {
                 tvNombre.text = jardin.nombre
                 tvDireccion.text = jardin.direccion
+                tvZona.text = itemView.context.getString(R.string.jardin_zona, jardin.zona)
+                itemView.setOnClickListener { onClick(jardin) }
             }
+        }
+
+        private object JardinDiff : DiffUtil.ItemCallback<Jardin>() {
+            override fun areItemsTheSame(oldItem: Jardin, newItem: Jardin): Boolean =
+                oldItem.id == newItem.id
+
+            override fun areContentsTheSame(oldItem: Jardin, newItem: Jardin): Boolean =
+                oldItem == newItem
         }
     }
 
@@ -112,7 +123,7 @@ class JardinFragment : Fragment() {
             }
             val args = extras[DEFAULT_ARGS_KEY]
                 ?: throw IllegalArgumentException("Faltan argumentos para JardinFragment")
-            val clienteId = args.getInt(ARG_CLIENTE_ID)
+            val clienteId = args.getLong(ARG_CLIENTE_ID)
             return JardinViewModel(AppModule.provideJardinRepository(), clienteId) as T
         }
     }

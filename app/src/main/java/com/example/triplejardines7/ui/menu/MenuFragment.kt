@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentMenuBinding
 
 class MenuFragment : Fragment() {
@@ -28,10 +30,32 @@ class MenuFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
+
+        viewModel.navigationEvent.observe(viewLifecycleOwner) { event ->
+            event.getContentIfNotHandled()?.let { destino ->
+                findNavController().navigate(destino.toActionId())
+            }
+        }
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun MenuDestino.toActionId(): Int = when (this) {
+        MenuDestino.DASHBOARD -> R.id.action_menu_to_dashboard
+        MenuDestino.CLIENTES -> R.id.action_menu_to_cliente
+        MenuDestino.CATALOGO -> R.id.action_menu_to_planta
+        MenuDestino.INVENTARIO -> R.id.action_menu_to_insumo
+        MenuDestino.AGENDA -> R.id.action_menu_to_visita
+        MenuDestino.REGISTRO_VISITA -> R.id.action_menu_to_registro_visita
+        MenuDestino.PEDIDOS -> R.id.action_menu_to_pedido
+        MenuDestino.PAGOS -> R.id.action_menu_to_pago
+        MenuDestino.CONTRATOS -> R.id.action_menu_to_contrato
+        MenuDestino.RANKING -> R.id.action_menu_to_calificacion
+        MenuDestino.PORTAFOLIO -> R.id.action_menu_to_portafolio
+        MenuDestino.REPORTES -> R.id.action_menu_to_reporte
+        MenuDestino.PERFIL_CLIENTE -> R.id.action_menu_to_perfil_cliente
     }
 }

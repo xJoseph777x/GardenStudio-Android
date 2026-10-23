@@ -5,6 +5,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.planta.PlantaViewModel" />
@@ -26,6 +28,37 @@
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
+        <ProgressBar
+            android:id="@+id/progressPlantas"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/planta_error_carga"
+            android:textColor="?attr/colorError"
+            android:textSize="14sp"
+            android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvVacio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/planta_vacio"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="@{viewModel.hasEmpty ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvPlantas"
             android:layout_width="match_parent"
@@ -35,24 +68,14 @@
             tools:itemCount="4"
             tools:listitem="@layout/item_planta" />
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevDetallePlanta"
+            android:id="@+id/btnNuevaPlanta"
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_detalle_planta"
-            android:textAllCaps="false" />
-
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevNuevaPlanta"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_nueva_planta"
+            android:onClick="@{() -> viewModel.onNuevaPlanta()}"
+            android:text="@string/planta_nueva"
             android:textAllCaps="false" />
 
     </LinearLayout>

@@ -64,16 +64,6 @@
 
         <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevRegistrarVisita"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_registrar_visita"
-            android:textAllCaps="false" />
-
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-        <com.google.android.material.button.MaterialButton
             android:id="@+id/btnDevReasignarVisita"
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"

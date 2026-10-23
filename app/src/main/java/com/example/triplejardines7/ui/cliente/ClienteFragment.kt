@@ -10,13 +10,14 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentClienteBinding
 import com.example.triplejardines7.domain.Cliente
 import com.example.triplejardines7.ui.AppModule
-import com.example.triplejardines7.ui.jardin.JardinFragment
 
 class ClienteFragment : Fragment() {
 
@@ -44,28 +45,23 @@ class ClienteFragment : Fragment() {
         binding.rvClientes.adapter = adapter
 
         viewModel.state.observe(viewLifecycleOwner) { state ->
-            if (state is ClienteUiState.Success) {
-                adapter.submit(state.clientes)
+            when (state) {
+                is ClienteUiState.Success -> adapter.submitList(state.clientes)
+                ClienteUiState.Empty -> adapter.submitList(emptyList())
+                else -> Unit
             }
         }
 
         viewModel.navigationEvent.observe(viewLifecycleOwner) { event ->
-            event.getContentIfNotHandled()?.let { clienteId ->
-                findNavController().navigate(
-                    R.id.action_cliente_to_jardin,
-                    Bundle().apply { putInt(JardinFragment.ARG_CLIENTE_ID, clienteId) }
+            when (val destino = event.getContentIfNotHandled()) {
+                is ClienteNavegacion.Detalle -> findNavController().navigate(
+                    R.id.action_cliente_to_cliente_detalle,
+                    Bundle().apply { putLong(ClienteDetalleFragment.ARG_CLIENTE_ID, destino.clienteId) }
                 )
+                ClienteNavegacion.Nuevo ->
+                    findNavController().navigate(R.id.action_cliente_to_cliente_form)
+                null -> Unit
             }
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevNuevoCliente.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_cliente_to_cliente_form)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevDetalleCliente.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_cliente_to_cliente_detalle)
         }
     }
 
@@ -77,15 +73,7 @@ class ClienteFragment : Fragment() {
 
     private class ClienteAdapter(
         private val onClick: (Cliente) -> Unit
-    ) : RecyclerView.Adapter<ClienteAdapter.ClienteViewHolder>() {
-
-        private val clientes = mutableListOf<Cliente>()
-
-        fun submit(items: List<Cliente>) {
-            clientes.clear()
-            clientes.addAll(items)
-            notifyDataSetChanged()
-        }
+    ) : ListAdapter<Cliente, ClienteAdapter.ClienteViewHolder>(ClienteDiff) {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ClienteViewHolder {
             val view = LayoutInflater.from(parent.context)
@@ -93,10 +81,8 @@ class ClienteFragment : Fragment() {
             return ClienteViewHolder(view)
         }
 
-        override fun getItemCount(): Int = clientes.size
-
         override fun onBindViewHolder(holder: ClienteViewHolder, position: Int) {
-            holder.bind(clientes[position], onClick)
+            holder.bind(getItem(position), onClick)
         }
 
         class ClienteViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -104,10 +90,18 @@ class ClienteFragment : Fragment() {
             private val tvTelefono: TextView = itemView.findViewById(R.id.tvTelefono)
 
             fun bind(cliente: Cliente, onClick: (Cliente) -> Unit) {
-                tvNombre.text = cliente.nombre
-                tvTelefono.text = cliente.telefono
+                tvNombre.text = cliente.nombres.nombreCompleto
+                tvTelefono.text = cliente.telefonos.firstOrNull()?.numeroTelefono.orEmpty()
                 itemView.setOnClickListener { onClick(cliente) }
             }
+        }
+
+        private object ClienteDiff : DiffUtil.ItemCallback<Cliente>() {
+            override fun areItemsTheSame(oldItem: Cliente, newItem: Cliente): Boolean =
+                oldItem.id == newItem.id
+
+            override fun areContentsTheSame(oldItem: Cliente, newItem: Cliente): Boolean =
+                oldItem == newItem
         }
     }
 

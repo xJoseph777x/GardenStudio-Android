@@ -1,18 +1,19 @@
-# CLAUDE.md: Triple Jardines
+# CLAUDE.md: Garden Studio
 
 ## Prioridad de reglas
 Si dos reglas chocan, gana la de número menor:
 1. App con XML para el diseño; la vista solo se enlaza con DataBinding. La lógica nunca va en el XML.
-2. Objetivo a corto plazo: lógica local v1 con Room, módulo por módulo, en el orden de "Etapa actual".
+2. Objetivo a corto plazo: lógica v1 en memoria (sin persistencia), módulo por módulo, en el orden de "Etapa actual".
 3. `app/src/main/Proyecto_Jardineria_Referencia.md` (dominio: roles, módulos, reglas UML).
 4. Este archivo.
 
 ## Proyecto
+- **Nombre oficial de la app: Garden Studio** (tarea 48). Logo oficial en `res/drawable/logo.jpg` (`@drawable/logo`): icono de la app, Login e imagen provisional de las plantas. El repositorio, la carpeta, `rootProject.name`, el paquete `com.example.triplejardines7`, el `applicationId` y el tema (`Theme.TripleJardines7`) conservan el nombre anterior.
 - App Android en Kotlin para la gestión de jardinería y viveros. La app final es para los 4 roles: Administrador, Jardinero, Vendedor y Cliente. El rol determina qué módulos ve cada usuario.
 - Raíz del repo: la carpeta que contiene `gradlew` (se llama `TripleJardines7`). Código en `app/src/main`. Rama: `main`.
-- Stack: Kotlin (integrado en AGP, 2.2.10), minSdk 28, targetSdk 36, AGP 9.2.1, DataBinding estricto (`dataBinding = true`), Navigation Component (un solo NavHostFragment en MainActivity), Material 1.10.0, Fragment KTX, Navigation KTX, LiveData/ViewModel, **Room 2.8.4 con KSP 2.3.9** (tarea 45).
+- Stack: Kotlin (integrado en AGP, 2.2.10), minSdk 28, targetSdk 36, AGP 9.2.1, DataBinding estricto (`dataBinding = true`), Navigation Component (un solo NavHostFragment en MainActivity), Material 1.10.0, Fragment KTX, Navigation KTX, LiveData/ViewModel. **Room 2.8.4 con KSP 2.3.9** (tarea 45) ya está en Gradle, sin uso hasta la versión 2 (persistente).
 - Compilar: `./gradlew :app:assembleDebug` desde la raíz del repo.
-- Esquemas de Room: se exportan a `app/schemas/` (argumento de KSP `room.schemaLocation`). Se versionan en git.
+- Esquemas de Room (versión 2): se exportan a `app/schemas/` (argumento de KSP `room.schemaLocation`). Se versionan en git.
 
 ## Arquitectura: MVVM (3 capas)
 
@@ -23,50 +24,61 @@ Si dos reglas chocan, gana la de número menor:
 | Modelo | Entidades puras y reglas de negocio en `domain/`; persistencia en `data/` |
 
 - Dependencia: Vista → VistaModelo → Modelo. La Vista nunca accede a `data/` directamente.
-- `ui/AppModule.kt` es el único lugar que instancia repositorios y la base de datos.
-- Almacenamiento v1: **local con Room**. Sin servidor.
+- `ui/AppModule.kt` es el único lugar que instancia repositorios (y, en la versión 2, la base de datos).
+- Almacenamiento v1: **en memoria** (tarea 46). Los datos duran mientras la app está abierta y se pierden al cerrarla. Sin servidor ni base de datos. La versión 2 los guarda con Room.
 
 ### Del UML al código
 | UML (referencia) | Código |
 |---|---|
 | `UI_X` | `XFragment.kt` + `fragment_x.xml` en `ui/<modulo>/` |
+| `MainMenu` | `MenuFragment.kt` + `fragment_menu.xml` en `ui/menu/` (un `navegarModuloX()` por tarjeta) |
 | Entidad `X` (lógica) | `domain/X.kt`: `data class` sin dependencias de Android ni de Room |
-| `GestorX` | `data/repository/XRepository.kt` (interfaz) + `RoomXRepository.kt` (implementación). Las reglas de negocio que tocan varias tablas van en el repositorio, dentro de una transacción |
-| `TablaX` | `data/local/entity/XEntity.kt` (`@Entity`) + `data/local/dao/XDao.kt` (`@Dao`) |
-| `ConexionBD` | `data/local/AppDatabase.kt` (`@Database`, una sola instancia) |
+| `GestorX` | `data/repository/XRepository.kt` (interfaz) + `InMemoryXRepository.kt` (v1) / `RoomXRepository.kt` (v2). Las reglas de negocio que tocan varias listas o tablas van en el repositorio, en una sola operación |
+| `TablaX` | v1: la lista en memoria dentro de `InMemoryXRepository`. v2: `data/local/entity/XEntity.kt` (`@Entity`) + `data/local/dao/XDao.kt` (`@Dao`) |
+| `ConexionBD` | v2: `data/local/AppDatabase.kt` (`@Database`, una sola instancia) |
 
-- Las `XEntity` no salen de `data/`. Se convierten con funciones `toDomain()` y `toEntity()` en el mismo archivo de la entidad.
-
-## Etapa actual: lógica local v1
-Se conecta la lógica módulo por módulo sobre las maquetas de la etapa de diseño v1 (etiqueta `diseno-v1`, tareas 01 a 44). Orden:
+## Etapa actual: lógica v1 en memoria
+Se conecta la lógica módulo por módulo sobre las maquetas de la etapa de diseño v1 (etiqueta `diseno-v1`, tareas 01 a 44). **El diseño v1 no es el final**: se afina después. Orden:
 
 | Fase | Pasos |
 |---|---|
-| 0. Base | Reglas y Room (tarea 45); `AppDatabase`, convertidores, datos de ejemplo y patrón de estado con `try/catch`; `Persona`, `Correo`, `Telefono` y `Nombres` |
-| 1. Quién usa la app | Módulo 1: Login y Roles (usuarios, roles, contraseña con hash, sesión) |
-| 2. Datos maestros | Módulo 3 Clientes, módulo 4 Jardines, módulo 5 Catálogo, módulo 6 Inventario |
-| 3. Operación | Módulo 7 Agenda, módulo 8 Registro de visitas, módulo 9 Pedidos, módulo 10 Pagos y Contratos |
-| 4. Derivados | Módulo 11 Valoración, módulo 12 Portafolio, módulo 13 Reportes, módulo 2 Dashboard |
-| 5. Cierre | Navegación por rol (menú principal y perfil del cliente) y limpieza final de TEMPORAL-DISEÑO |
+| 0. Base | Reglas (tareas 45 y 46); menú principal funcional y borrado de los accesos temporales del Dashboard (tarea 47); patrón de estado con `try/catch` en los módulos 1 a 4; `Persona`, `Correo`, `Telefono` y `Nombres` |
+| 1. Datos maestros | Módulo 3 Clientes, módulo 4 Jardines, módulo 5 Catálogo, módulo 6 Inventario |
+| 2. Operación | Módulo 7 Agenda, módulo 8 Registro de visitas, módulo 9 Pedidos, módulo 10 Pagos y Contratos |
+| 3. Derivados | Módulo 11 Valoración, módulo 12 Portafolio, módulo 13 Reportes, módulo 2 Dashboard |
+| 4. Usuarios y roles | Módulo 1: usuarios en memoria, roles, contraseña con hash, sesión y menú por rol (qué tarjetas ve cada rol y su pantalla de inicio). Hasta aquí el Login se queda como está |
+| 5. Cierre | Limpieza final de TEMPORAL-DISEÑO |
+
+Después de la versión 1: **versión 2** con persistencia en Room (ver "Reglas de Room") y el diseño final.
 
 Al conectar un módulo, en su tarea:
-1. Entidades, DAO y repositorio Room; se borra su repositorio temporal (`TemporaryX`) y se cambia `AppModule`.
+1. Entidades en `domain/` y repositorio `InMemoryXRepository` con datos de ejemplo; se borra su repositorio temporal (`TemporaryX`) y se cambia `AppModule`.
 2. ViewModel con estado (`Loading`, `Success`, `Empty`, `Error`) y sus propiedades reales.
 3. Layouts: los `tools:` de datos se cambian por `@{viewModel.x}`; los `tools:` de vista previa (`tools:listitem`, `tools:context`) se quedan.
 4. Adaptadores de las listas y navegación definitiva (`@{() -> viewModel.onX()}`, `Event`, el Fragment navega).
 5. Se borran los accesos TEMPORAL-DISEÑO de ese módulo que ya tengan reemplazo definitivo, y se tachan de "Pendientes de borrado".
 
-### Reglas de datos
-- **Hilos:** nada de Room en el hilo principal. DAOs con funciones `suspend` (o `Flow` si la pantalla debe actualizarse sola). Los ViewModels llaman al repositorio en `viewModelScope`.
-- **Errores:** el repositorio devuelve `Result`. El ViewModel envuelve cada llamada con `try/catch` (o `runCatching`) y pasa a `Error`; nunca se queda en `Loading`.
-- **Transacciones:** las operaciones que tocan varias tablas (por ejemplo, registrar una visita descuenta inventario y guarda el movimiento) van en una sola transacción (`@Transaction` o `withTransaction`).
-- **Dinero:** se guarda en centavos (`Long`). Se formatea solo al mostrarlo.
-- **Fechas y horas:** `java.time` en `domain/` (`LocalDate`, `LocalTime`, `LocalDateTime`); en Room se guardan con `@TypeConverter` en `data/local/`.
-- **Estados y tipos fijos:** `enum class` en `domain/`; en Room se guardan como `String`.
-- **Contraseñas:** nunca en texto plano. Se guarda un hash con sal (`MessageDigest`, SHA-256) en `UsuarioEntity`.
-- **Fotos:** se guarda la ruta o URI del archivo en el teléfono, no la imagen en la base.
-- **Versiones del esquema:** mientras no haya una versión publicada, cada cambio de esquema sube la versión de `AppDatabase` y se usa `fallbackToDestructiveMigration()` (se pierden los datos locales; los datos de ejemplo se vuelven a crear). Al publicar, se cambia por migraciones.
-- **Datos de ejemplo:** se insertan al crear la base (`RoomDatabase.Callback`). Llevan la marca `// DATOS-EJEMPLO: borrar antes de publicar` y se localizan con `grep "DATOS-EJEMPLO"`.
+### Reglas de datos (v1)
+- **Una sola instancia:** cada `InMemoryXRepository` se crea una vez en `AppModule` (`by lazy` o `object`), para que todas las pantallas vean y cambien los mismos datos.
+- **Misma interfaz que tendrá Room:** funciones `suspend` que devuelven `Result`. Así, en la versión 2 solo cambia `AppModule`. Si una pantalla debe actualizarse sola, el repositorio expone `StateFlow`.
+- **Hilos:** los ViewModels llaman al repositorio en `viewModelScope`. Las listas en memoria se protegen con `Mutex` si dos operaciones pueden cambiarlas a la vez.
+- **Errores:** el ViewModel envuelve cada llamada con `try/catch` (o `runCatching`) y pasa a `Error`; nunca se queda en `Loading`.
+- **Operaciones de varias listas:** por ejemplo, registrar una visita descuenta inventario y guarda el movimiento. Van en una sola función del repositorio, que valida todo antes de cambiar algo.
+- **Ids:** `Long` generados por el repositorio (contador), como los generará Room.
+- **Dinero:** se guarda en centavos (`Long`). Se formatea solo al mostrarlo. `domain/Dinero.kt` (tarea 53): `leerPesos(texto)` para los formularios y `formatear(centavos)` para mostrar (`$1,234.50`).
+- **Fechas y horas:** `java.time` en `domain/` (`LocalDate`, `LocalTime`, `LocalDateTime`).
+- **Estados y tipos fijos:** `enum class` en `domain/`.
+- **Contraseñas:** nunca en texto plano. Se guarda un hash con sal (`MessageDigest`, SHA-256).
+- **Fotos:** se guarda la ruta o URI del archivo en el teléfono, no la imagen.
+- **Datos de ejemplo:** se cargan al crear el repositorio. Llevan la marca `// DATOS-EJEMPLO: borrar antes de publicar` y se localizan con `grep "DATOS-EJEMPLO"`.
+
+### Reglas de Room (versión 2)
+- DAOs con funciones `suspend` (o `Flow`); nada de Room en el hilo principal.
+- Transacciones con `@Transaction` o `withTransaction` para las operaciones de varias tablas.
+- Fechas con `@TypeConverter` en `data/local/`; enums guardados como `String`; contraseña en `UsuarioEntity`.
+- Las `XEntity` no salen de `data/`. Se convierten con `toDomain()` y `toEntity()` en el mismo archivo de la entidad.
+- Mientras no haya una versión publicada, cada cambio de esquema sube la versión de `AppDatabase` y se usa `fallbackToDestructiveMigration()`. Al publicar, se cambia por migraciones.
+- Datos de ejemplo con `RoomDatabase.Callback`.
 
 ### Accesos temporales
 - Los accesos TEMPORAL-DISEÑO siguen existiendo hasta que su módulo tenga navegación definitiva. No se crean accesos temporales nuevos sin registrarlos en "Pendientes de borrado".
@@ -76,12 +88,14 @@ Al conectar un módulo, en su tarea:
 - Layouts: solo estructura y enlaces `@{...}` hacia `viewModel`, declarado en `<data>`. Sin lógica de negocio ni cálculos o consultas en el XML. La visibilidad se enlaza con `@{viewModel.x ? View.VISIBLE : View.GONE}`.
 - Nombres: `<Nombre>Fragment.kt` y `<Nombre>ViewModel.kt` en `ui/<modulo>/`; layout `fragment_<nombre>.xml` (snake_case); IDs con prefijo por tipo (`tvX`, `btnX`, `etX`, `tilX`, `rvX`, `progressX`, `cardX`, `ivX`, `rgX`, `rbX`, `cbX`, `ratingX`).
 - Textos visibles en `res/values/strings.xml`, nunca hardcodeados. Colores en `res/values/colors.xml`, referenciados desde el tema.
-- ViewModel: extiende `ViewModel`, sin imports de `android.*`, sin Context, sin navegación. `_state` privado arranca en `Loading`, `state` público de solo lectura. `Failure` pasa a `Error`. Recibe sus dependencias por constructor. Excepción: las pantallas que no cargan datos al abrir (Login, formularios de alta) arrancan en `Idle`.
+- ViewModel: extiende `ViewModel`, sin imports de `android.*`, sin Context, sin navegación. `_state` privado arranca en `Loading`, `state` público de solo lectura. `Failure` pasa a `Error`. Recibe sus dependencias por constructor. Cada llamada al repositorio pasa por `llamadaSegura { repository.x() }` (`ui/LlamadaSegura.kt`, tarea 49): convierte una excepción en `Result.failure` y deja pasar la cancelación. La carga va en una función pública `cargar()`, llamada desde `init`. Las listas usan `Empty` cuando llegan vacías (no `Success` con lista vacía). Si el repositorio devuelve un `Flow` (listas que se actualizan solas, como Clientes), el ViewModel lo recolecta en `cargar()` con `.catch { Error }` en lugar de `llamadaSegura`.
+- Formularios: campos con enlace de doble vía (`@={viewModel.x}`); la validación vive en `domain/` y devuelve errores por campo (ejemplo: `DatosCliente.validar()`); el Fragment escribe el texto del error en cada `TextInputLayout`. Excepción: las pantallas que no cargan datos al abrir (Login, formularios de alta) arrancan en `Idle`.
 - Fragment: `private object Factory : ViewModelProvider.Factory` anidada al final, con `require(modelClass.isAssignableFrom(...))`. Se usa con `by viewModels { Factory }` (sin constructor: `by viewModels()`). Asigna `binding.viewModel` y `binding.lifecycleOwner = viewLifecycleOwner`. En `onDestroyView` libera `_binding` (y `rvX.adapter = null` si hay RecyclerView).
 - Adaptadores: clase privada dentro del Fragment, con `ListAdapter` y `DiffUtil` para las listas nuevas. Las filas se llenan en el `ViewHolder`.
-- Repositorios: interfaz en `data/repository/`; implementación `RoomXRepository`. Solo `ui/AppModule.kt` los instancia (`provideXRepository()`). Los repositorios temporales (`TemporaryX`, comentario `// TEMPORAL: reemplazar por repositorio con Room`) se borran al conectar su módulo.
+- Repositorios: interfaz en `data/repository/`; implementación `InMemoryXRepository` en v1 (`RoomXRepository` en v2). Solo `ui/AppModule.kt` los instancia (`provideXRepository()`), una sola vez cada uno. Los repositorios temporales (`TemporaryX`, comentario `// TEMPORAL: reemplazar por repositorio con Room`) se borran al conectar su módulo.
 - Eventos de un solo uso (navegación, mensajes): clase `Event` en `ui/Event.kt`, observada en el Fragment, no en el XML.
 - Texto de error y fotos: el Fragment los escribe en la vista desde `state`. No hay `BindingAdapter` aprobado; si hace falta uno, se pide aprobación en la tarea.
+- Fotos (tarea 53): se eligen con el selector de fotos de Android (`PickVisualMedia`, sin permisos) y se guarda su URI. Se muestran con `ImageView.mostrarFoto(uri, scope)` de `ui/Fotos.kt`, que reduce la foto con `ImageDecoder` fuera del hilo principal; sin foto se ve el logo. Textos de enums (como la temporada): funciones `textoRes()` en `ui/<modulo>/`.
 - Sin pruebas ni librerías extra sin aprobación.
 
 ## Reglas de trabajo
@@ -94,57 +108,64 @@ Al conectar un módulo, en su tarea:
 
 ## Referencia del dominio
 Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo manda sobre este.
-- Módulos (13): 1 Login y Roles, 2 Dashboard, 3 Clientes, 4 Jardines, 5 Catálogo de Plantas, 6 Inventario, 7 Agenda de Visitas, 8 Registro de Visitas, 9 Pedidos, 10 Pagos y Contratos, 11 Valoración de Jardineros, 12 Portafolio, 13 Reportes. Todos tienen sus pantallas en maqueta (diseño v1). Los módulos 1 a 4 tienen ViewModels y repositorios temporales de la etapa de diseño; ninguno tiene lógica real todavía.
+- Módulos (13): 1 Login y Roles, 2 Dashboard, 3 Clientes, 4 Jardines, 5 Catálogo de Plantas, 6 Inventario, 7 Agenda de Visitas, 8 Registro de Visitas, 9 Pedidos, 10 Pagos y Contratos, 11 Valoración de Jardineros, 12 Portafolio, 13 Reportes. Todos tienen sus pantallas en maqueta (diseño v1). Los módulos 3 (Clientes), 4 (Jardines) y 5 (Catálogo) tienen lógica en memoria (tareas 51 a 53). Los módulos 1 y 2 tienen ViewModels y repositorios temporales de la etapa de diseño; el resto, solo maqueta.
 - Persona (base compartida): `Cliente` y `Usuario` heredan de `Persona`. `Persona` usa clases aparte: `Correo`, `Telefono` y `Nombres` (varios correos y teléfonos por persona).
 - Reglas UML (Parte 3 del archivo): aplican a los diagramas, no al código Kotlin.
 
 ## Decisiones tomadas
-- **Almacenamiento v1:** local con Room (23/10/2026). Sin servidor en esta versión.
+- **Almacenamiento v1:** en memoria, no persistente (23/10/2026, tarea 46; antes era Room). Sin servidor. **Room queda para la versión 2.**
+- **Diseño v1 no es el final** (23/10/2026): las pantallas funcionan, pero el diseño se afina después de la lógica v1.
+- **Login sin cambios** (23/10/2026) hasta la fase 4 (usuarios y roles): sigue el repositorio temporal que acepta cualquier usuario. Mientras tanto, el menú principal muestra todas las tarjetas.
+- **Nombre y logo oficiales** (23/10/2026, tarea 48): la app se llama Garden Studio y usa el logo de `res/drawable/logo.jpg`. Solo cambian los textos visibles y el icono; los nombres internos se quedan.
+- **Alta de cliente** (23/10/2026, tarea 51): obligatorios nombre, apellido paterno, un teléfono (10 dígitos) y la dirección; el resto es opcional. `tipoPersona` vale `CLIENTE` o `USUARIO`.
+- **Datos del jardín** (23/10/2026, tarea 52): nombre, dirección y zona (obligatorios), superficie en m² y descripción (opcionales). **La zona es dato del jardín**, como texto libre; la Agenda filtrará por la zona del jardín. Un jardín solo se guarda si su cliente existe.
+- **Catálogo** (23/10/2026, tarea 53): temporada = primavera, verano, otoño, invierno o todo el año. Obligatorios: nombre y precio. La disponibilidad se calculará con el stock del inventario y no se muestra hasta el módulo 6. La foto se elige de la galería.
 - **Cliente y Usuario son registros distintos** (23/10/2026): una `Persona` es `Cliente` o `Usuario`, nunca las dos. Para que un cliente entre a la app se usa una **cuenta ligada**: un `Usuario` con rol Cliente guarda el `clienteId` del `Cliente` al que representa. Los usuarios de los otros roles no tienen `clienteId`.
 - **Orden de la etapa lógica:** el de la tabla de "Etapa actual" (23/10/2026).
 
 ## Pendientes de borrado (al conectar cada módulo)
-- Dashboard a Clientes: `action_dev_dashboard_to_cliente`, `btnDevClientes`, `dev_btn_clientes` y su listener en `DashboardFragment`. Decidido como temporal (antes sin marca).
-- Clientes a Alta de cliente: `action_dev_cliente_to_cliente_form`, `btnDevNuevoCliente`, `dev_btn_nuevo_cliente` y su listener en `ClienteFragment`.
-- Jardines a Alta de jardín: `action_dev_jardin_to_jardin_form`, `btnDevNuevoJardin`, `dev_btn_nuevo_jardin` y su listener en `JardinFragment`.
-- Dashboard a Catálogo: `action_dev_dashboard_to_planta`, `btnDevCatalogo`, `dev_btn_catalogo` y su listener en `DashboardFragment`.
-- Dashboard a Inventario: `action_dev_dashboard_to_insumo`, `btnDevInventario`, `dev_btn_inventario` y su listener en `DashboardFragment`.
-- Dashboard a Agenda: `action_dev_dashboard_to_visita`, `btnDevAgenda`, `dev_btn_agenda` y su listener en `DashboardFragment`.
+- ~~Dashboard a Clientes: `action_dev_dashboard_to_cliente`, `btnDevClientes`, `dev_btn_clientes` y su listener en `DashboardFragment`. Decidido como temporal (antes sin marca).~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
+- ~~Clientes a Alta de cliente: `action_dev_cliente_to_cliente_form`, `btnDevNuevoCliente`, `dev_btn_nuevo_cliente` y su listener en `ClienteFragment`.~~ Borrado en la tarea 51 (botón `btnNuevoCliente` y clic en la fila).
+- ~~Jardines a Alta de jardín: `action_dev_jardin_to_jardin_form`, `btnDevNuevoJardin`, `dev_btn_nuevo_jardin` y su listener en `JardinFragment`.~~ Borrado en la tarea 52 (botón `btnNuevoJardin` y clic en la fila).
+- ~~Dashboard a Catálogo: `action_dev_dashboard_to_planta`, `btnDevCatalogo`, `dev_btn_catalogo` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
+- ~~Dashboard a Inventario: `action_dev_dashboard_to_insumo`, `btnDevInventario`, `dev_btn_inventario` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
+- ~~Dashboard a Agenda: `action_dev_dashboard_to_visita`, `btnDevAgenda`, `dev_btn_agenda` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
 - Agenda a Alta de visita: `action_dev_visita_to_visita_form`, `btnDevNuevaVisita`, `dev_btn_nueva_visita` y su listener en `VisitaFragment`.
-- Agenda a Registro de visita: `action_dev_visita_to_registro_visita`, `btnDevRegistrarVisita`, `dev_btn_registrar_visita` y su listener en `VisitaFragment`.
-- Dashboard a Pedidos: `action_dev_dashboard_to_pedido`, `btnDevPedidos`, `dev_btn_pedidos` y su listener en `DashboardFragment`.
+- ~~Agenda a Registro de visita: `action_dev_visita_to_registro_visita`, `btnDevRegistrarVisita`, `dev_btn_registrar_visita` y su listener en `VisitaFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
+- ~~Dashboard a Pedidos: `action_dev_dashboard_to_pedido`, `btnDevPedidos`, `dev_btn_pedidos` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
 - Pedidos a Alta de pedido: `action_dev_pedido_to_pedido_form`, `btnDevNuevoPedido`, `dev_btn_nuevo_pedido` y su listener en `PedidoFragment`.
-- Dashboard a Pagos: `action_dev_dashboard_to_pago`, `btnDevPagos`, `dev_btn_pagos` y su listener en `DashboardFragment`.
-- Pagos a Contratos: `action_dev_pago_to_contrato`, `btnDevContratos`, `dev_btn_contratos` y su listener en `PagoFragment`.
-- Dashboard a Ranking: `action_dev_dashboard_to_calificacion`, `btnDevRanking`, `dev_btn_ranking` y su listener en `DashboardFragment`.
-- Dashboard a Portafolio: `action_dev_dashboard_to_portafolio`, `btnDevPortafolio`, `dev_btn_portafolio` y su listener en `DashboardFragment`.
-- Dashboard a Reportes: `action_dev_dashboard_to_reporte`, `btnDevReportes`, `dev_btn_reportes` y su listener en `DashboardFragment`.
+- ~~Dashboard a Pagos: `action_dev_dashboard_to_pago`, `btnDevPagos`, `dev_btn_pagos` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
+- ~~Pagos a Contratos: `action_dev_pago_to_contrato`, `btnDevContratos`, `dev_btn_contratos` y su listener en `PagoFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
+- ~~Dashboard a Ranking: `action_dev_dashboard_to_calificacion`, `btnDevRanking`, `dev_btn_ranking` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
+- ~~Dashboard a Portafolio: `action_dev_dashboard_to_portafolio`, `btnDevPortafolio`, `dev_btn_portafolio` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
+- ~~Dashboard a Reportes: `action_dev_dashboard_to_reporte`, `btnDevReportes`, `dev_btn_reportes` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
 - Ranking a Calificar visita: `action_dev_calificacion_to_calificar_visita`, `btnDevCalificarVisita`, `dev_btn_calificar_visita` y su listener en `CalificacionFragment`.
 - Inventario a Historial: `action_dev_insumo_to_historial_insumo`, `btnDevHistorial`, `dev_btn_historial_insumo` y su listener en `InsumoFragment`.
 - Contratos a Alta de contrato: `action_dev_contrato_to_contrato_form`, `btnDevNuevoContrato`, `dev_btn_nuevo_contrato` y su listener en `ContratoFragment`.
 - Pedidos a Detalle de pedido: `action_dev_pedido_to_pedido_detalle`, `btnDevDetallePedido`, `dev_btn_detalle_pedido` y su listener en `PedidoFragment`.
 - Portafolio a Vista del cliente: `action_dev_portafolio_to_portafolio_cliente`, `btnDevPortafolioCliente`, `dev_btn_portafolio_cliente` y su listener en `PortafolioFragment`.
-- Dashboard a Menú: `action_dev_dashboard_to_menu`, `btnDevMenu`, `dev_btn_menu` y su listener en `DashboardFragment`.
-- Clientes a Detalle del cliente: `action_dev_cliente_to_cliente_detalle`, `btnDevDetalleCliente`, `dev_btn_detalle_cliente` y su listener en `ClienteFragment`.
+- ~~Dashboard a Menú: `action_dev_dashboard_to_menu`, `btnDevMenu`, `dev_btn_menu` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
+- ~~Clientes a Detalle del cliente: `action_dev_cliente_to_cliente_detalle`, `btnDevDetalleCliente`, `dev_btn_detalle_cliente` y su listener en `ClienteFragment`.~~ Borrado en la tarea 51 (botón `btnNuevoCliente` y clic en la fila).
 - Pagos a Estado de cuenta: `action_dev_pago_to_estado_cuenta`, `btnDevEstadoCuenta`, `dev_btn_estado_cuenta` y su listener en `PagoFragment`.
 - Pagos a Alta de pago: `action_dev_pago_to_pago_form`, `btnDevNuevoPago`, `dev_btn_nuevo_pago` y su listener en `PagoFragment`.
-- Jardines a Detalle del jardín: `action_dev_jardin_to_jardin_detalle`, `btnDevDetalleJardin`, `dev_btn_detalle_jardin` y su listener en `JardinFragment`.
-- Catálogo a Detalle de planta: `action_dev_planta_to_planta_detalle`, `btnDevDetallePlanta`, `dev_btn_detalle_planta` y su listener en `PlantaFragment`.
-- Catálogo a Alta de planta: `action_dev_planta_to_planta_form`, `btnDevNuevaPlanta`, `dev_btn_nueva_planta` y su listener en `PlantaFragment`.
+- ~~Jardines a Detalle del jardín: `action_dev_jardin_to_jardin_detalle`, `btnDevDetalleJardin`, `dev_btn_detalle_jardin` y su listener en `JardinFragment`.~~ Borrado en la tarea 52 (botón `btnNuevoJardin` y clic en la fila).
+- ~~Catálogo a Detalle de planta: `action_dev_planta_to_planta_detalle`, `btnDevDetallePlanta`, `dev_btn_detalle_planta` y su listener en `PlantaFragment`.~~ Borrado en la tarea 53 (botón `btnNuevaPlanta` y clic en la fila).
+- ~~Catálogo a Alta de planta: `action_dev_planta_to_planta_form`, `btnDevNuevaPlanta`, `dev_btn_nueva_planta` y su listener en `PlantaFragment`.~~ Borrado en la tarea 53 (botón `btnNuevaPlanta` y clic en la fila).
 - Inventario a Alta de insumo: `action_dev_insumo_to_insumo_form`, `btnDevNuevoInsumo`, `dev_btn_nuevo_insumo` y su listener en `InsumoFragment`.
 - Ranking a Historial del jardinero: `action_dev_calificacion_to_historial_jardinero`, `btnDevHistorialJardinero`, `dev_btn_historial_jardinero` y su listener en `CalificacionFragment`.
 - Agenda a Reasignar visita: `action_dev_visita_to_reasignar_visita`, `btnDevReasignarVisita`, `dev_btn_reasignar_visita` y su listener en `VisitaFragment`.
-- Dashboard a Perfil del cliente: `action_dev_dashboard_to_perfil_cliente`, `btnDevPerfilCliente`, `dev_btn_perfil_cliente` y su listener en `DashboardFragment`.
+- ~~Dashboard a Perfil del cliente: `action_dev_dashboard_to_perfil_cliente`, `btnDevPerfilCliente`, `dev_btn_perfil_cliente` y su listener en `DashboardFragment`.~~ Borrado en la tarea 47 (lo reemplaza el menú principal).
 
 ## Estado del proyecto (23/10/2026)
 
-**Etapa de diseño v1 cerrada el 23/10/2026** (etiqueta git `diseno-v1`, tareas 01 a 44). **Etapa lógica local v1 iniciada el 23/10/2026** (tarea 45: estas reglas y Room).
+**Etapa de diseño v1 cerrada el 23/10/2026** (etiqueta git `diseno-v1`, tareas 01 a 44). **Etapa lógica v1 iniciada el 23/10/2026** (tarea 45: reglas y Room; tarea 46: la v1 pasa a memoria y Room queda para la v2).
 
 ### Etapa lógica v1
 | Fase | Tareas | Estado |
 |---|---|---|
-| 0. Base | 45 | Reglas de la etapa lógica y Room 2.8.4 con KSP 2.3.9 agregados (tarea 45). Falta `AppDatabase`, datos de ejemplo, patrón de estado y `Persona`. |
-| 1 a 5 | | Sin empezar. |
+| 0. Base | 45 a 50 | **Terminada.** Reglas de la etapa lógica y Room 2.8.4 con KSP 2.3.9 en Gradle (tarea 45). Lógica v1 en memoria (tarea 46). Menú principal funcional después del Login y accesos temporales del Dashboard borrados (tarea 47). Nombre y logo oficiales, Garden Studio (tarea 48). Patrón de estado con `llamadaSegura`, `cargar()` y `Empty` en los módulos 1 a 4 (tarea 49). `Persona`, `Nombres`, `Correo` y `Telefono` en `domain/` (tarea 50). |
+| 1. Datos maestros | 51, 52, 53 | **Módulo 3, Clientes, conectado** (tarea 51): `Cliente` implementa `Persona`; `InMemoryClienteRepository` con `Flow`; lista, alta con validaciones y detalle con datos reales; clic en un cliente abre su detalle y de ahí sus jardines. **Módulo 4, Jardines, conectado** (tarea 52): `Jardin` con zona, superficie y descripción; `InMemoryJardinRepository` con `Flow` (revisa que el cliente exista); lista por cliente, alta con validaciones y detalle con el nombre del cliente. **Módulo 5, Catálogo, conectado** (tarea 53): `Planta` con precio en centavos y temporada; `InMemoryPlantaRepository` con `Flow`; lista con foto, alta con foto de la galería y detalle con guía de cuidado. La disponibilidad queda oculta hasta el módulo 6. Siguiente: módulo 6, Inventario. |
+| 2 a 5 | | Sin empezar. |
 
 ### Diseño v1 (maquetas)
 | Módulo | Tareas | Estado |
@@ -161,7 +182,7 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 | 10. Pagos y Contratos | 24, 25, 31, 36, 37 | Maqueta de lista de pagos (tarea 24), con adeudo total y filtro por tipo, lista de contratos (tarea 25), con filtro por estado, alta de contrato (tarea 31), estado de cuenta (tarea 36) y alta de pago (tarea 37); filtros solo visuales. Sin lógica. |
 | 11. Valoración de Jardineros | 26, 29, 42 | Maqueta del ranking de jardineros (tarea 26), calificar visita (tarea 29) e historial del jardinero (tarea 42). Solo visuales. Sin lógica ni notificación. |
 | 12. Portafolio | 27, 33 | Maqueta del portafolio general (tarea 27): fotos antes/después, filtros por jardín y servicio y marca Destacado; y del portafolio del jardín del cliente (tarea 33). Solo visuales. Sin lógica ni acceso desde el perfil del cliente. |
-| Menú principal | 34 | Maqueta en diseño (tarea 34): una tarjeta por módulo, sin navegación ni filtro por rol. |
+| Menú principal | 34, 47 | Maqueta en diseño (tarea 34): una tarjeta por módulo. Funcional desde la tarea 47: se abre después del Login y cada tarjeta navega a su módulo; sin filtro por rol (fase 4). |
 | 13. Reportes | 28 | Maqueta de reportes en diseño (tarea 28): filtro de periodo y seis indicadores, solo visuales. Sin lógica ni detalle por reporte. |
 
 ## Pendientes y decisiones abiertas
@@ -169,25 +190,22 @@ Decisiones que hay que tomar antes del paso indicado:
 
 | Decisión | Antes de |
 |---|---|
-| **Características del jardín** (la maqueta de la tarea 38 usa superficie, zona y descripción; `Jardin` hoy solo tiene nombre y dirección) y si la **zona** es dato del jardín o de la visita | Módulo 4 |
-| **Temporada de las plantas** (pendiente en la referencia) | Módulo 5 (opcional) |
 | **Estados** de visita, pedido, pago y contrato | Módulo 7 |
 | **Tipos de servicio** y actividades del checklist | Módulo 8 |
 | **Datos del contrato** (visitas al mes, jardines incluidos) | Módulo 10 |
-| **Roles y menú:** qué tarjetas del menú principal (tarea 34) ve cada rol y cuál es su pantalla de inicio. El perfil del cliente (tarea 44) puede ser la del rol Cliente; sus tarjetas abren las pantallas filtradas por ese cliente | Fase 5 |
+| **Roles y menú:** qué tarjetas del menú principal (tarea 34) ve cada rol y cuál es su pantalla de inicio. El perfil del cliente (tarea 44) puede ser la del rol Cliente; sus tarjetas abren las pantallas filtradas por ese cliente | Fase 4 |
 
 Notas para conectar módulos:
-- **Clic en un cliente:** hoy abre sus Jardines (tarea 09). Conviene que abra el detalle del cliente (tarea 35) y que los jardines se abran desde ahí.
+- **Jardines del cliente:** se abren con `btnVerJardines` del detalle del cliente. En la tarea 52 se quitó la lista `rvJardines` del detalle (estaba en maqueta y repetía esa pantalla).
+- **Edición de clientes y jardines:** las tareas 51 y 52 solo hacen el alta. Editar datos (y agregar más correos y teléfonos al cliente) queda pendiente.
 - **Accesos al estado de cuenta:** `btnVerEstadoCuenta` del detalle del cliente (tarea 35) y la tarjeta "Pagos vencidos" del Dashboard abren el estado de cuenta (tarea 36) con el id del cliente. Desde ahí, `btnRegistrarPago` abre el alta de pago (tarea 37) con el cliente ya elegido.
 - **Botón Reasignar:** `btnReasignar` de cada fila de la Agenda (`item_visita.xml`) abre la pantalla de reasignar visita (tarea 43) con el id de la visita.
 - **Historial de servicios del cliente:** la tarjeta del perfil (tarea 44) no tiene pantalla propia; puede usar el historial de mantenimiento de cada jardín (tarea 38) o una pantalla nueva.
 - **Prefijo de `rbPromedio`:** en `item_calificacion_jardinero.xml` (tarea 26) la RatingBar usa `rb`, que es el prefijo de RadioButton. Renombrar a `ratingPromedio` al conectar el módulo 11.
-- **Jardines sin cliente:** resuelta en la tarea 09. `Jardin` tiene `clienteId` y el Fragment lo recibe como argumento de navegación desde Clientes.
 
 ## Riesgos conocidos
-- Los ViewModels de los módulos 1 a 4 usan `init { viewModelScope.launch { repo.x().fold(...) } }` sin `try/catch`. Si un repositorio lanza una excepción, el estado se queda en `Loading` y la app se cae. Se corrige en la Fase 0 (patrón de estado) y es obligatorio antes de usar Room, porque Room sí puede lanzar excepciones.
 - `RecyclerView` no está declarado en `build.gradle.kts` ni en `libs.versions.toml`. Llega de forma transitiva (`recyclerview:1.1.0` vía `material:1.10.0`). Reportar antes de declararlo. `ListAdapter` y `DiffUtil` vienen en esa versión.
-- KSP con el Kotlin integrado de AGP 9: en la tarea 45 solo se comprobó que la tarea `kspDebugKotlin` corre sin clases de Room. La primera `@Entity` (Fase 0) confirma que genera código.
+- KSP con el Kotlin integrado de AGP 9: en la tarea 45 solo se comprobó que la tarea `kspDebugKotlin` corre sin clases de Room. La primera `@Entity` (versión 2) confirma que genera código.
 - Git muestra avisos de "LF will be replaced by CRLF". Son normales en Windows y no indican error.
 
 ## Preferencias del usuario

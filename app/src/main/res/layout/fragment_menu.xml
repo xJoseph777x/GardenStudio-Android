@@ -7,6 +7,8 @@
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.menu.MenuViewModel" />
+
+        <import type="com.example.triplejardines7.ui.menu.MenuDestino" />
     </data>
 
     <androidx.core.widget.NestedScrollView
@@ -30,7 +32,29 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Visibilidad por rol y navegación de cada tarjeta: se enlazan en la etapa lógica. -->
+            <!-- Visibilidad por rol: se enlaza en la fase 4 (usuarios y roles). -->
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardMenuDashboard"
+                style="@style/Widget.Material3.CardView.Elevated"
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:layout_marginTop="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.DASHBOARD)}">
+
+                <TextView
+                    android:id="@+id/tvMenuDashboard"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:padding="16dp"
+                    android:text="@string/menu_dashboard"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
+
+            </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -46,7 +70,8 @@
                     android:layout_marginEnd="16dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.CLIENTES)}">
 
                     <TextView
                         android:id="@+id/tvMenuClientes"
@@ -67,7 +92,8 @@
                     android:layout_height="96dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.CATALOGO)}">
 
                     <TextView
                         android:id="@+id/tvMenuCatalogo"
@@ -97,7 +123,8 @@
                     android:layout_marginEnd="16dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.INVENTARIO)}">
 
                     <TextView
                         android:id="@+id/tvMenuInventario"
@@ -118,7 +145,8 @@
                     android:layout_height="96dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.AGENDA)}">
 
                     <TextView
                         android:id="@+id/tvMenuAgenda"
@@ -148,7 +176,8 @@
                     android:layout_marginEnd="16dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.REGISTRO_VISITA)}">
 
                     <TextView
                         android:id="@+id/tvMenuRegistroVisita"
@@ -169,7 +198,8 @@
                     android:layout_height="96dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PEDIDOS)}">
 
                     <TextView
                         android:id="@+id/tvMenuPedidos"
@@ -199,7 +229,8 @@
                     android:layout_marginEnd="16dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PAGOS)}">
 
                     <TextView
                         android:id="@+id/tvMenuPagos"
@@ -220,7 +251,8 @@
                     android:layout_height="96dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.CONTRATOS)}">
 
                     <TextView
                         android:id="@+id/tvMenuContratos"
@@ -250,7 +282,8 @@
                     android:layout_marginEnd="16dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.RANKING)}">
 
                     <TextView
                         android:id="@+id/tvMenuRanking"
@@ -271,7 +304,8 @@
                     android:layout_height="96dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PORTAFOLIO)}">
 
                     <TextView
                         android:id="@+id/tvMenuPortafolio"
@@ -301,7 +335,8 @@
                     android:layout_marginEnd="16dp"
                     android:layout_weight="1"
                     android:clickable="true"
-                    android:focusable="true">
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.REPORTES)}">
 
                     <TextView
                         android:id="@+id/tvMenuReportes"
@@ -315,10 +350,27 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <Space
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardMenuPerfilCliente"
+                    style="@style/Widget.Material3.CardView.Elevated"
                     android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
+                    android:layout_height="96dp"
+                    android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PERFIL_CLIENTE)}">
+
+                    <TextView
+                        android:id="@+id/tvMenuPerfilCliente"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:gravity="center"
+                        android:padding="16dp"
+                        android:text="@string/menu_perfil_cliente"
+                        android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                        android:textColor="?attr/colorOnSurface" />
+
+                </com.google.android.material.card.MaterialCardView>
 
             </LinearLayout>
 

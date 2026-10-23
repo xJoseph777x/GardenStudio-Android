@@ -1,7 +1,14 @@
 package com.example.triplejardines7.data.repository
 
 import com.example.triplejardines7.domain.Jardin
+import kotlinx.coroutines.flow.Flow
 
 interface JardinRepository {
-    suspend fun obtenerJardines(clienteId: Int): Result<List<Jardin>>
+    // Jardines de un cliente; la lista se actualiza sola cuando se agrega uno.
+    fun observarJardines(clienteId: Long): Flow<List<Jardin>>
+
+    suspend fun obtenerJardin(id: Long): Result<Jardin>
+
+    // Devuelve el jardín con su id asignado. Falla si el cliente no existe.
+    suspend fun agregarJardin(jardin: Jardin): Result<Jardin>
 }

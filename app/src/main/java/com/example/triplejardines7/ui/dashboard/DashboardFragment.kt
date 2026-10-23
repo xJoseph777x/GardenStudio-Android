@@ -8,8 +8,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.navigation.fragment.findNavController
-import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentDashboardBinding
 import com.example.triplejardines7.ui.AppModule
 
@@ -33,61 +31,6 @@ class DashboardFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevClientes.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_cliente)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevCatalogo.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_planta)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevInventario.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_insumo)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevAgenda.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_visita)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevPedidos.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_pedido)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevPagos.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_pago)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevRanking.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_calificacion)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevPortafolio.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_portafolio)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevReportes.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_reporte)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevMenu.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_menu)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevPerfilCliente.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_dashboard_to_perfil_cliente)
-        }
     }
 
     override fun onDestroyView() {

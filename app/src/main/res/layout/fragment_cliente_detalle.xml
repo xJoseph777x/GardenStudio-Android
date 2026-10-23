@@ -4,6 +4,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.cliente.ClienteDetalleViewModel" />
@@ -30,13 +32,34 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Datos de Persona del cliente: se enlazan en la etapa lógica. -->
+            <ProgressBar
+                android:id="@+id/progressDetalle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+                tools:visibility="visible" />
+
+            <TextView
+                android:id="@+id/tvError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/cliente_detalle_error_carga"
+                android:textColor="?attr/colorError"
+                android:textSize="14sp"
+                android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+                tools:visibility="visible" />
+
+            <!-- Datos de Persona del cliente. Los opcionales que faltan se ocultan. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDatos"
                 style="@style/Widget.Material3.CardView.Elevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                android:layout_marginTop="16dp"
+                android:visibility="@{viewModel.hasCliente ? View.VISIBLE : View.GONE}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -50,7 +73,18 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
                         android:textColor="?attr/colorOnSurface"
+                        android:text="@{viewModel.nombre}"
                         tools:text="Nombre del cliente" />
+
+                    <TextView
+                        android:id="@+id/tvCurp"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@{@string/cliente_detalle_curp(viewModel.curp)}"
+                        android:visibility="@{viewModel.tieneCurp ? View.VISIBLE : View.GONE}"
+                        tools:text="CURP" />
 
                     <TextView
                         android:id="@+id/tvRfc"
@@ -59,6 +93,8 @@
                         android:layout_marginTop="4dp"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@{@string/cliente_detalle_rfc(viewModel.rfc)}"
+                        android:visibility="@{viewModel.tieneRfc ? View.VISIBLE : View.GONE}"
                         tools:text="RFC" />
 
                     <TextView
@@ -67,6 +103,7 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@{viewModel.telefonos}"
                         tools:text="Teléfono" />
 
                     <TextView
@@ -75,6 +112,8 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@{viewModel.correos}"
+                        android:visibility="@{viewModel.tieneCorreos ? View.VISIBLE : View.GONE}"
                         tools:text="Correo electrónico" />
 
                     <TextView
@@ -83,7 +122,18 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@{viewModel.direccion}"
                         tools:text="Dirección" />
+
+                    <TextView
+                        android:id="@+id/tvCodigoPostal"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                        android:textColor="?attr/colorOnSurfaceVariant"
+                        android:text="@{@string/cliente_detalle_codigo_postal(viewModel.codigoPostal)}"
+                        android:visibility="@{viewModel.tieneCodigoPostal ? View.VISIBLE : View.GONE}"
+                        tools:text="Código postal" />
 
                 </LinearLayout>
 
@@ -99,14 +149,16 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/rvJardines"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVerJardines"
+                style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
-                android:nestedScrollingEnabled="false"
-                tools:itemCount="2"
-                tools:listitem="@layout/item_jardin" />
+                android:onClick="@{() -> viewModel.onVerJardines()}"
+                android:text="@string/cliente_detalle_ver_jardines"
+                android:textAllCaps="false" />
+
 
             <!-- Sección: Contratos activos -->
             <TextView

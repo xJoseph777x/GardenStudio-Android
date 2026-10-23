@@ -31,6 +31,15 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
+            <TextView
+                android:id="@+id/tvObligatorios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/form_obligatorios"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
             <!-- Sección: Nombre -->
             <TextView
                 android:id="@+id/tvSeccionNombre"
@@ -51,6 +60,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etNombre"
+                    android:text="@={viewModel.nombre}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPersonName" />
@@ -67,6 +77,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etApellidoPaterno"
+                    android:text="@={viewModel.apellidoPaterno}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPersonName" />
@@ -83,6 +94,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etApellidoMaterno"
+                    android:text="@={viewModel.apellidoMaterno}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPersonName" />
@@ -109,6 +121,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCurp"
+                    android:text="@={viewModel.curp}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapCharacters"
@@ -126,6 +139,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etRfc"
+                    android:text="@={viewModel.rfc}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textCapCharacters"
@@ -139,10 +153,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:hint="@string/cliente_form_fecha_nacimiento">
+                android:hint="@string/cliente_form_fecha_nacimiento"
+                app:placeholderText="@string/cliente_form_formato_fecha">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etFechaNacimiento"
+                    android:text="@={viewModel.fechaNacimiento}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="date" />
@@ -166,12 +182,14 @@
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
                     android:id="@+id/rbMasculino"
+                    android:checked="@={viewModel.esMasculino}"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/cliente_form_sexo_masculino" />
 
                 <com.google.android.material.radiobutton.MaterialRadioButton
                     android:id="@+id/rbFemenino"
+                    android:checked="@={viewModel.esFemenino}"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="24dp"
@@ -199,6 +217,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCorreo"
+                    android:text="@={viewModel.correo}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textEmailAddress" />
@@ -215,6 +234,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etTelefono"
+                    android:text="@={viewModel.telefono}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="phone" />
@@ -241,6 +261,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etDireccion"
+                    android:text="@={viewModel.direccion}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPostalAddress" />
@@ -257,6 +278,7 @@
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etCodigoPostal"
+                    android:text="@={viewModel.codigoPostal}"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="number"
@@ -270,6 +292,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
+                android:enabled="@{!viewModel.isSaving}"
+                android:onClick="@{() -> viewModel.guardar()}"
                 android:text="@string/cliente_form_guardar"
                 android:textAllCaps="false" />
 

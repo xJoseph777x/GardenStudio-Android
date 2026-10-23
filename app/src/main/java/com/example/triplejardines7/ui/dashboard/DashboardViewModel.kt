@@ -7,6 +7,7 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.example.triplejardines7.data.repository.DashboardRepository
 import com.example.triplejardines7.domain.ResumenDia
+import com.example.triplejardines7.ui.llamadaSegura
 import kotlinx.coroutines.launch
 
 sealed interface DashboardUiState {
@@ -33,8 +34,13 @@ class DashboardViewModel(private val repository: DashboardRepository) : ViewMode
     val hasError: LiveData<Boolean> = _state.map { it is DashboardUiState.Error }
 
     init {
+        cargar()
+    }
+
+    fun cargar() {
+        _state.value = DashboardUiState.Loading
         viewModelScope.launch {
-            repository.obtenerResumen().fold(
+            llamadaSegura { repository.obtenerResumen() }.fold(
                 onSuccess = { _state.value = DashboardUiState.Success(it) },
                 onFailure = { _state.value = DashboardUiState.Error }
             )

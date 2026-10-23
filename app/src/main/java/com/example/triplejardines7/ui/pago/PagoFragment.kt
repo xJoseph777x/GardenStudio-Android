@@ -32,11 +32,6 @@ class PagoFragment : Fragment() {
         binding.lifecycleOwner = viewLifecycleOwner
 
         // TEMPORAL-DISEÑO: borrar en etapa lógica
-        binding.btnDevContratos.setOnClickListener {
-            findNavController().navigate(R.id.action_dev_pago_to_contrato)
-        }
-
-        // TEMPORAL-DISEÑO: borrar en etapa lógica
         binding.btnDevEstadoCuenta.setOnClickListener {
             findNavController().navigate(R.id.action_dev_pago_to_estado_cuenta)
         }

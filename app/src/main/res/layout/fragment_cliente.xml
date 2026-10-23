@@ -67,24 +67,14 @@
             android:layout_weight="1"
             tools:listitem="@layout/item_cliente" />
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevNuevoCliente"
+            android:id="@+id/btnNuevoCliente"
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_nuevo_cliente"
-            android:textAllCaps="false" />
-
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevDetalleCliente"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_detalle_cliente"
+            android:onClick="@{() -> viewModel.onNuevoCliente()}"
+            android:text="@string/cliente_nuevo"
             android:textAllCaps="false" />
 
     </LinearLayout>

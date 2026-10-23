@@ -43,7 +43,7 @@ class LoginFragment : Fragment() {
 
         viewModel.navigationEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let {
-                findNavController().navigate(R.id.action_login_to_dashboard)
+                findNavController().navigate(R.id.action_login_to_menu)
             }
         }
     }
