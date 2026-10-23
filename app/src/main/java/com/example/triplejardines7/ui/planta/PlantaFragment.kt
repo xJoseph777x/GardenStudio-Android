@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentPlantaBinding
 
 class PlantaFragment : Fragment() {
@@ -28,6 +30,11 @@ class PlantaFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevDetallePlanta.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_planta_to_planta_detalle)
+        }
     }
 
     override fun onDestroyView() {

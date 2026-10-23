@@ -35,6 +35,16 @@ class PagoFragment : Fragment() {
         binding.btnDevContratos.setOnClickListener {
             findNavController().navigate(R.id.action_dev_pago_to_contrato)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevEstadoCuenta.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_pago_to_estado_cuenta)
+        }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevNuevoPago.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_pago_to_pago_form)
+        }
     }
 
     override fun onDestroyView() {

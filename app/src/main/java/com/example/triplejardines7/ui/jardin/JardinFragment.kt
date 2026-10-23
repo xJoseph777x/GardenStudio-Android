@@ -54,6 +54,11 @@ class JardinFragment : Fragment() {
         binding.btnDevNuevoJardin.setOnClickListener {
             findNavController().navigate(R.id.action_dev_jardin_to_jardin_form)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevDetalleJardin.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_jardin_to_jardin_detalle)
+        }
     }
 
     override fun onDestroyView() {

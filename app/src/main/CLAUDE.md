@@ -86,6 +86,11 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 - Pedidos a Detalle de pedido: `action_dev_pedido_to_pedido_detalle`, `btnDevDetallePedido`, `dev_btn_detalle_pedido` y su listener en `PedidoFragment`.
 - Portafolio a Vista del cliente: `action_dev_portafolio_to_portafolio_cliente`, `btnDevPortafolioCliente`, `dev_btn_portafolio_cliente` y su listener en `PortafolioFragment`.
 - Dashboard a Menú: `action_dev_dashboard_to_menu`, `btnDevMenu`, `dev_btn_menu` y su listener en `DashboardFragment`.
+- Clientes a Detalle del cliente: `action_dev_cliente_to_cliente_detalle`, `btnDevDetalleCliente`, `dev_btn_detalle_cliente` y su listener en `ClienteFragment`.
+- Pagos a Estado de cuenta: `action_dev_pago_to_estado_cuenta`, `btnDevEstadoCuenta`, `dev_btn_estado_cuenta` y su listener en `PagoFragment`.
+- Pagos a Alta de pago: `action_dev_pago_to_pago_form`, `btnDevNuevoPago`, `dev_btn_nuevo_pago` y su listener en `PagoFragment`.
+- Jardines a Detalle del jardín: `action_dev_jardin_to_jardin_detalle`, `btnDevDetalleJardin`, `dev_btn_detalle_jardin` y su listener en `JardinFragment`.
+- Catálogo a Detalle de planta: `action_dev_planta_to_planta_detalle`, `btnDevDetallePlanta`, `dev_btn_detalle_planta` y su listener en `PlantaFragment`.
 
 ## Estado del proyecto (18/10/2026)
 
@@ -93,20 +98,23 @@ Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo
 |---|---|---|
 | 1. Login | 01, 01b, 02, 03b, 04, 04b, 16 | Terminado y commiteado (8f49483, a0af597). El caso de credenciales inválidas no se puede probar: el repositorio temporal siempre devuelve éxito. Tarea 16 (quitar `id` sin prefijo de la raíz) en b629ac2. |
 | 2. Dashboard | 05, 06, 10, 16 | Compila y está commiteado (f795ef8, 756ccce). Con mensaje de error unificado (tarea 10). Tarea 16 (6 indicadores de la referencia, `state` público, quitar `id` sin prefijo) en b629ac2. |
-| 3. Clientes | 07, 09, 11, 12, 13, 14, 16 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). Tarea 09 (navegación a Jardines) en 48dfc52, tarea 11 (filas Material3 y estado vacío) en 859ea3e y tarea 12 (limpieza del aviso `bundleOf`) en 2bef744 y tarea 13 (alta de cliente en maqueta) en 81d7ce5. Tarea 14 (scroll en el formulario) en 2e2e03d. Tarea 16 (alta de cliente con los datos de `Persona`) en b629ac2. |
-| 4. Jardines | 08, 09, 10, 11, 14 | Compila y está commiteado (756ccce, 48dfc52). Tareas 09 y 10 (jardines por cliente, vista de error unificada) en 48dfc52 y tarea 11 (filas Material3 y estado vacío) en 859ea3e. Tarea 14 (alta de jardín en maqueta) en 2e2e03d. |
-| 5. Catálogo de Plantas | 17 | Maqueta de lista en diseño (tarea 17). Sin lógica ni detalle. |
+| 3. Clientes | 07, 09, 11, 12, 13, 14, 16, 35 | Compila y está commiteado (52ade9f, 756ccce, 48dfc52). Tarea 09 (navegación a Jardines) en 48dfc52, tarea 11 (filas Material3 y estado vacío) en 859ea3e y tarea 12 (limpieza del aviso `bundleOf`) en 2bef744 y tarea 13 (alta de cliente en maqueta) en 81d7ce5. Tarea 14 (scroll en el formulario) en 2e2e03d. Tarea 16 (alta de cliente con los datos de `Persona`) en b629ac2. Tarea 35 (detalle del cliente con jardines, contratos activos y adeudo) en maqueta, en el commit de las tareas 35 a 39. |
+| 4. Jardines | 08, 09, 10, 11, 14, 38 | Compila y está commiteado (756ccce, 48dfc52). Tareas 09 y 10 (jardines por cliente, vista de error unificada) en 48dfc52 y tarea 11 (filas Material3 y estado vacío) en 859ea3e. Tarea 14 (alta de jardín en maqueta) en 2e2e03d. Tarea 38 (detalle del jardín con características e historial de mantenimiento) en maqueta, en el commit de las tareas 35 a 39. |
+| 5. Catálogo de Plantas | 17, 39 | Maqueta de lista (tarea 17) y de detalle con foto y guía de cuidado (tarea 39). Sin lógica ni temporada (pendiente de decisión). |
 | 6. Inventario | 18, 30 | Maqueta de lista (tarea 18) y de historial de movimientos (tarea 30), con filtro por tipo solo visual. Sin lógica. |
 | 7. Agenda de Visitas | 19, 20 | Maqueta de lista (tarea 19), con filtro por zona y botón Reasignar solo visuales, y de alta de visita (tarea 20). Sin lógica ni pantalla de reasignación. |
 | 8. Registro de Visitas | 21 | Maqueta del registro de visita en diseño (tarea 21): checklist por tipo de servicio, insumos, observaciones y fotos antes/después, solo visuales. Sin lógica ni cámara. |
 | 9. Pedidos | 22, 23, 32 | Maqueta de lista (tarea 22), con filtro por estado solo visual, alta de pedido (tarea 23) y detalle del pedido (tarea 32), con botón Cambiar estado solo visual. Sin lógica. |
-| 10. Pagos y Contratos | 24, 25, 31 | Maqueta de lista de pagos (tarea 24), con adeudo total y filtro por tipo, lista de contratos (tarea 25), con filtro por estado, y alta de contrato (tarea 31); filtros solo visuales. Sin lógica ni alta de pago. |
+| 10. Pagos y Contratos | 24, 25, 31, 36, 37 | Maqueta de lista de pagos (tarea 24), con adeudo total y filtro por tipo, lista de contratos (tarea 25), con filtro por estado, alta de contrato (tarea 31), estado de cuenta (tarea 36) y alta de pago (tarea 37); filtros solo visuales. Sin lógica. |
 | 11. Valoración de Jardineros | 26, 29 | Maqueta del ranking de jardineros (tarea 26) y de calificar visita (tarea 29): estrellas 1 a 5 y comentario opcional, solo visuales. Sin lógica, notificación ni historial. |
 | 12. Portafolio | 27, 33 | Maqueta del portafolio general (tarea 27): fotos antes/después, filtros por jardín y servicio y marca Destacado; y del portafolio del jardín del cliente (tarea 33). Solo visuales. Sin lógica ni acceso desde el perfil del cliente. |
 | Menú principal | 34 | Maqueta en diseño (tarea 34): una tarjeta por módulo, sin navegación ni filtro por rol. |
 | 13. Reportes | 28 | Maqueta de reportes en diseño (tarea 28): filtro de periodo y seis indicadores, solo visuales. Sin lógica ni detalle por reporte. |
 
 ## Pendientes y decisiones abiertas
+- **Características del jardín:** la referencia no las detalla. La maqueta del detalle (tarea 38) usa superficie, zona y descripción; hay que definirlas con el modelo `Jardin` (hoy solo tiene nombre y dirección) y agregarlas al alta de jardín.
+- **Accesos al estado de cuenta:** en la etapa lógica, `btnVerEstadoCuenta` del detalle del cliente (tarea 35) y la tarjeta "Pagos vencidos" del Dashboard deben abrir el estado de cuenta (tarea 36) con el id del cliente. Desde ahí, `btnRegistrarPago` abre el alta de pago (tarea 37) con el cliente ya elegido.
+- **Clic en un cliente:** hoy abre sus Jardines (tarea 09). En la etapa lógica conviene que abra el detalle del cliente (tarea 35) y que los jardines se abran desde ahí.
 - **Roles y menú:** definir qué tarjetas del menú principal (tarea 34) ve cada rol (Administrador, Jardinero, Vendedor, Cliente) y si el menú reemplaza al Dashboard como pantalla de inicio.
 - **Jardines sin cliente:** resuelta en la tarea 09. `Jardin` tiene `clienteId` y el Fragment lo recibe como argumento de navegación desde Clientes. El acceso temporal desde Dashboard se eliminó.
 

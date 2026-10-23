@@ -62,6 +62,11 @@ class ClienteFragment : Fragment() {
         binding.btnDevNuevoCliente.setOnClickListener {
             findNavController().navigate(R.id.action_dev_cliente_to_cliente_form)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevDetalleCliente.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_cliente_to_cliente_detalle)
+        }
     }
 
     override fun onDestroyView() {

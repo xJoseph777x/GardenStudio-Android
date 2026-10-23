@@ -192,4 +192,49 @@
     <string name="menu_reportes">Reportes</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_menu">Menú principal</string>
+    <string name="cliente_detalle_titulo">Detalle del cliente</string>
+    <string name="cliente_detalle_seccion_jardines">Jardines</string>
+    <string name="cliente_detalle_seccion_contratos">Contratos activos</string>
+    <string name="cliente_detalle_seccion_estado_cuenta">Estado de cuenta</string>
+    <string name="cliente_detalle_adeudo">Adeudo</string>
+    <string name="cliente_detalle_ver_estado_cuenta">Ver estado de cuenta</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_detalle_cliente">Ver detalle</string>
+    <string name="estado_cuenta_titulo">Estado de cuenta</string>
+    <string name="estado_cuenta_cargado">Cargado</string>
+    <string name="estado_cuenta_pagado">Pagado</string>
+    <string name="estado_cuenta_adeudo">Adeudo</string>
+    <string name="estado_cuenta_seccion_movimientos">Cargos y pagos</string>
+    <string name="estado_cuenta_registrar_pago">Registrar pago</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_estado_cuenta">Estado de cuenta</string>
+    <string name="pago_form_titulo">Registrar pago</string>
+    <string name="pago_form_seccion_cliente">Cliente</string>
+    <string name="pago_form_cliente">Cliente</string>
+    <string name="pago_form_seccion_pago">Pago</string>
+    <string name="pago_form_tipo">Tipo de pago</string>
+    <string name="pago_form_concepto">Concepto</string>
+    <string name="pago_form_pedido">Pedido relacionado</string>
+    <string name="pago_form_pedido_ayuda">Solo para compras de plantas</string>
+    <string name="pago_form_seccion_monto">Monto y fecha</string>
+    <string name="pago_form_monto">Monto</string>
+    <string name="pago_form_prefijo_moneda">$</string>
+    <string name="pago_form_fecha">Fecha</string>
+    <string name="pago_form_guardar">Guardar</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_nuevo_pago">Nuevo pago</string>
+    <string name="jardin_detalle_titulo">Detalle del jardín</string>
+    <string name="jardin_detalle_seccion_caracteristicas">Características</string>
+    <string name="jardin_detalle_seccion_historial">Historial de mantenimiento</string>
+    <string name="jardin_detalle_programar_visita">Programar visita</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_detalle_jardin">Ver detalle</string>
+    <string name="planta_detalle_titulo">Detalle de la planta</string>
+    <string name="planta_detalle_seccion_cuidados">Guía de cuidado</string>
+    <string name="planta_detalle_cuidados">Cuidados</string>
+    <string name="planta_detalle_riego">Riego</string>
+    <string name="planta_detalle_poda">Poda</string>
+    <string name="planta_detalle_fertilizacion">Fertilización</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_detalle_planta">Ver detalle</string>
 </resources>

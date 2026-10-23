@@ -91,6 +91,11 @@
             android:id="@+id/action_dev_cliente_to_cliente_form"
             app:destination="@id/clienteFormFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_cliente_to_cliente_detalle"
+            app:destination="@id/clienteDetalleFragment" />
+
     </fragment>
 
     <fragment
@@ -114,6 +119,11 @@
             android:id="@+id/action_dev_jardin_to_jardin_form"
             app:destination="@id/jardinFormFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_jardin_to_jardin_detalle"
+            app:destination="@id/jardinDetalleFragment" />
+
     </fragment>
 
     <fragment
@@ -126,7 +136,14 @@
         android:id="@+id/plantaFragment"
         android:name="com.example.triplejardines7.ui.planta.PlantaFragment"
         android:label="@string/planta_titulo"
-        tools:layout="@layout/fragment_planta" />
+        tools:layout="@layout/fragment_planta">
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_planta_to_planta_detalle"
+            app:destination="@id/plantaDetalleFragment" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/insumoFragment"
@@ -205,6 +222,16 @@
         <action
             android:id="@+id/action_dev_pago_to_contrato"
             app:destination="@id/contratoFragment" />
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_pago_to_estado_cuenta"
+            app:destination="@id/estadoCuentaFragment" />
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_pago_to_pago_form"
+            app:destination="@id/pagoFormFragment" />
 
     </fragment>
 
@@ -288,5 +315,35 @@
         android:name="com.example.triplejardines7.ui.menu.MenuFragment"
         android:label="@string/menu_titulo"
         tools:layout="@layout/fragment_menu" />
+
+    <fragment
+        android:id="@+id/clienteDetalleFragment"
+        android:name="com.example.triplejardines7.ui.cliente.ClienteDetalleFragment"
+        android:label="@string/cliente_detalle_titulo"
+        tools:layout="@layout/fragment_cliente_detalle" />
+
+    <fragment
+        android:id="@+id/estadoCuentaFragment"
+        android:name="com.example.triplejardines7.ui.pago.EstadoCuentaFragment"
+        android:label="@string/estado_cuenta_titulo"
+        tools:layout="@layout/fragment_estado_cuenta" />
+
+    <fragment
+        android:id="@+id/pagoFormFragment"
+        android:name="com.example.triplejardines7.ui.pago.PagoFormFragment"
+        android:label="@string/pago_form_titulo"
+        tools:layout="@layout/fragment_pago_form" />
+
+    <fragment
+        android:id="@+id/jardinDetalleFragment"
+        android:name="com.example.triplejardines7.ui.jardin.JardinDetalleFragment"
+        android:label="@string/jardin_detalle_titulo"
+        tools:layout="@layout/fragment_jardin_detalle" />
+
+    <fragment
+        android:id="@+id/plantaDetalleFragment"
+        android:name="com.example.triplejardines7.ui.planta.PlantaDetalleFragment"
+        android:label="@string/planta_detalle_titulo"
+        tools:layout="@layout/fragment_planta_detalle" />
 
 </navigation>
