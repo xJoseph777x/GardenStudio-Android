@@ -6,6 +6,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentContratoBinding
 
 class ContratoFragment : Fragment() {
@@ -28,6 +30,11 @@ class ContratoFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevNuevoContrato.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_contrato_to_contrato_form)
+        }
     }
 
     override fun onDestroyView() {

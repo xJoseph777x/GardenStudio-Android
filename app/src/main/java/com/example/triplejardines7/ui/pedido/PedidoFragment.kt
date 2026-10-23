@@ -35,6 +35,11 @@ class PedidoFragment : Fragment() {
         binding.btnDevNuevoPedido.setOnClickListener {
             findNavController().navigate(R.id.action_dev_pedido_to_pedido_form)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevDetallePedido.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_pedido_to_pedido_detalle)
+        }
     }
 
     override fun onDestroyView() {

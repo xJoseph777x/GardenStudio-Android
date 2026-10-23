@@ -123,4 +123,73 @@
     <string name="calificacion_titulo">Ranking de jardineros</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_ranking">Ranking de jardineros</string>
+    <string name="portafolio_titulo">Portafolio de trabajos</string>
+    <string name="portafolio_filtro_jardin">Jardín</string>
+    <string name="portafolio_filtro_servicio">Tipo de servicio</string>
+    <string name="portafolio_antes">Antes</string>
+    <string name="portafolio_despues">Después</string>
+    <string name="portafolio_foto_antes_descripcion">Foto antes del servicio</string>
+    <string name="portafolio_foto_despues_descripcion">Foto después del servicio</string>
+    <string name="portafolio_destacado">Destacado</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_portafolio">Portafolio</string>
+    <string name="reporte_titulo">Reportes</string>
+    <string name="reporte_filtro_periodo">Periodo</string>
+    <string name="reporte_jardines_atendidos">Jardines atendidos</string>
+    <string name="reporte_visitas_realizadas">Visitas realizadas</string>
+    <string name="reporte_ingresos">Ingresos</string>
+    <string name="reporte_inventario">Insumos consumidos</string>
+    <string name="reporte_actividad_jardineros">Jardineros activos</string>
+    <string name="reporte_servicios_pendientes">Servicios pendientes</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_reportes">Reportes</string>
+    <string name="calificar_visita_titulo">Calificar servicio</string>
+    <string name="calificar_visita_pregunta">¿Cómo calificas el servicio?</string>
+    <string name="calificar_visita_comentario">Comentario (opcional)</string>
+    <string name="calificar_visita_enviar">Enviar calificación</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_calificar_visita">Calificar visita</string>
+    <string name="historial_insumo_titulo">Movimientos de inventario</string>
+    <string name="historial_insumo_filtro_tipo">Tipo de movimiento</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_historial_insumo">Ver movimientos</string>
+    <string name="contrato_form_titulo">Nuevo contrato</string>
+    <string name="contrato_form_seccion_cliente">Cliente</string>
+    <string name="contrato_form_cliente">Cliente</string>
+    <string name="contrato_form_seccion_servicio">Servicio</string>
+    <string name="contrato_form_servicio">Servicio contratado</string>
+    <string name="contrato_form_seccion_vigencia">Vigencia</string>
+    <string name="contrato_form_fecha_inicio">Inicio</string>
+    <string name="contrato_form_fecha_fin">Fin</string>
+    <string name="contrato_form_seccion_pago">Pago</string>
+    <string name="contrato_form_mensualidad">Mensualidad</string>
+    <string name="contrato_form_prefijo_moneda">$</string>
+    <string name="contrato_form_guardar">Guardar</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_nuevo_contrato">Nuevo contrato</string>
+    <string name="pedido_detalle_titulo">Detalle del pedido</string>
+    <string name="pedido_detalle_seccion_plantas">Plantas</string>
+    <string name="pedido_detalle_total">Total</string>
+    <string name="pedido_detalle_cambiar_estado">Cambiar estado</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_detalle_pedido">Ver detalle</string>
+    <string name="portafolio_cliente_titulo">Mi jardín</string>
+    <string name="portafolio_cliente_jardin">Jardín</string>
+    <string name="portafolio_cliente_seccion_trabajos">Trabajos realizados</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_portafolio_cliente">Vista del cliente</string>
+    <string name="menu_titulo">Menú principal</string>
+    <string name="menu_clientes">Clientes</string>
+    <string name="menu_catalogo">Catálogo de plantas</string>
+    <string name="menu_inventario">Inventario</string>
+    <string name="menu_agenda">Agenda de visitas</string>
+    <string name="menu_registro_visita">Registro de visitas</string>
+    <string name="menu_pedidos">Pedidos</string>
+    <string name="menu_pagos">Pagos</string>
+    <string name="menu_contratos">Contratos</string>
+    <string name="menu_ranking">Ranking de jardineros</string>
+    <string name="menu_portafolio">Portafolio</string>
+    <string name="menu_reportes">Reportes</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_menu">Menú principal</string>
 </resources>

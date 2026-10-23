@@ -34,6 +34,16 @@
             tools:itemCount="4"
             tools:listitem="@layout/item_calificacion_jardinero" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnDevCalificarVisita"
+            style="@style/Widget.Material3.Button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/dev_btn_calificar_visita"
+            android:textAllCaps="false" />
+
     </LinearLayout>
 
 </layout>

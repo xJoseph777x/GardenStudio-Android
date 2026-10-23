@@ -59,6 +59,21 @@
             android:id="@+id/action_dev_dashboard_to_calificacion"
             app:destination="@id/calificacionFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_dashboard_to_portafolio"
+            app:destination="@id/portafolioFragment" />
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_dashboard_to_reporte"
+            app:destination="@id/reporteFragment" />
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_dashboard_to_menu"
+            app:destination="@id/menuFragment" />
+
     </fragment>
 
     <fragment
@@ -117,7 +132,14 @@
         android:id="@+id/insumoFragment"
         android:name="com.example.triplejardines7.ui.insumo.InsumoFragment"
         android:label="@string/insumo_titulo"
-        tools:layout="@layout/fragment_insumo" />
+        tools:layout="@layout/fragment_insumo">
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_insumo_to_historial_insumo"
+            app:destination="@id/historialInsumoFragment" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/visitaFragment"
@@ -160,6 +182,11 @@
             android:id="@+id/action_dev_pedido_to_pedido_form"
             app:destination="@id/pedidoFormFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_pedido_to_pedido_detalle"
+            app:destination="@id/pedidoDetalleFragment" />
+
     </fragment>
 
     <fragment
@@ -185,12 +212,81 @@
         android:id="@+id/contratoFragment"
         android:name="com.example.triplejardines7.ui.contrato.ContratoFragment"
         android:label="@string/contrato_titulo"
-        tools:layout="@layout/fragment_contrato" />
+        tools:layout="@layout/fragment_contrato">
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_contrato_to_contrato_form"
+            app:destination="@id/contratoFormFragment" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/calificacionFragment"
         android:name="com.example.triplejardines7.ui.calificacion.CalificacionFragment"
         android:label="@string/calificacion_titulo"
-        tools:layout="@layout/fragment_calificacion" />
+        tools:layout="@layout/fragment_calificacion">
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_calificacion_to_calificar_visita"
+            app:destination="@id/calificarVisitaFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/portafolioFragment"
+        android:name="com.example.triplejardines7.ui.portafolio.PortafolioFragment"
+        android:label="@string/portafolio_titulo"
+        tools:layout="@layout/fragment_portafolio">
+
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_portafolio_to_portafolio_cliente"
+            app:destination="@id/portafolioClienteFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/reporteFragment"
+        android:name="com.example.triplejardines7.ui.reporte.ReporteFragment"
+        android:label="@string/reporte_titulo"
+        tools:layout="@layout/fragment_reporte" />
+
+    <fragment
+        android:id="@+id/calificarVisitaFragment"
+        android:name="com.example.triplejardines7.ui.calificacion.CalificarVisitaFragment"
+        android:label="@string/calificar_visita_titulo"
+        tools:layout="@layout/fragment_calificar_visita" />
+
+    <fragment
+        android:id="@+id/historialInsumoFragment"
+        android:name="com.example.triplejardines7.ui.insumo.HistorialInsumoFragment"
+        android:label="@string/historial_insumo_titulo"
+        tools:layout="@layout/fragment_historial_insumo" />
+
+    <fragment
+        android:id="@+id/contratoFormFragment"
+        android:name="com.example.triplejardines7.ui.contrato.ContratoFormFragment"
+        android:label="@string/contrato_form_titulo"
+        tools:layout="@layout/fragment_contrato_form" />
+
+    <fragment
+        android:id="@+id/pedidoDetalleFragment"
+        android:name="com.example.triplejardines7.ui.pedido.PedidoDetalleFragment"
+        android:label="@string/pedido_detalle_titulo"
+        tools:layout="@layout/fragment_pedido_detalle" />
+
+    <fragment
+        android:id="@+id/portafolioClienteFragment"
+        android:name="com.example.triplejardines7.ui.portafolio.PortafolioClienteFragment"
+        android:label="@string/portafolio_cliente_titulo"
+        tools:layout="@layout/fragment_portafolio_cliente" />
+
+    <fragment
+        android:id="@+id/menuFragment"
+        android:name="com.example.triplejardines7.ui.menu.MenuFragment"
+        android:label="@string/menu_titulo"
+        tools:layout="@layout/fragment_menu" />
 
 </navigation>

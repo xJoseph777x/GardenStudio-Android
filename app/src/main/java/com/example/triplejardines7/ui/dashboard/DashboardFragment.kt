@@ -68,6 +68,21 @@ class DashboardFragment : Fragment() {
         binding.btnDevRanking.setOnClickListener {
             findNavController().navigate(R.id.action_dev_dashboard_to_calificacion)
         }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevPortafolio.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_dashboard_to_portafolio)
+        }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevReportes.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_dashboard_to_reporte)
+        }
+
+        // TEMPORAL-DISEÑO: borrar en etapa lógica
+        binding.btnDevMenu.setOnClickListener {
+            findNavController().navigate(R.id.action_dev_dashboard_to_menu)
+        }
     }
 
     override fun onDestroyView() {
