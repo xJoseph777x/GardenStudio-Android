@@ -74,6 +74,11 @@
             android:id="@+id/action_dev_dashboard_to_menu"
             app:destination="@id/menuFragment" />
 
+        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <action
+            android:id="@+id/action_dev_dashboard_to_perfil_cliente"
+            app:destination="@id/perfilClienteFragment" />
+
     </fragment>
 
     <fragment
@@ -389,5 +394,11 @@
         android:name="com.example.triplejardines7.ui.visita.ReasignarVisitaFragment"
         android:label="@string/reasignar_visita_titulo"
         tools:layout="@layout/fragment_reasignar_visita" />
+
+    <fragment
+        android:id="@+id/perfilClienteFragment"
+        android:name="com.example.triplejardines7.ui.cliente.PerfilClienteFragment"
+        android:label="@string/perfil_cliente_titulo"
+        tools:layout="@layout/fragment_perfil_cliente" />
 
 </navigation>

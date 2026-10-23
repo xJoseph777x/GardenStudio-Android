@@ -273,4 +273,22 @@
     <string name="reasignar_visita_confirmar">Confirmar reasignación</string>
     <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
     <string name="dev_btn_reasignar_visita">Reasignar visita</string>
+    <string name="perfil_cliente_titulo">Mi perfil</string>
+    <string name="perfil_cliente_editar">Editar datos</string>
+    <string name="perfil_cliente_seccion_accesos">Mis servicios</string>
+    <string name="perfil_cliente_cerrar_sesion">Cerrar sesión</string>
+    <string name="perfil_cliente_mi_jardin">Mi jardín</string>
+    <string name="perfil_cliente_mi_jardin_descripcion">Fotos de antes y después de los trabajos</string>
+    <string name="perfil_cliente_mis_pedidos">Mis pedidos</string>
+    <string name="perfil_cliente_mis_pedidos_descripcion">Plantas pedidas y su estado</string>
+    <string name="perfil_cliente_estado_cuenta">Estado de cuenta</string>
+    <string name="perfil_cliente_estado_cuenta_descripcion">Cargos, pagos y adeudo</string>
+    <string name="perfil_cliente_historial">Historial de servicios</string>
+    <string name="perfil_cliente_historial_descripcion">Visitas realizadas a mis jardines</string>
+    <string name="perfil_cliente_calificar">Calificar servicios</string>
+    <string name="perfil_cliente_calificar_descripcion">Visitas pendientes de calificar</string>
+    <string name="perfil_cliente_catalogo">Catálogo de plantas</string>
+    <string name="perfil_cliente_catalogo_descripcion">Especies disponibles y sus cuidados</string>
+    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+    <string name="dev_btn_perfil_cliente">Perfil del cliente</string>
 </resources>
