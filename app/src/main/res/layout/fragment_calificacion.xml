@@ -4,6 +4,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.calificacion.CalificacionViewModel" />
@@ -25,6 +27,38 @@
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
+        <ProgressBar
+            android:id="@+id/progressRanking"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/calificacion_error_carga"
+            android:textColor="?attr/colorError"
+            android:textSize="14sp"
+            android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvVacio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/calificacion_vacio"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="@{viewModel.hasEmpty ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
+        <!-- Filas del ranking: las llena el ViewHolder; clic en una abre el historial del jardinero. -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvJardineros"
             android:layout_width="match_parent"
@@ -34,25 +68,17 @@
             tools:itemCount="4"
             tools:listitem="@layout/item_calificacion_jardinero" />
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
+        <!-- Visitas realizadas sin calificación (decisión del 23/10/2026). -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevCalificarVisita"
+            android:id="@+id/btnPorCalificar"
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_calificar_visita"
-            android:textAllCaps="false" />
-
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevHistorialJardinero"
-            style="@style/Widget.Material3.Button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_historial_jardinero"
-            android:textAllCaps="false" />
+            android:onClick="@{() -> viewModel.onPorCalificar()}"
+            android:text="@{@string/calificacion_por_calificar(viewModel.porCalificar)}"
+            android:textAllCaps="false"
+            tools:text="Por calificar (0)" />
 
     </LinearLayout>
 

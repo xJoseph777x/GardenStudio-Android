@@ -1,7 +1,7 @@
 package com.example.triplejardines7.domain
 
-// Jardinero que atiende las visitas (módulo 7). Lista de ejemplo en memoria hasta la fase 4
-// (decisión del 23/10/2026): entonces pasa a ser un Usuario con rol Jardinero y conserva su id.
+// Jardinero que atiende las visitas (módulo 7). Desde la tarea 63 sale de un Usuario con rol
+// Jardinero, con el mismo id (UsuarioJardineroRepository).
 // Cada jardinero cubre una zona; al reasignar se proponen los de la zona del jardín.
 data class Jardinero(
     val id: Long = 0,

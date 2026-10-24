@@ -13,7 +13,7 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <!-- Posición en el ranking: se enlaza en la etapa lógica. -->
+        <!-- Posición en el ranking (un guion si no tiene calificaciones): la pone el ViewHolder. -->
         <TextView
             android:id="@+id/tvPosicion"
             android:layout_width="wrap_content"
@@ -62,7 +62,7 @@
                 tools:text="0.0" />
 
             <RatingBar
-                android:id="@+id/rbPromedio"
+                android:id="@+id/ratingPromedio"
                 style="?android:attr/ratingBarStyleSmall"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

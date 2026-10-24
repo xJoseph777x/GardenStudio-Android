@@ -109,9 +109,9 @@ class HistorialInsumoFragment : Fragment() {
                 }
                 tvCantidad.setTextColor(MaterialColors.getColor(tvCantidad, color))
                 tvTipo.setText(movimiento.tipo.textoRes())
-                // Los usuarios llegan en la fase 4. Origen del movimiento: la visita de un consumo
-                // (módulo 8) o el pedido de una venta (módulo 9).
-                tvUsuario.setText(R.string.historial_insumo_sin_usuario)
+                // Quién lo hizo (fase 4); los de ejemplo no tienen usuario. Origen del movimiento:
+                // la visita de un consumo (módulo 8) o el pedido de una venta (módulo 9).
+                tvUsuario.text = fila.nombreUsuario ?: itemView.context.getString(R.string.historial_insumo_sin_usuario)
                 val context = itemView.context
                 val origen = when {
                     fila.jardinVisita != null -> context.getString(R.string.historial_insumo_visita, fila.jardinVisita)
@@ -143,7 +143,8 @@ class HistorialInsumoFragment : Fragment() {
             return HistorialInsumoViewModel(
                 AppModule.provideInsumoRepository(),
                 AppModule.provideVisitaRepository(),
-                AppModule.provideJardinRepository()
+                AppModule.provideJardinRepository(),
+                AppModule.provideUsuarioRepository()
             ) as T
         }
     }

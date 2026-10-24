@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentLoginBinding
+import com.example.triplejardines7.domain.Rol
 import com.example.triplejardines7.ui.AppModule
 
 class LoginFragment : Fragment() {
@@ -41,9 +42,11 @@ class LoginFragment : Fragment() {
             }
         }
 
+        // Pantalla de inicio por rol (fase 4): el Cliente entra a su perfil; los demás, al menú.
         viewModel.navigationEvent.observe(viewLifecycleOwner) { event ->
-            event.getContentIfNotHandled()?.let {
-                findNavController().navigate(R.id.action_login_to_menu)
+            event.getContentIfNotHandled()?.let { rol ->
+                val accion = if (rol == Rol.CLIENTE) R.id.action_login_to_perfil_cliente else R.id.action_login_to_menu
+                findNavController().navigate(accion)
             }
         }
     }

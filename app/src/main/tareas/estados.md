@@ -7,7 +7,7 @@ Punto de entrega para quien siga el proyecto. Las reglas completas están en `ap
 ### Dónde estamos
 - **App:** Garden Studio (nombre y logo oficiales, tarea 48). Repositorio, paquete y tema siguen como `TripleJardines7`.
 - **Etapa:** lógica v1 **en memoria**. Los datos viven mientras la app está abierta y se pierden al cerrarla. Room ya está en Gradle, pero se usa hasta la versión 2. El diseño de las pantallas es la versión 1 y se afina al final.
-- **Flujo actual:** Login (acepta cualquier usuario) → **Menú principal** con 13 tarjetas → cada módulo.
+- **Flujo actual:** Login con usuario y contraseña → **Menú principal** con las tarjetas de su rol (el Cliente entra a "Mi perfil") → cada módulo. Usuarios de ejemplo: `admin`/`CONTRASEÑA_EJEMPLO`, `vendedor`/`CONTRASEÑA_EJEMPLO`, `carlos`, `ana`, `luis`, `sofia`/`CONTRASEÑA_EJEMPLO`, `maria`/`CONTRASEÑA_EJEMPLO`.
 
 ### Lo que ya está hecho
 | Tarea | Qué quedó |
@@ -25,11 +25,17 @@ Punto de entrega para quien siga el proyecto. Las reglas completas están en `ap
 | 56 | **Módulo 8, Registro de visitas:** tipo de servicio con checklist fijo, insumos (se descuentan al finalizar), observaciones y fotos de la galería; la visita queda Realizada; la Agenda marca las atrasadas y tiene "Registrar"; historial de mantenimiento del jardín |
 | 57 | **Módulo 9, Pedidos:** lista con filtro por estado, alta con plantas del catálogo, aviso de existencia y total, detalle con Pendiente → Despachado → Entregado y cancelación; al despachar se descuenta el inventario (Venta) |
 | 58 | **Módulo 10, Pagos y Contratos:** cargos con estado (pendiente, vencido, pagado), mensualidades automáticas al crear un contrato, cargo al despachar un pedido; lista de pagos con adeudo, alta de pago, estado de cuenta, lista y alta de contratos; contratos activos y adeudo en el detalle del cliente |
+| 59 | **Módulo 11, Valoración:** ranking de jardineros por promedio, pantalla "Visitas por calificar", calificar servicio (1 a 5 estrellas, comentario y "Omitir"), historial del jardinero; al finalizar el registro de una visita se abre "Calificar servicio" |
+| 60 | **Módulo 12, Portafolio:** trabajos con fotos de los registros de visita, filtros por jardín, servicio y solo destacados, botón para destacar; "Mi jardín" desde el detalle del cliente; borrado el último acceso temporal |
+| 61 | **Módulo 13, Reportes:** periodo Hoy, Esta semana, Este mes o Este año con su rango; seis indicadores (jardines atendidos, visitas realizadas, ingresos, insumos consumidos, jardineros activos y servicios pendientes) que se recalculan solos |
+| 62 | **Módulo 2, Dashboard:** seis indicadores de hoy con datos reales (visitas de hoy, jardines pendientes, pagos vencidos, insumos bajos, servicios próximos y actividades pendientes) y acceso directo de cada tarjeta a su módulo; borrado `TemporaryDashboardRepository` |
+| 63 | **Fase 4, usuarios y roles:** usuarios en memoria con contraseña con hash y sal, Login real, sesión, menú por rol con "Cerrar sesión", pantalla de Usuarios (lista y alta), perfil del cliente con sus accesos, jardineros como usuarios, Agenda del jardinero, destacar solo Administrador y usuario en movimientos y calificaciones |
+| 64 | **Fase 5, cierre:** revisión final; sin marcas temporales; 8 colores y 2 textos sin uso borrados; "1 visita al mes" con plural; lint con 0 errores (25 avisos de configuración y diseño) |
 
 ### Lo que falta (en orden)
-1. **Fase 3, derivados** (siguiente): módulo 11 Valoración, 12 Portafolio, 13 Reportes y 2 Dashboard (hoy con datos temporales). Antes del módulo 11 hay que decidir cómo se captura la calificación sin usuarios (fase 4).
-2. **Fase 4, usuarios y roles:** módulo 1 con usuarios en memoria, contraseña con hash, sesión y menú por rol; los jardineros de ejemplo pasan a ser usuarios. Hasta entonces el Login no cambia.
-3. **Fase 5:** borrar los accesos TEMPORAL-DISEÑO que queden (hoy 3 accesos, 12 marcas; lista en "Pendientes de borrado" de `CLAUDE.md`).
+1. **Fase 3, derivados: terminada** (tareas 59 a 62: Valoración, Portafolio, Reportes y Dashboard).
+2. **Fase 4, usuarios y roles: terminada** (tarea 63, una sola tarea). Confirmar las decisiones que se tomaron por recomendación y los permisos dentro de cada pantalla ("Pendientes y decisiones abiertas" de `CLAUDE.md`).
+3. **Fase 5, cierre: terminada** (tarea 64): sin marcas temporales, recursos sin uso borrados y lint con 0 errores. **La etapa lógica v1 está cerrada.**
 4. **Versión 2:** persistencia con Room y diseño final.
 
 ### Cómo conectar un módulo (modelo a copiar)
@@ -43,10 +49,352 @@ Usar como ejemplo el **módulo 5** (`ui/planta/`, `domain/Planta.kt`, `domain/Va
 - Escribir la tarea en `tareas/NN-....md`, compilar (`./gradlew :app:assembleDebug`), verificar y reportar aquí.
 
 ### Avisos
-- **Probar en el emulador las tareas 46 a 58:** compilan sin errores ni avisos, pero no se han probado en el emulador. Cada tarea trae abajo sus pasos de prueba.
+- **Probar en el emulador las tareas 46 a 64:** compilan sin errores ni avisos, pero no se han probado en el emulador. Cada tarea trae abajo sus pasos de prueba.
 - **Hacer `git pull` antes de empezar.** Los dos tocamos `nav_graph.xml`, `strings.xml`, `CLAUDE.md` y este archivo.
 - **Archivos de Kotlin con expresiones regulares:** si se generan con scripts de Bash, revisar que `\\d` no quede como `\d`; rompe la compilación (pasó en la tarea 53).
 - **Pendientes menores:** edición de clientes, jardines, plantas, insumos, visitas y registros (hoy solo hay altas); nombres o CURP repetidos sin validar.
+
+## Tarea 64: Fase 5, cierre de la lógica v1
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:` |
+| Sin marcas ni accesos temporales | OK | `grep -rn "TEMPORAL\|dev_\|action_dev\|btnDev" java res`: 0 |
+| Sin comentarios que hablen de la fase 4 como futura | OK | `grep -rni "hasta la fase\|en la fase 4 se\|etapa lógica" java res`: 0 |
+| Lint: 0 errores; sin recursos sin uso, plurales ni KTX | OK | `./gradlew :app:lintDebug`: "0 errors, 25 warnings" (antes 37); sin `UnusedResources`, `PluralsCandidate` ni `UseKtx` |
+| "1 visita al mes" con plural | OK | `res/values/strings.xml:274-277`; `ui/contrato/ContratoFragment.kt:120`; `ui/cliente/ClienteDetalleFragment.kt:120` |
+| `toUri()` en las fotos | OK | `ui/Fotos.kt:7, 20` |
+
+### Archivos creados
+- `app/src/main/tareas/64-cierre-logica-v1.md`
+
+### Archivos modificados
+- `app/src/main/res/values/colors.xml` (sin `purple_200`, `purple_500`, `teal_700`, `red_200`, `red_500`, `green_500`, `background_color` ni `error_color`)
+- `app/src/main/res/values/strings.xml` (sin `create_account` ni `login_bienvenida`; `contrato_servicio` como plural)
+- `app/src/main/java/com/example/triplejardines7/ui/contrato/ContratoFragment.kt` (módulo 10)
+- `app/src/main/java/com/example/triplejardines7/ui/cliente/ClienteDetalleFragment.kt`, `ClienteDetalleViewModel.kt` (comentario); `app/src/main/res/layout/fragment_cliente_detalle.xml` (comentario) (módulo 3)
+- `app/src/main/java/com/example/triplejardines7/ui/Fotos.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/Insumo.kt`, `Jardinero.kt`, `RegistroVisita.kt` (comentarios)
+- `app/src/main/java/com/example/triplejardines7/ui/portafolio/PortafolioClienteViewModel.kt` (comentario)
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- Ninguno.
+
+### Desviaciones / notas
+- **Avisos de lint que quedan (25), sin tocar:**
+  - Versiones: 11 de dependencias, 1 de Gradle y 1 de `targetSdk`. Cambiarlas requiere aprobación.
+  - Ícono: 2 de ícono monocromo y 1 de ubicación del ícono.
+  - Diseño: 7 de alineación de líneas base, 1 de pesos anidados (`fragment_portafolio_cliente.xml`) y 1 de sobredibujo (`item_estado_cuenta.xml`). Se ven con el diseño final.
+- **Colores borrados:** eran de la plantilla de Android Studio o de la etapa de diseño y ninguna pantalla ni el tema los usaba (según lint). Si el diseño final los necesita, se vuelven a agregar.
+- **Pendiente para cerrar del todo la v1:** confirmar los roles de la tarea 63 y decidir los permisos dentro de cada pantalla (decisiones abiertas de `CLAUDE.md`).
+- No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Contratos → nuevo contrato con 1 visita al mes: la fila dice "Riego · 1 visita al mes"; con 2, "2 visitas al mes". Lo mismo en el detalle del cliente.
+2. Catálogo y Portafolio: las fotos se siguen viendo (el cambio a `toUri()` no cambia nada visible).
+3. El resto de la app se ve igual que en la tarea 63.
+
+## Tarea 63: Fase 4, usuarios y roles
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; clases nuevas en `build/` (`InMemoryAuthRepository`, `InMemoryUsuarioRepository`, `UsuarioJardineroRepository`, `UsuarioFormFragment`) |
+| Contraseña: SHA-256 de sal + contraseña, sal aleatoria, comparación en tiempo constante | OK | `domain/Contrasena.kt:17, 23, 24, 31`; `domain/Usuario.kt:37` |
+| Validación: usuario (formato), contraseña mínima, zona del jardinero, cliente del rol Cliente | OK | `domain/ValidacionUsuario.kt:38, 42, 43, 64` |
+| Usuarios de ejemplo con marca; usuario repetido; cliente con cuenta | OK | `data/repository/InMemoryUsuarioRepository.kt:28, 59, 72` |
+| Login: credenciales inválidas; abre la sesión | OK | `data/repository/InMemoryAuthRepository.kt:22, 24`; cerrar sesión `:29` |
+| Jardineros = usuarios con rol Jardinero | OK | `data/repository/UsuarioJardineroRepository.kt:16`; `ui/AppModule.kt:48` |
+| Usuario con sesión en movimientos y calificaciones | OK | `ui/AppModule.kt:45, 56, 78`; `InMemoryInsumoRepository.kt:219`; `InMemoryCalificacionRepository.kt:67` |
+| Pantalla de inicio por rol | OK | `ui/auth/LoginFragment.kt:48`; `res/navigation/nav_graph.xml:22` |
+| Menú: tarjetas por rol; solo navega a las del rol; sin sesión al Login | OK | `ui/menu/MenuViewModel.kt:33-44, 81, 87`; `ui/menu/MenuFragment.kt:52`; `res/layout/fragment_menu.xml:43, 67, 440` |
+| Perfil del cliente: cliente ligado, accesos y cerrar sesión | OK | `ui/cliente/PerfilClienteViewModel.kt:73, 86`; `res/layout/fragment_perfil_cliente.xml:64, 181, 355`; `nav_graph.xml:623` |
+| Agenda: solo las visitas del jardinero con sesión | OK | `ui/visita/VisitaViewModel.kt:111`; `ui/visita/VisitaFragment.kt:201` |
+| Mis pedidos y Por calificar filtrados por cliente | OK | `ui/pedido/PedidoViewModel.kt:86`; `ui/calificacion/PorCalificarViewModel.kt:83`; `res/layout/fragment_pedido.xml:26, 97` |
+| Destacar solo Administrador | OK | `ui/portafolio/PortafolioFragment.kt:147, 170` |
+| Historial de inventario con el nombre del usuario | OK | `ui/insumo/HistorialInsumoFragment.kt:114` |
+| Alta de usuario: errores de usuario repetido y cliente con cuenta | OK | `ui/usuario/UsuarioFormFragment.kt:76, 78` |
+| Navegación: acciones y argumentos nuevos | OK | `res/navigation/nav_graph.xml:22, 212, 288, 424, 429, 444, 449, 623` |
+| Borrados los repositorios temporal y de jardineros, sin referencias | OK | `grep "TemporaryAuth\|InMemoryJardineroRepository" java`: 0; `grep "TEMPORAL" java res`: 0 |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/63-usuarios-y-roles.md`
+- `app/src/main/java/com/example/triplejardines7/domain/Usuario.kt`, `Contrasena.kt`, `ValidacionUsuario.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/UsuarioRepository.kt`, `InMemoryUsuarioRepository.kt`, `UsuarioJardineroRepository.kt`, `InMemoryAuthRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/usuario/UsuarioViewModel.kt`, `UsuarioFragment.kt`, `UsuarioFormViewModel.kt`, `UsuarioFormFragment.kt`, `RolTexto.kt`
+- `app/src/main/res/layout/fragment_usuario.xml`, `item_usuario.xml`, `fragment_usuario_form.xml`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/domain/Calificacion.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/AuthRepository.kt`, `JardineroRepository.kt` (comentario), `InMemoryInsumoRepository.kt`, `InMemoryCalificacionRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/auth/LoginViewModel.kt`, `LoginFragment.kt`; `app/src/main/res/layout/fragment_login.xml`
+- `app/src/main/java/com/example/triplejardines7/ui/menu/MenuViewModel.kt`, `MenuFragment.kt`; `app/src/main/res/layout/fragment_menu.xml`
+- `app/src/main/java/com/example/triplejardines7/ui/cliente/PerfilClienteViewModel.kt`, `PerfilClienteFragment.kt`; `app/src/main/res/layout/fragment_perfil_cliente.xml` (módulo 3)
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/HistorialInsumoViewModel.kt`, `HistorialInsumoFragment.kt` (módulo 6)
+- `app/src/main/java/com/example/triplejardines7/ui/visita/VisitaViewModel.kt`, `VisitaFragment.kt` (módulo 7)
+- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoViewModel.kt`, `PedidoFragment.kt`; `app/src/main/res/layout/fragment_pedido.xml` (módulo 9)
+- `app/src/main/java/com/example/triplejardines7/ui/calificacion/PorCalificarViewModel.kt`, `PorCalificarFragment.kt` (módulo 11)
+- `app/src/main/java/com/example/triplejardines7/ui/portafolio/PortafolioViewModel.kt`, `PortafolioFragment.kt` (módulo 12)
+- `app/src/main/res/navigation/nav_graph.xml`
+- `app/src/main/res/values/strings.xml` (`email` → `login_usuario`)
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- `app/src/main/java/com/example/triplejardines7/data/repository/TemporaryAuthRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryJardineroRepository.kt`
+
+### Desviaciones / notas
+- **Decisiones por recomendación:** la usuaria pidió una sola tarea y no eligió en las otras tres preguntas (menú por rol, pantalla de inicio, pantalla de usuarios). Se usaron las opciones recomendadas; quedan en "Pendientes y decisiones abiertas" de `CLAUDE.md` para confirmarlas.
+- **Cambios en otros módulos (reportados):** 3 (perfil del cliente), 6 (usuario en el historial), 7 (Agenda del jardinero), 9 ("Mis pedidos", sin alta), 11 (por calificar del cliente) y 12 (destacar solo Administrador).
+- **Archivos de la lista que cambiaron:** `Persona.kt` no hizo falta tocarlo; se agregó `fragment_pedido.xml` (título "Mis pedidos" y botón oculto para el cliente).
+- **Pantallas nuevas sin maqueta:** Usuarios (lista y alta). Tarjeta nueva "Usuarios" en el menú; saludo y "Cerrar sesión" en el menú.
+- **Login:** el campo dice "Usuario" en lugar de "Email" (se entra con nombre de usuario).
+- **Menú con tarjetas ocultas:** las filas de dos tarjetas dejan huecos cuando un rol ve solo una o ninguna; el diseño se afina después (el diseño v1 no es el final).
+- **Permisos dentro de las pantallas:** solo se filtran el menú, la Agenda del jardinero, el botón de destacar y el alta de pedidos del cliente. Lo demás queda pendiente (anotado en `CLAUDE.md`).
+- **"¿Olvidaste tu contraseña?"** sigue sin acción.
+- No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Login con `admin` / `incorrecta`: "Usuario o contraseña incorrectos". Con `admin` / `CONTRASEÑA_EJEMPLO`: menú con "Hola, Laura Castillo", "Administrador", la tarjeta "Usuarios" y todas las demás menos "Perfil del cliente".
+2. Inventario → registrar una entrada → Historial: el movimiento dice "Laura Castillo"; los de ejemplo dicen "Sin usuario".
+3. Usuarios: 7 usuarios (4 jardineros con su zona, administrador, vendedor y María López como Cliente). Nuevo usuario: guardar vacío marca nombre, apellido paterno, usuario, contraseña y rol; con rol Jardinero pide zona; con rol Cliente pide cliente (solo salen Juan Pérez y Ana Gómez). Usuario `carlos`: "Ese usuario ya existe". Crear `pedro` / `pedro123`, Vendedor.
+4. "Cerrar sesión": regresa al Login; Atrás cierra la app (no regresa al menú). Entrar con `pedro` / `pedro123`: 6 tarjetas de Vendedor.
+5. `luis` / `CONTRASEÑA_EJEMPLO`: 4 tarjetas. Agenda: solo sus 2 visitas del Jardín Sur. Registro de visitas: solo la de ayer.
+6. `admin` → Portafolio: con trabajos, cada uno tiene "Destacar". Jardinero y Vendedor no tienen la tarjeta del Portafolio; el Cliente ve sus trabajos en "Mi jardín", sin el botón.
+7. `maria` / `CONTRASEÑA_EJEMPLO`: entra a "Mi perfil" con sus datos. Mis pedidos: solo el pedido #0001, sin "Nuevo pedido". Estado de cuenta: el suyo. Historial de servicios: sus jardines. Calificar servicios: solo visitas de sus jardines. "Cerrar sesión" regresa al Login.
+
+## Tarea 62: Módulo 2, Dashboard en memoria
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; `InMemoryDashboardRepository.class` nuevo en `build/`; sin rastro de `TemporaryDashboardRepository` |
+| Seis indicadores con las definiciones decididas | OK | `domain/ResumenDia.kt:38-44` |
+| Repositorio sin datos propios: combina visitas, pagos, insumos, pedidos y calificaciones | OK | `data/repository/InMemoryDashboardRepository.kt:19, 26` |
+| Una sola instancia en `AppModule`; borrado el repositorio temporal | OK | `ui/AppModule.kt:65, 74`; `grep "TemporaryDashboard\|obtenerResumen" java`: 0 |
+| ViewModel: `Flow` con `.catch`; un `onX()` por tarjeta | OK | `ui/dashboard/DashboardViewModel.kt:66, 72-83` |
+| Fragment: accesos directos (jardines pendientes con `soloPorRegistrar`) | OK | `ui/dashboard/DashboardFragment.kt:40, 42, 45-47` |
+| Navegación: acciones del Dashboard | OK | `res/navigation/nav_graph.xml:30, 34, 38, 42` |
+| Layout: clics, visibilidad, valores y detalle de actividades | OK | `res/layout/fragment_dashboard.xml` (`@{() -> viewModel.onX()}` en las seis tarjetas; `:271`) |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/62-dashboard-en-memoria.md`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryDashboardRepository.kt`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/domain/ResumenDia.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/DashboardRepository.kt` (`obtenerResumen()` → `observarResumen()`)
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/dashboard/DashboardViewModel.kt`, `DashboardFragment.kt`
+- `app/src/main/res/layout/fragment_dashboard.xml`
+- `app/src/main/res/navigation/nav_graph.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- `app/src/main/java/com/example/triplejardines7/data/repository/TemporaryDashboardRepository.kt`
+
+### Desviaciones / notas
+- **Detalle nuevo** (`tvActividadesPendientesDetalle`): "Pedidos por despachar: n · Por calificar: m" debajo del total de actividades, sin plurales.
+- **Las tarjetas se ocultan** mientras carga o si hay error (`hasResumen`); antes mostraban 0.
+- **"Pagos vencidos" cuenta cargos**, no clientes; la tarjeta abre la lista de pagos (decisión de la usuaria).
+- Ningún otro módulo cambia (solo se agregan acciones desde el Dashboard). No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Menú → Resumen del día, con los datos de ejemplo: visitas de hoy 1; jardines pendientes 1 (Jardín Sur, visita de ayer); pagos vencidos 2 o más (la mensualidad del mes pasado de Juan Pérez, el servicio adicional de Ana Gómez y las mensualidades de este mes con fecha límite pasada); insumos bajos 3 (Lavanda, Crisantemo y Tierra preparada); servicios próximos 3; actividades pendientes 2 ("Pedidos por despachar: 2 · Por calificar: 0").
+2. Tocar cada tarjeta: Visitas de hoy y Servicios próximos → Agenda; Jardines pendientes → "Visitas por registrar"; Pagos vencidos → Pagos (los vencidos en rojo, mismo número); Insumos bajos → Inventario; Actividades → Pedidos.
+3. Registrar la visita atrasada y "Omitir" la calificación; volver al Dashboard: jardines pendientes 0, actividades 3 (por calificar 1).
+4. Despachar el pedido #2: actividades baja 1; si deja una planta bajo su mínimo, insumos bajos sube.
+
+## Tarea 61: Módulo 13, Reportes en memoria
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; `InMemoryReporteRepository.class` y `FragmentReporteBindingImpl.java` nuevos en `build/` |
+| Periodos de calendario (semana de lunes a domingo) | OK | `domain/Reporte.kt:15` |
+| Jardines y jardineros distintos de los registros del periodo | OK | `domain/Reporte.kt:52, 62` |
+| Ingresos: cargos pagados en el periodo | OK | `domain/Reporte.kt:55` |
+| Insumos distintos con Consumo (sin ventas) | OK | `domain/Reporte.kt:58` |
+| Pendientes: programadas con fecha en el periodo | OK | `domain/Reporte.kt:63` |
+| Repositorio sin datos propios: combina registros, visitas, pagos y movimientos | OK | `data/repository/InMemoryReporteRepository.kt:19, 25` |
+| Una sola instancia en `AppModule` | OK | `ui/AppModule.kt:56, 90` |
+| ViewModel: "Este mes" al abrir; recalcula al cambiar de periodo; error; ingresos con formato | OK | `ui/reporte/ReporteViewModel.kt:37, 47, 65, 70` |
+| Fragment: opciones del periodo | OK | `ui/reporte/ReporteFragment.kt:37, 39` |
+| Layout: rango, progreso, error, filas y seis valores enlazados | OK | `res/layout/fragment_reporte.xml:57, 68, 79, 88, 114, 149, 168, 194, 229, 248, 274, 309` |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/61-reportes-en-memoria.md`
+- `app/src/main/java/com/example/triplejardines7/domain/Reporte.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/ReporteRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryReporteRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/reporte/ReporteTexto.kt`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/reporte/ReporteViewModel.kt`, `ReporteFragment.kt`
+- `app/src/main/res/layout/fragment_reporte.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- Ninguno. El módulo 13 no tenía repositorios temporales ni accesos TEMPORAL-DISEÑO.
+
+### Desviaciones / notas
+- **Rango visible nuevo** (`tvRango`): "Del ... al ..." debajo del periodo, para saber qué fechas cuenta.
+- **Las tres filas de tarjetas** se ocultan mientras carga o si hay error (`hasReporte`), en lugar de envolverlas en un contenedor nuevo.
+- **La etiqueta "Insumos consumidos"** no cambia, aunque el número es de insumos distintos (decisión de la usuaria).
+- Ningún otro módulo cambia. No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Menú → Reportes: periodo "Este mes" con su rango ("Del ... 1 ... al ... 31/30 ..."). Con los datos de ejemplo (si hoy es día 5 o más del mes): visitas realizadas 1, jardines atendidos 1, jardineros activos 1 (la visita de Ana Torres de hace 3 días), ingresos $646.50 (la compra del pedido 1, pagada hace 4 días; las mensualidades de ejemplo se pagaron en meses anteriores), insumos consumidos 0 y servicios pendientes 5 (hoy, mañana, en 2 y 3 días y la atrasada de ayer, si caen en el mes).
+2. "Hoy": visitas 0, ingresos $0.00, pendientes 1 (la de hoy).
+3. Agenda → visita atrasada → Registrar con 2 bultos de tierra preparada → Finalizar. Reportes "Este mes": visitas 2, jardines 2, jardineros 2, insumos 1 y pendientes 4.
+4. Pagos → registrar el pago de una mensualidad con fecha de hoy: los ingresos de "Este mes" y "Hoy" suben ese monto.
+5. "Este año": el rango va del 1 de enero al 31 de diciembre; los ingresos incluyen las mensualidades pagadas en meses anteriores.
+
+## Tarea 60: Módulo 12, Portafolio en memoria
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; clases nuevas en `build/` (`InMemoryPortafolioRepository`, `PortafolioClienteViewModel`) |
+| Trabajo = registro con al menos una foto y con su visita | OK | `domain/Portafolio.kt:18, 29, 32` |
+| Orden: destacados primero y luego por fecha | OK | `domain/Portafolio.kt:30, 45` |
+| Repositorio: combina registros, visitas y destacados; `Mutex`; registro inexistente o sin fotos | OK | `data/repository/InMemoryPortafolioRepository.kt:24, 31, 33, 35` |
+| Una sola instancia en `AppModule` | OK | `ui/AppModule.kt:50, 83` |
+| Portafolio: jardines con trabajos; filtros de jardín, servicio y destacados; vacío por filtro | OK | `ui/portafolio/PortafolioViewModel.kt:83, 128-130, 133` |
+| Portafolio: destacar y aviso de error | OK | `ui/portafolio/PortafolioViewModel.kt:111`; `ui/portafolio/PortafolioFragment.kt:90, 138` |
+| Portafolio: fotos con el logo si faltan; casilla "Solo destacados" | OK | `ui/portafolio/PortafolioFragment.kt:78, 131, 132` |
+| Portafolio: layout enlazado (casilla y texto vacío) | OK | `res/layout/fragment_portafolio.xml:78, 106` |
+| Fila: "Destacado" y botón ocultos por defecto | OK | `res/layout/item_portafolio.xml:104, 127, 135` |
+| Mi jardín: cliente inexistente → error; primer jardín; trabajos por fecha | OK | `ui/portafolio/PortafolioClienteViewModel.kt:67, 81, 100` |
+| Mi jardín: layout enlazado (sin jardines, tarjeta, vacío) | OK | `res/layout/fragment_portafolio_cliente.xml:58, 67, 103, 112, 138` |
+| Detalle del cliente: "Ver portafolio" | OK | `ui/cliente/ClienteDetalleViewModel.kt:123`; `ui/cliente/ClienteDetalleFragment.kt:71`; `res/layout/fragment_cliente_detalle.xml:164, 169` |
+| Navegación: acción nueva y argumento `clienteId` | OK | `res/navigation/nav_graph.xml:313, 405` |
+| Borrado el último acceso temporal (de 4 a 0 marcas), sin referencias | OK | `grep -rn "TEMPORAL-DISEÑO\|dev_portafolio\|btnDevPortafolio\|dev_btn_portafolio" java res`: 0; `CLAUDE.md`, "Pendientes de borrado" |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/60-portafolio-en-memoria.md`
+- `app/src/main/java/com/example/triplejardines7/domain/Portafolio.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/PortafolioRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryPortafolioRepository.kt`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/portafolio/PortafolioViewModel.kt`, `PortafolioFragment.kt`, `PortafolioClienteViewModel.kt`, `PortafolioClienteFragment.kt`
+- `app/src/main/res/layout/fragment_portafolio.xml`, `fragment_portafolio_cliente.xml`, `item_portafolio.xml`
+- `app/src/main/java/com/example/triplejardines7/ui/cliente/ClienteDetalleViewModel.kt`, `ClienteDetalleFragment.kt`; `app/src/main/res/layout/fragment_cliente_detalle.xml` (módulo 3)
+- `app/src/main/res/navigation/nav_graph.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- Ninguno. El módulo 12 no tenía repositorios temporales (`TemporaryX`) que borrar.
+
+### Desviaciones / notas
+- **Sin datos de ejemplo:** las fotos son URIs del teléfono y no hay una que sirva en todos los equipos; el portafolio arranca vacío. Para probarlo hace falta tener fotos en la galería del emulador.
+- **Cambio en otro módulo (reportado):** módulo 3, botón "Ver portafolio" en el detalle del cliente. El módulo 8 no cambia.
+- **Elementos nuevos en las maquetas:** casilla `cbSoloDestacados` en el portafolio general y botón `btnDestacar` en la fila (oculto en la vista del cliente).
+- **Fila en "Mi jardín":** como el jardín ya está en la tarjeta de arriba, el título de la fila muestra el tipo de servicio y se oculta `tvServicio`.
+- **Adaptador repetido:** cada Fragment tiene su adaptador privado (regla del patrón); el de "Mi jardín" no tiene botón.
+- **Fase 5:** ya no queda ningún acceso TEMPORAL-DISEÑO; la limpieza de la fase 5 queda solo como revisión final.
+- No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Menú → Portafolio: "Todavía no hay trabajos con fotos".
+2. Agenda → visita atrasada (Jardín Sur) → Registrar con foto de antes y de después → Finalizar (y calificar u omitir). Agenda → visita de hoy (Jardín Central) → Registrar solo con foto de después → Finalizar.
+3. Portafolio: los dos trabajos, el más reciente primero; el del Jardín Central con el logo en "Antes".
+4. "Destacar" en el del Jardín Sur: sube al primer lugar con "Destacado" y el botón cambia a "Quitar destacado".
+5. "Solo destacados": solo el del Jardín Sur. Quitar la casilla y elegir "Poda" (si no se registró poda): "Ningún trabajo coincide con los filtros". Filtro de jardín: solo aparecen Jardín Central y Jardín Sur.
+6. Clientes → dueño del Jardín Sur → "Ver portafolio": "Mi jardín" con el Jardín Sur elegido, su dirección y el trabajo con "Destacado", sin botón.
+7. Un cliente sin jardines (Ana Gómez) → "Ver portafolio": "Este cliente no tiene jardines".
+
+## Tarea 59: Módulo 11, Valoración de jardineros en memoria
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; clases nuevas en `build/` (`PorCalificarFragment`, `InMemoryCalificacionRepository`) |
+| Estrellas con doble vía (adaptador de la librería de DataBinding, sin `BindingAdapter` propio) | OK | `res/layout/fragment_calificar_visita.xml:126`; `FragmentCalificarVisitaBindingImpl.java:70, 588` (generado) |
+| Ranking: promedio, luego cantidad y nombre; sin calificaciones al final | OK | `domain/Calificacion.kt:26, 30, 38` |
+| Validación: estrellas de 1 a 5; comentario vacío → `null` | OK | `domain/ValidacionCalificacion.kt:18, 20, 31` |
+| Repositorio: `Mutex`; ya calificada; solo realizadas; jardinero de la visita | OK | `data/repository/InMemoryCalificacionRepository.kt:49, 55, 59, 62` |
+| Calificación de ejemplo con marca | OK | `data/repository/InMemoryCalificacionRepository.kt:28` |
+| Una sola instancia en `AppModule` | OK | `ui/AppModule.kt:45, 76` |
+| Ranking: posición solo con calificaciones; número por calificar | OK | `ui/calificacion/CalificacionViewModel.kt:76, 79` |
+| Ranking: guion, "Sin calificaciones", plural y clic en la fila | OK | `ui/calificacion/CalificacionFragment.kt:98, 102, 104, 114` |
+| Ranking: botón "Por calificar (n)" enlazado | OK | `res/layout/fragment_calificacion.xml:78, 79` |
+| Por calificar: realizadas sin calificación, de la más reciente a la más antigua | OK | `ui/calificacion/PorCalificarViewModel.kt:80, 81` |
+| Calificar: error si no existe, no está realizada o ya se calificó | OK | `ui/calificacion/CalificarVisitaViewModel.kt:97` |
+| Calificar: aviso de estrellas que se quita al elegirlas; ya calificada; omitir | OK | `ui/calificacion/CalificarVisitaViewModel.kt:75, 135, 146`; `res/layout/fragment_calificar_visita.xml:138, 156, 179` |
+| Calificar: regreso al enviar u omitir | OK | `ui/calificacion/CalificarVisitaFragment.kt:55, 57` |
+| Historial: jardinero inexistente → error; sus calificaciones por fecha de visita; visitas realizadas | OK | `ui/calificacion/HistorialJardineroViewModel.kt:79, 89, 102, 105` |
+| Historial: layout enlazado (resumen, promedio, estrellas, vacío) | OK | `res/layout/fragment_historial_jardinero.xml:60, 80, 91, 97, 110, 155` |
+| Registro de visita abre "Calificar servicio" y sale de la pila | OK | `ui/registro/RegistroVisitaFragment.kt:158`; `res/navigation/nav_graph.xml:169, 171, 172` |
+| Navegación: acciones nuevas, pantalla "Por calificar" y argumentos | OK | `res/navigation/nav_graph.xml:237, 241, 247, 253, 502` |
+| `rbPromedio` renombrado a `ratingPromedio` | OK | `res/layout/item_calificacion_jardinero.xml:65` |
+| Borrados 2 accesos temporales (de 12 a 4 marcas), sin referencias | OK | `grep -rn "TEMPORAL-DISEÑO" java res`: 4 (solo Portafolio); `grep "dev_calificacion\|btnDevCalificar\|btnDevHistorialJardinero\|dev_btn_calificar\|dev_btn_historial_jardinero\|rbPromedio"`: 0; `CLAUDE.md`, "Pendientes de borrado" |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/59-valoracion-en-memoria.md`
+- `app/src/main/java/com/example/triplejardines7/domain/Calificacion.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/ValidacionCalificacion.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/CalificacionRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryCalificacionRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/calificacion/CalificacionTexto.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/calificacion/PorCalificarViewModel.kt`, `PorCalificarFragment.kt`
+- `app/src/main/res/layout/fragment_por_calificar.xml`, `item_por_calificar.xml`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/calificacion/CalificacionViewModel.kt`, `CalificacionFragment.kt`, `CalificarVisitaViewModel.kt`, `CalificarVisitaFragment.kt`, `HistorialJardineroViewModel.kt`, `HistorialJardineroFragment.kt`
+- `app/src/main/res/layout/fragment_calificacion.xml`, `fragment_calificar_visita.xml`, `fragment_historial_jardinero.xml`, `item_calificacion_jardinero.xml`, `item_calificacion_visita.xml` (solo el comentario)
+- `app/src/main/java/com/example/triplejardines7/ui/registro/RegistroVisitaFragment.kt` (módulo 8)
+- `app/src/main/res/navigation/nav_graph.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- Ninguno. El módulo 11 no tenía repositorios temporales (`TemporaryX`) que borrar.
+
+### Desviaciones / notas
+- **Pantalla nueva "Visitas por calificar"** (`PorCalificarFragment`): no estaba en las maquetas. Es el segundo camino de captura que eligió la usuaria; se abre con `btnPorCalificar` del Ranking, que ocupa el lugar de los dos botones temporales.
+- **Cambio en otro módulo (reportado):** módulo 8. Al finalizar el registro ya no se regresa a la Agenda: se abre "Calificar servicio" y el registro sale de la pila (`popUpTo` inclusive), así que "Enviar", "Omitir" y Atrás regresan a la Agenda. La tarea 56 decía "Sin calificación del cliente al cerrar la visita (módulo 11)"; esta tarea la conecta.
+- **"Omitir"** (`btnOmitir`) es nuevo en la maqueta de calificar. El aviso de estrellas (`tvErrorEstrellas`) lo calcula el ViewModel (`errorEstrellas`) y se quita en cuanto se eligen.
+- **Fecha del historial:** cada calificación muestra la fecha de su visita (no la de cuando se calificó), para que coincida con el historial de mantenimiento del jardín.
+- **Tarjeta "Calificar servicios" del perfil del cliente:** sin conectar hasta la fase 4 (anotado en `CLAUDE.md`).
+- No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Menú → Ranking de jardineros: Ana Torres en 1.º, con 5.0 y "1 calificación". Carlos Ramírez, Luis Méndez y Sofía Herrera con "–" y "Sin calificaciones". Botón "Por calificar (0)".
+2. Tocar a Ana Torres: historial con 5.0, "1 calificación", "1 visita realizada" y la visita del Jardín Norte con 5 estrellas y su comentario.
+3. Menú → Agenda → visita atrasada de ayer (Luis Méndez, Jardín Sur) → Registrar con un tipo y una actividad → Finalizar: aviso "Visita registrada" y se abre "Calificar servicio" con esa visita.
+4. "Enviar calificación" sin estrellas: sale "Elige de 1 a 5 estrellas"; al elegir 4 estrellas el aviso se quita. Escribir un comentario y enviar: aviso "Calificación enviada" y regresa a la Agenda (no al registro).
+5. Ranking: Ana Torres 1.º (5.0), Luis Méndez 2.º (4.0, "1 calificación").
+6. Agenda → visita de hoy (Carlos Ramírez, Jardín Central) → Registrar → Finalizar → "Omitir": regresa a la Agenda. En el Ranking: "Por calificar (1)".
+7. "Por calificar": la visita del Jardín Central con Carlos Ramírez → Calificar con 3 estrellas: regresa a la lista, que queda vacía ("No hay visitas por calificar"); en el Ranking, Carlos 3.º (3.0).
+8. Historial de Luis Méndez: la visita del Jardín Sur con 4 estrellas y "1 visita realizada".
 
 ## Tarea 58: Módulo 10, Pagos y Contratos en memoria
 

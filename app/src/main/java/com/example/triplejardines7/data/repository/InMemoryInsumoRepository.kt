@@ -20,8 +20,10 @@ import java.time.LocalDateTime
 // Lógica v1: el inventario y su historial viven en memoria mientras la app está abierta (tarea 46).
 // Consulta el catálogo para no ligar un insumo a una planta que no existe.
 // Cada operación revisa todo antes de cambiar el insumo y guardar su movimiento.
+// usuarioActual da el id del usuario con sesión, que queda en cada movimiento (fase 4).
 class InMemoryInsumoRepository(
-    private val plantaRepository: PlantaRepository
+    private val plantaRepository: PlantaRepository,
+    private val usuarioActual: () -> Long?
 ) : InsumoRepository {
 
     private val mutex = Mutex()
@@ -214,6 +216,7 @@ class InMemoryInsumoRepository(
             tipo = tipo,
             cantidad = cantidad,
             fechaHora = fecha,
+            usuarioId = usuarioActual(),
             visitaId = visitaId,
             pedidoId = pedidoId
         )

@@ -117,8 +117,9 @@ class ContratoFragment : Fragment() {
                 tvCliente.text = fila.nombreCliente
                 tvEstado.setText(fila.estado.textoRes())
                 tvEstado.setTextColor(MaterialColors.getColor(tvEstado, fila.estado.colorAttr()))
-                tvServicio.text = context.getString(
-                    R.string.contrato_servicio,
+                tvServicio.text = context.resources.getQuantityString(
+                    R.plurals.contrato_servicio,
+                    contrato.visitasPorMes,
                     context.getString(contrato.tipoServicio.textoRes()),
                     contrato.visitasPorMes
                 )

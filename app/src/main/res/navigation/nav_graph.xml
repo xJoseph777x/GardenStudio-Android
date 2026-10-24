@@ -17,12 +17,39 @@
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
 
+        <!-- Pantalla de inicio del rol Cliente (fase 4). -->
+        <action
+            android:id="@+id/action_login_to_perfil_cliente"
+            app:destination="@id/perfilClienteFragment"
+            app:popUpTo="@id/loginFragment"
+            app:popUpToInclusive="true" />
+
     </fragment>
 
     <fragment
         android:id="@+id/dashboardFragment"
         android:name="com.example.triplejardines7.ui.dashboard.DashboardFragment"
-        android:label="@string/dashboard" />
+        android:label="@string/dashboard"
+        tools:layout="@layout/fragment_dashboard">
+
+        <!-- Accesos directos de cada tarjeta (mejora aprobada de la referencia). -->
+        <action
+            android:id="@+id/action_dashboard_to_visita"
+            app:destination="@id/visitaFragment" />
+
+        <action
+            android:id="@+id/action_dashboard_to_pago"
+            app:destination="@id/pagoFragment" />
+
+        <action
+            android:id="@+id/action_dashboard_to_insumo"
+            app:destination="@id/insumoFragment" />
+
+        <action
+            android:id="@+id/action_dashboard_to_pedido"
+            app:destination="@id/pedidoFragment" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/clienteFragment"
@@ -164,6 +191,13 @@
             android:name="visitaId"
             app:argType="long" />
 
+        <!-- Al finalizar el registro se pide la calificación (módulo 11); el registro sale de la pila. -->
+        <action
+            android:id="@+id/action_registro_visita_to_calificar_visita"
+            app:destination="@id/calificarVisitaFragment"
+            app:popUpTo="@id/registroVisitaFragment"
+            app:popUpToInclusive="true" />
+
     </fragment>
 
     <fragment
@@ -171,6 +205,12 @@
         android:name="com.example.triplejardines7.ui.pedido.PedidoFragment"
         android:label="@string/pedido_titulo"
         tools:layout="@layout/fragment_pedido">
+
+        <!-- "Mis pedidos" del perfil del cliente; -1 = todos los pedidos. -->
+        <argument
+            android:name="clienteId"
+            android:defaultValue="-1L"
+            app:argType="long" />
 
         <action
             android:id="@+id/action_pedido_to_pedido_form"
@@ -226,15 +266,31 @@
         android:label="@string/calificacion_titulo"
         tools:layout="@layout/fragment_calificacion">
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_calificacion_to_calificar_visita"
-            app:destination="@id/calificarVisitaFragment" />
-
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-        <action
-            android:id="@+id/action_dev_calificacion_to_historial_jardinero"
+            android:id="@+id/action_calificacion_to_historial_jardinero"
             app:destination="@id/historialJardineroFragment" />
+
+        <action
+            android:id="@+id/action_calificacion_to_por_calificar"
+            app:destination="@id/porCalificarFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/porCalificarFragment"
+        android:name="com.example.triplejardines7.ui.calificacion.PorCalificarFragment"
+        android:label="@string/por_calificar_titulo"
+        tools:layout="@layout/fragment_por_calificar">
+
+        <!-- "Calificar servicios" del perfil del cliente; -1 = todos los clientes. -->
+        <argument
+            android:name="clienteId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+
+        <action
+            android:id="@+id/action_por_calificar_to_calificar_visita"
+            app:destination="@id/calificarVisitaFragment" />
 
     </fragment>
 
@@ -242,14 +298,7 @@
         android:id="@+id/portafolioFragment"
         android:name="com.example.triplejardines7.ui.portafolio.PortafolioFragment"
         android:label="@string/portafolio_titulo"
-        tools:layout="@layout/fragment_portafolio">
-
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-        <action
-            android:id="@+id/action_dev_portafolio_to_portafolio_cliente"
-            app:destination="@id/portafolioClienteFragment" />
-
-    </fragment>
+        tools:layout="@layout/fragment_portafolio" />
 
     <fragment
         android:id="@+id/reporteFragment"
@@ -261,7 +310,13 @@
         android:id="@+id/calificarVisitaFragment"
         android:name="com.example.triplejardines7.ui.calificacion.CalificarVisitaFragment"
         android:label="@string/calificar_visita_titulo"
-        tools:layout="@layout/fragment_calificar_visita" />
+        tools:layout="@layout/fragment_calificar_visita">
+
+        <argument
+            android:name="visitaId"
+            app:argType="long" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/historialInsumoFragment"
@@ -291,7 +346,13 @@
         android:id="@+id/portafolioClienteFragment"
         android:name="com.example.triplejardines7.ui.portafolio.PortafolioClienteFragment"
         android:label="@string/portafolio_cliente_titulo"
-        tools:layout="@layout/fragment_portafolio_cliente" />
+        tools:layout="@layout/fragment_portafolio_cliente">
+
+        <argument
+            android:name="clienteId"
+            app:argType="long" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/menuFragment"
@@ -359,7 +420,36 @@
             android:id="@+id/action_menu_to_perfil_cliente"
             app:destination="@id/perfilClienteFragment" />
 
+        <action
+            android:id="@+id/action_menu_to_usuario"
+            app:destination="@id/usuarioFragment" />
+
+        <!-- Cerrar sesión o sin sesión: se borra toda la pila (Atrás no regresa al menú). -->
+        <action
+            android:id="@+id/action_menu_to_login"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+
     </fragment>
+
+    <fragment
+        android:id="@+id/usuarioFragment"
+        android:name="com.example.triplejardines7.ui.usuario.UsuarioFragment"
+        android:label="@string/usuario_titulo"
+        tools:layout="@layout/fragment_usuario">
+
+        <action
+            android:id="@+id/action_usuario_to_usuario_form"
+            app:destination="@id/usuarioFormFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/usuarioFormFragment"
+        android:name="com.example.triplejardines7.ui.usuario.UsuarioFormFragment"
+        android:label="@string/usuario_form_titulo"
+        tools:layout="@layout/fragment_usuario_form" />
 
     <fragment
         android:id="@+id/clienteDetalleFragment"
@@ -378,6 +468,10 @@
         <action
             android:id="@+id/action_cliente_detalle_to_estado_cuenta"
             app:destination="@id/estadoCuentaFragment" />
+
+        <action
+            android:id="@+id/action_cliente_detalle_to_portafolio_cliente"
+            app:destination="@id/portafolioClienteFragment" />
 
     </fragment>
 
@@ -473,7 +567,13 @@
         android:id="@+id/historialJardineroFragment"
         android:name="com.example.triplejardines7.ui.calificacion.HistorialJardineroFragment"
         android:label="@string/historial_jardinero_titulo"
-        tools:layout="@layout/fragment_historial_jardinero" />
+        tools:layout="@layout/fragment_historial_jardinero">
+
+        <argument
+            android:name="jardineroId"
+            app:argType="long" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/reasignarVisitaFragment"
@@ -491,6 +591,40 @@
         android:id="@+id/perfilClienteFragment"
         android:name="com.example.triplejardines7.ui.cliente.PerfilClienteFragment"
         android:label="@string/perfil_cliente_titulo"
-        tools:layout="@layout/fragment_perfil_cliente" />
+        tools:layout="@layout/fragment_perfil_cliente">
+
+        <!-- Accesos del perfil, con el cliente de la cuenta ligada (fase 4). -->
+        <action
+            android:id="@+id/action_perfil_cliente_to_portafolio_cliente"
+            app:destination="@id/portafolioClienteFragment" />
+
+        <action
+            android:id="@+id/action_perfil_cliente_to_pedido"
+            app:destination="@id/pedidoFragment" />
+
+        <action
+            android:id="@+id/action_perfil_cliente_to_estado_cuenta"
+            app:destination="@id/estadoCuentaFragment" />
+
+        <action
+            android:id="@+id/action_perfil_cliente_to_jardin"
+            app:destination="@id/jardinFragment" />
+
+        <action
+            android:id="@+id/action_perfil_cliente_to_por_calificar"
+            app:destination="@id/porCalificarFragment" />
+
+        <action
+            android:id="@+id/action_perfil_cliente_to_planta"
+            app:destination="@id/plantaFragment" />
+
+        <!-- Cerrar sesión o sin sesión: se borra toda la pila. -->
+        <action
+            android:id="@+id/action_perfil_cliente_to_login"
+            app:destination="@id/loginFragment"
+            app:popUpTo="@id/nav_graph"
+            app:popUpToInclusive="true" />
+
+    </fragment>
 
 </navigation>

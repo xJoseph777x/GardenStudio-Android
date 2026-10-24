@@ -159,6 +159,17 @@
                 android:text="@string/cliente_detalle_ver_jardines"
                 android:textAllCaps="false" />
 
+            <!-- Trabajos con fotos de sus jardines (módulo 12); el cliente también los abre desde su perfil. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnVerPortafolio"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:onClick="@{() -> viewModel.onVerPortafolio()}"
+                android:text="@string/cliente_detalle_ver_portafolio"
+                android:textAllCaps="false" />
+
 
             <!-- Sección: Contratos activos (no vencidos, módulo 10). Las filas las llena el ViewHolder. -->
             <TextView

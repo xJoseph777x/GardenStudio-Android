@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+
+        <import type="android.view.View" />
 
         <variable
             name="viewModel"
@@ -31,7 +32,7 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Periodos del reporte: se cargan en la etapa lógica. -->
+            <!-- Periodos del reporte: las opciones las pone el Fragment. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilPeriodo"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -48,12 +49,43 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Indicadores consolidados: los calcula el ViewModel en la etapa lógica. -->
+            <TextView
+                android:id="@+id/tvRango"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@{@string/reporte_rango(viewModel.inicio, viewModel.fin)}"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Del Jue 1 oct 2026 al Sáb 31 oct 2026" />
+
+            <ProgressBar
+                android:id="@+id/progressReporte"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/reporte_error_carga"
+                android:textColor="?attr/colorError"
+                android:textSize="14sp"
+                android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
+
+            <!-- Indicadores consolidados del periodo: los calcula el repositorio de reportes. -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:visibility="@{viewModel.hasReporte ? View.VISIBLE : View.GONE}">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardJardinesAtendidos"
@@ -79,6 +111,7 @@
 
                         <TextView
                             android:id="@+id/tvJardinesAtendidosValor"
+                            android:text="@{viewModel.jardinesAtendidos}"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
@@ -113,6 +146,7 @@
 
                         <TextView
                             android:id="@+id/tvVisitasRealizadasValor"
+                            android:text="@{viewModel.visitasRealizadas}"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
@@ -130,7 +164,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:visibility="@{viewModel.hasReporte ? View.VISIBLE : View.GONE}">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardIngresos"
@@ -156,6 +191,7 @@
 
                         <TextView
                             android:id="@+id/tvIngresosValor"
+                            android:text="@{viewModel.ingresos}"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
@@ -190,6 +226,7 @@
 
                         <TextView
                             android:id="@+id/tvInventarioValor"
+                            android:text="@{viewModel.insumosConsumidos}"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
@@ -207,7 +244,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:orientation="horizontal">
+                android:orientation="horizontal"
+                android:visibility="@{viewModel.hasReporte ? View.VISIBLE : View.GONE}">
 
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardActividadJardineros"
@@ -233,6 +271,7 @@
 
                         <TextView
                             android:id="@+id/tvActividadJardinerosValor"
+                            android:text="@{viewModel.jardinerosActivos}"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
@@ -267,6 +306,7 @@
 
                         <TextView
                             android:id="@+id/tvServiciosPendientesValor"
+                            android:text="@{viewModel.serviciosPendientes}"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"

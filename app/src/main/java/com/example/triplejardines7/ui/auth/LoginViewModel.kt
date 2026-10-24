@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.example.triplejardines7.data.repository.AuthRepository
+import com.example.triplejardines7.domain.Rol
 import com.example.triplejardines7.ui.Event
 import com.example.triplejardines7.ui.llamadaSegura
 import kotlinx.coroutines.launch
@@ -22,6 +23,7 @@ sealed interface LoginUiState {
     data class Error(val error: LoginError) : LoginUiState
 }
 
+// Login real (fase 4): usuario y contraseña de los usuarios en memoria; el rol decide la pantalla de inicio.
 class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
 
     private val _state = MutableLiveData<LoginUiState>(LoginUiState.Idle)
@@ -30,8 +32,8 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
     val isLoading: LiveData<Boolean> = _state.map { it is LoginUiState.Loading }
     val hasError: LiveData<Boolean> = _state.map { it is LoginUiState.Error }
 
-    private val _navigationEvent = MutableLiveData<Event<Unit>>()
-    val navigationEvent: LiveData<Event<Unit>> get() = _navigationEvent
+    private val _navigationEvent = MutableLiveData<Event<Rol>>()
+    val navigationEvent: LiveData<Event<Rol>> get() = _navigationEvent
 
     fun login(usuario: String, contrasena: String) {
         if (_state.value is LoginUiState.Loading) return
@@ -46,7 +48,7 @@ class LoginViewModel(private val authRepository: AuthRepository) : ViewModel() {
             llamadaSegura { authRepository.login(usuario, contrasena) }.fold(
                 onSuccess = {
                     _state.value = LoginUiState.Success
-                    _navigationEvent.value = Event(Unit)
+                    _navigationEvent.value = Event(it.rol)
                 },
                 onFailure = {
                     _state.value = LoginUiState.Error(LoginError.CREDENCIALES_INVALIDAS)

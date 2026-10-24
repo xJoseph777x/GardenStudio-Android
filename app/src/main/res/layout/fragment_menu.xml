@@ -8,6 +8,8 @@
             name="viewModel"
             type="com.example.triplejardines7.ui.menu.MenuViewModel" />
 
+        <import type="android.view.View" />
+
         <import type="com.example.triplejardines7.ui.menu.MenuDestino" />
     </data>
 
@@ -32,7 +34,49 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Visibilidad por rol: se enlaza en la fase 4 (usuarios y roles). -->
+            <!-- Usuario con sesión; el rol lo escribe el Fragment. -->
+            <TextView
+                android:id="@+id/tvSaludo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@{@string/menu_saludo(viewModel.nombre)}"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                android:textColor="?attr/colorOnSurface"
+                tools:text="Hola, Laura Castillo" />
+
+            <TextView
+                android:id="@+id/tvRol"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                tools:text="Administrador" />
+
+            <!-- Cada tarjeta se ve solo si es del rol del usuario (fase 4, MenuViewModel.destinosMenu). -->
+
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/cardMenuUsuarios"
+                style="@style/Widget.Material3.CardView.Elevated"
+                android:layout_width="match_parent"
+                android:layout_height="96dp"
+                android:layout_marginTop="16dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.USUARIOS)}"
+                android:visibility="@{viewModel.verUsuarios ? View.VISIBLE : View.GONE}">
+
+                <TextView
+                    android:id="@+id/tvMenuUsuarios"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:padding="16dp"
+                    android:text="@string/menu_usuarios"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                    android:textColor="?attr/colorOnSurface" />
+
+            </com.google.android.material.card.MaterialCardView>
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardMenuDashboard"
@@ -42,7 +86,8 @@
                 android:layout_marginTop="16dp"
                 android:clickable="true"
                 android:focusable="true"
-                android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.DASHBOARD)}">
+                android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.DASHBOARD)}"
+                android:visibility="@{viewModel.verDashboard ? View.VISIBLE : View.GONE}">
 
                 <TextView
                     android:id="@+id/tvMenuDashboard"
@@ -71,7 +116,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.CLIENTES)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.CLIENTES)}"
+                    android:visibility="@{viewModel.verClientes ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuClientes"
@@ -93,7 +139,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.CATALOGO)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.CATALOGO)}"
+                    android:visibility="@{viewModel.verCatalogo ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuCatalogo"
@@ -124,7 +171,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.INVENTARIO)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.INVENTARIO)}"
+                    android:visibility="@{viewModel.verInventario ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuInventario"
@@ -146,7 +194,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.AGENDA)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.AGENDA)}"
+                    android:visibility="@{viewModel.verAgenda ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuAgenda"
@@ -177,7 +226,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.REGISTRO_VISITA)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.REGISTRO_VISITA)}"
+                    android:visibility="@{viewModel.verRegistroVisita ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuRegistroVisita"
@@ -199,7 +249,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PEDIDOS)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PEDIDOS)}"
+                    android:visibility="@{viewModel.verPedidos ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuPedidos"
@@ -230,7 +281,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PAGOS)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PAGOS)}"
+                    android:visibility="@{viewModel.verPagos ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuPagos"
@@ -252,7 +304,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.CONTRATOS)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.CONTRATOS)}"
+                    android:visibility="@{viewModel.verContratos ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuContratos"
@@ -283,7 +336,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.RANKING)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.RANKING)}"
+                    android:visibility="@{viewModel.verRanking ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuRanking"
@@ -305,7 +359,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PORTAFOLIO)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PORTAFOLIO)}"
+                    android:visibility="@{viewModel.verPortafolio ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuPortafolio"
@@ -336,7 +391,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.REPORTES)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.REPORTES)}"
+                    android:visibility="@{viewModel.verReportes ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuReportes"
@@ -358,7 +414,8 @@
                     android:layout_weight="1"
                     android:clickable="true"
                     android:focusable="true"
-                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PERFIL_CLIENTE)}">
+                    android:onClick="@{() -> viewModel.navegarModulo(MenuDestino.PERFIL_CLIENTE)}"
+                    android:visibility="@{viewModel.verPerfilCliente ? View.VISIBLE : View.GONE}">
 
                     <TextView
                         android:id="@+id/tvMenuPerfilCliente"
@@ -373,6 +430,16 @@
                 </com.google.android.material.card.MaterialCardView>
 
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCerrarSesion"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:onClick="@{() -> viewModel.cerrarSesion()}"
+                android:text="@string/menu_cerrar_sesion"
+                android:textAllCaps="false" />
 
         </LinearLayout>
 

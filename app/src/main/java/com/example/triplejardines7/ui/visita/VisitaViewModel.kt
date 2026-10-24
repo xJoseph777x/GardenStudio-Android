@@ -52,13 +52,15 @@ enum class VisitaMensaje {
 
 // Agenda (módulo 7): todas las visitas programadas, por fecha y hora; las atrasadas sin registrar
 // salen primero y marcadas (decisión del 23/10/2026, módulo 8). Con soloPorRegistrar (tarjeta
-// "Registro de visitas" del menú) solo se ven las de hoy y las atrasadas.
+// "Registro de visitas" del menú) solo se ven las de hoy y las atrasadas. Con jardineroId (usuario
+// con rol Jardinero, fase 4) solo las suyas.
 class VisitaViewModel(
     private val visitaRepository: VisitaRepository,
     private val jardinRepository: JardinRepository,
     private val clienteRepository: ClienteRepository,
     private val jardineroRepository: JardineroRepository,
-    val soloPorRegistrar: Boolean
+    val soloPorRegistrar: Boolean,
+    private val jardineroId: Long? = null
 ) : ViewModel() {
 
     private val _state = MutableLiveData<VisitaUiState>(VisitaUiState.Loading)
@@ -106,6 +108,7 @@ class VisitaViewModel(
                 visitas
                     .filter { it.estado == EstadoVisita.PROGRAMADA }
                     .filter { !soloPorRegistrar || it.sePuedeRegistrar(hoy) }
+                    .filter { jardineroId == null || it.jardineroId == jardineroId }
                     .map { visita ->
                         val jardin = jardinPorId[visita.jardinId]
                         FilaVisita(

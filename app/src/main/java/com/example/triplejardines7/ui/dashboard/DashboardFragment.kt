@@ -8,8 +8,11 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.findNavController
+import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentDashboardBinding
 import com.example.triplejardines7.ui.AppModule
+import com.example.triplejardines7.ui.visita.VisitaFragment
 
 class DashboardFragment : Fragment() {
 
@@ -31,6 +34,20 @@ class DashboardFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
+
+        viewModel.navigationEvent.observe(viewLifecycleOwner) { event ->
+            when (event.getContentIfNotHandled()) {
+                DashboardDestino.AGENDA -> findNavController().navigate(R.id.action_dashboard_to_visita)
+                DashboardDestino.POR_REGISTRAR -> findNavController().navigate(
+                    R.id.action_dashboard_to_visita,
+                    Bundle().apply { putBoolean(VisitaFragment.ARG_SOLO_POR_REGISTRAR, true) }
+                )
+                DashboardDestino.PAGOS -> findNavController().navigate(R.id.action_dashboard_to_pago)
+                DashboardDestino.INVENTARIO -> findNavController().navigate(R.id.action_dashboard_to_insumo)
+                DashboardDestino.PEDIDOS -> findNavController().navigate(R.id.action_dashboard_to_pedido)
+                null -> Unit
+            }
+        }
     }
 
     override fun onDestroyView() {

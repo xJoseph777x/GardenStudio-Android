@@ -4,6 +4,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.calificacion.CalificarVisitaViewModel" />
@@ -30,96 +32,155 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Datos de la visita concluida: se enlazan en la etapa lógica. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardVisita"
-                style="@style/Widget.Material3.CardView.Filled"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/tvFechaHora"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                        android:textColor="?attr/colorPrimary"
-                        tools:text="Lun 20 oct · 09:00" />
-
-                    <TextView
-                        android:id="@+id/tvJardin"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                        android:textColor="?attr/colorOnSurface"
-                        tools:text="Nombre del jardín" />
-
-                    <TextView
-                        android:id="@+id/tvJardinero"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Jardinero asignado" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <TextView
-                android:id="@+id/tvPregunta"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:gravity="center"
-                android:text="@string/calificar_visita_pregunta"
-                android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                android:textColor="?attr/colorOnSurface" />
-
-            <!-- Calificación de 1 a 5: se enlaza en la etapa lógica. -->
-            <RatingBar
-                android:id="@+id/ratingCalificacion"
+            <ProgressBar
+                android:id="@+id/progressVisita"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="8dp"
-                android:numStars="5"
-                android:rating="0"
-                android:stepSize="1" />
+                android:layout_marginTop="16dp"
+                android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilComentario"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            <TextView
+                android:id="@+id/tvError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:hint="@string/calificar_visita_comentario">
+                android:layout_marginTop="16dp"
+                android:text="@string/calificar_visita_error_carga"
+                android:textColor="?attr/colorError"
+                android:textSize="14sp"
+                android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/etComentario"
+            <LinearLayout
+                android:id="@+id/layoutCalificacion"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="@{viewModel.hasVisita ? View.VISIBLE : View.GONE}">
+
+                <!-- Datos de la visita realizada. -->
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardVisita"
+                    style="@style/Widget.Material3.CardView.Filled"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="top|start"
-                    android:inputType="textMultiLine|textCapSentences"
-                    android:minLines="3" />
+                    android:layout_marginTop="16dp">
 
-            </com.google.android.material.textfield.TextInputLayout>
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnEnviar"
-                style="@style/Widget.Material3.Button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/calificar_visita_enviar"
-                android:textAllCaps="false" />
+                        <TextView
+                            android:id="@+id/tvFechaHora"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@{viewModel.fechaHora}"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                            android:textColor="?attr/colorPrimary"
+                            tools:text="Lun 20 oct · 09:00" />
+
+                        <TextView
+                            android:id="@+id/tvJardin"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@{viewModel.nombreJardin}"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Nombre del jardín" />
+
+                        <TextView
+                            android:id="@+id/tvJardinero"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@{@string/visita_jardinero(viewModel.nombreJardinero)}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="Jardinero: Nombre del jardinero" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <TextView
+                    android:id="@+id/tvPregunta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:gravity="center"
+                    android:text="@string/calificar_visita_pregunta"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                    android:textColor="?attr/colorOnSurface" />
+
+                <!-- Calificación de 1 a 5 (doble vía). -->
+                <RatingBar
+                    android:id="@+id/ratingCalificacion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="8dp"
+                    android:numStars="5"
+                    android:rating="@={viewModel.estrellas}"
+                    android:stepSize="1" />
+
+                <!-- Se ve si se intenta enviar sin estrellas y se quita al elegirlas. -->
+                <TextView
+                    android:id="@+id/tvErrorEstrellas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/calificar_visita_error_estrellas"
+                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                    android:textColor="?attr/colorError"
+                    android:visibility="@{viewModel.errorEstrellas ? View.VISIBLE : View.GONE}"
+                    tools:visibility="visible" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilComentario"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:hint="@string/calificar_visita_comentario">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/etComentario"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top|start"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:minLines="3"
+                        android:text="@={viewModel.comentario}" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnEnviar"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:enabled="@{!viewModel.isSaving}"
+                    android:onClick="@{() -> viewModel.enviar()}"
+                    android:text="@string/calificar_visita_enviar"
+                    android:textAllCaps="false" />
+
+                <!-- Sin calificar: la visita queda en "Por calificar" del ranking. -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnOmitir"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:enabled="@{!viewModel.isSaving}"
+                    android:onClick="@{() -> viewModel.omitir()}"
+                    android:text="@string/calificar_visita_omitir"
+                    android:textAllCaps="false" />
+
+            </LinearLayout>
 
         </LinearLayout>
 

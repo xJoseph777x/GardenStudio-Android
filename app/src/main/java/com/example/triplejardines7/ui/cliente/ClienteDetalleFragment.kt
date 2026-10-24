@@ -25,6 +25,7 @@ import com.example.triplejardines7.ui.contrato.colorAttr
 import com.example.triplejardines7.ui.contrato.textoRes
 import com.example.triplejardines7.ui.jardin.JardinFragment
 import com.example.triplejardines7.ui.pago.EstadoCuentaFragment
+import com.example.triplejardines7.ui.portafolio.PortafolioClienteFragment
 import com.example.triplejardines7.ui.registro.textoRes
 import com.example.triplejardines7.ui.visita.formatearFecha
 import com.google.android.material.color.MaterialColors
@@ -60,6 +61,15 @@ class ClienteDetalleFragment : Fragment() {
                 findNavController().navigate(
                     R.id.action_cliente_detalle_to_jardin,
                     Bundle().apply { putLong(JardinFragment.ARG_CLIENTE_ID, clienteId) }
+                )
+            }
+        }
+
+        viewModel.verPortafolioEvent.observe(viewLifecycleOwner) { event ->
+            event.getContentIfNotHandled()?.let { clienteId ->
+                findNavController().navigate(
+                    R.id.action_cliente_detalle_to_portafolio_cliente,
+                    Bundle().apply { putLong(PortafolioClienteFragment.ARG_CLIENTE_ID, clienteId) }
                 )
             }
         }
@@ -107,8 +117,9 @@ class ClienteDetalleFragment : Fragment() {
                 tvCliente.text = fila.nombreJardin
                 tvEstado.setText(fila.estado.textoRes())
                 tvEstado.setTextColor(MaterialColors.getColor(tvEstado, fila.estado.colorAttr()))
-                tvServicio.text = context.getString(
-                    R.string.contrato_servicio,
+                tvServicio.text = context.resources.getQuantityString(
+                    R.plurals.contrato_servicio,
+                    contrato.visitasPorMes,
                     context.getString(contrato.tipoServicio.textoRes()),
                     contrato.visitasPorMes
                 )

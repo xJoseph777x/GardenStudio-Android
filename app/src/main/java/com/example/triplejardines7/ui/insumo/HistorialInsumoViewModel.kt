@@ -7,6 +7,7 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.example.triplejardines7.data.repository.InsumoRepository
 import com.example.triplejardines7.data.repository.JardinRepository
+import com.example.triplejardines7.data.repository.UsuarioRepository
 import com.example.triplejardines7.data.repository.VisitaRepository
 import com.example.triplejardines7.domain.MovimientoInsumo
 import com.example.triplejardines7.domain.TipoMovimiento
@@ -16,13 +17,14 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-// Fila del historial: el movimiento con el nombre y la unidad de su insumo, y el jardín de su
-// visita si es un consumo (módulo 8).
+// Fila del historial: el movimiento con el nombre y la unidad de su insumo, el jardín de su
+// visita si es un consumo (módulo 8) y el nombre de quien lo hizo (fase 4; null sin usuario).
 data class FilaMovimiento(
     val movimiento: MovimientoInsumo,
     val nombreInsumo: String,
     val unidad: UnidadInsumo,
-    val jardinVisita: String? = null
+    val jardinVisita: String? = null,
+    val nombreUsuario: String? = null
 )
 
 sealed interface HistorialInsumoUiState {
@@ -36,7 +38,8 @@ sealed interface HistorialInsumoUiState {
 class HistorialInsumoViewModel(
     private val repository: InsumoRepository,
     private val visitaRepository: VisitaRepository,
-    private val jardinRepository: JardinRepository
+    private val jardinRepository: JardinRepository,
+    private val usuarioRepository: UsuarioRepository
 ) : ViewModel() {
 
     private val _state = MutableLiveData<HistorialInsumoUiState>(HistorialInsumoUiState.Loading)
@@ -66,17 +69,20 @@ class HistorialInsumoViewModel(
                 repository.observarMovimientos(),
                 repository.observarInsumos(),
                 visitaRepository.observarVisitas(),
-                jardinRepository.observarTodosLosJardines()
-            ) { movimientos, insumos, visitas, jardines ->
+                jardinRepository.observarTodosLosJardines(),
+                usuarioRepository.observarUsuarios()
+            ) { movimientos, insumos, visitas, jardines, usuarios ->
                 val porId = insumos.associateBy { it.id }
                 val visitaPorId = visitas.associateBy { it.id }
                 val jardinPorId = jardines.associateBy { it.id }
+                val usuarioPorId = usuarios.associateBy { it.id }
                 movimientos.mapNotNull { movimiento ->
                     porId[movimiento.insumoId]?.let {
                         val jardin = movimiento.visitaId
                             ?.let { id -> visitaPorId[id] }
                             ?.let { visita -> jardinPorId[visita.jardinId] }
-                        FilaMovimiento(movimiento, it.nombre, it.unidad, jardin?.nombre)
+                        val usuario = movimiento.usuarioId?.let { id -> usuarioPorId[id] }
+                        FilaMovimiento(movimiento, it.nombre, it.unidad, jardin?.nombre, usuario?.nombres?.nombreCompleto)
                     }
                 }
             }

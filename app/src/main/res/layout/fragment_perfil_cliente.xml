@@ -4,6 +4,10 @@
 
     <data>
 
+        <import type="android.view.View" />
+
+        <import type="com.example.triplejardines7.ui.cliente.PerfilDestino" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.cliente.PerfilClienteViewModel" />
@@ -30,13 +34,34 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Datos de Persona del cliente con sesión iniciada: se enlazan en la etapa lógica. -->
+            <ProgressBar
+                android:id="@+id/progressPerfil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/perfil_cliente_error_carga"
+                android:textColor="?attr/colorError"
+                android:textSize="14sp"
+                android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
+
+            <!-- Datos de Persona del cliente ligado a la cuenta con sesión. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDatos"
                 style="@style/Widget.Material3.CardView.Elevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
+                android:layout_marginTop="16dp"
+                android:visibility="@{viewModel.hasCliente ? View.VISIBLE : View.GONE}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -46,6 +71,7 @@
 
                     <TextView
                         android:id="@+id/tvNombre"
+                        android:text="@{viewModel.nombre}"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
@@ -54,6 +80,8 @@
 
                     <TextView
                         android:id="@+id/tvCorreo"
+                        android:text="@{viewModel.correo}"
+                        android:visibility="@{viewModel.tieneCorreo ? View.VISIBLE : View.GONE}"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
@@ -63,6 +91,7 @@
 
                     <TextView
                         android:id="@+id/tvTelefono"
+                        android:text="@{viewModel.telefono}"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
@@ -71,6 +100,7 @@
 
                     <TextView
                         android:id="@+id/tvDireccion"
+                        android:text="@{viewModel.direccion}"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
@@ -81,6 +111,7 @@
 
             </com.google.android.material.card.MaterialCardView>
 
+            <!-- Oculto: la edición de datos del cliente sigue pendiente (tarea 63). -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnEditarPerfil"
                 style="@style/Widget.Material3.Button.TextButton"
@@ -88,7 +119,8 @@
                 android:layout_height="wrap_content"
                 android:layout_gravity="end"
                 android:text="@string/perfil_cliente_editar"
-                android:textAllCaps="false" />
+                android:textAllCaps="false"
+                android:visibility="gone" />
 
             <!-- Sección: Mis servicios -->
             <TextView
@@ -100,7 +132,7 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Navegación de cada acceso: se enlaza en la etapa lógica. -->
+            <!-- Cada acceso abre su pantalla con el cliente de la cuenta ligada (fase 4). -->
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardMiJardin"
@@ -109,7 +141,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:onClick="@{() -> viewModel.onAcceso(PerfilDestino.MI_JARDIN)}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -144,7 +177,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:onClick="@{() -> viewModel.onAcceso(PerfilDestino.MIS_PEDIDOS)}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -179,7 +213,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:onClick="@{() -> viewModel.onAcceso(PerfilDestino.ESTADO_CUENTA)}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -214,7 +249,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:onClick="@{() -> viewModel.onAcceso(PerfilDestino.HISTORIAL)}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -249,7 +285,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:onClick="@{() -> viewModel.onAcceso(PerfilDestino.CALIFICAR)}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -284,7 +321,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:clickable="true"
-                android:focusable="true">
+                android:focusable="true"
+                android:onClick="@{() -> viewModel.onAcceso(PerfilDestino.CATALOGO)}">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -314,6 +352,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnCerrarSesion"
+                android:onClick="@{() -> viewModel.cerrarSesion()}"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -8,7 +8,9 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.DEFAULT_ARGS_KEY
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewmodel.CreationExtras
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -135,15 +137,25 @@ class PedidoFragment : Fragment() {
         }
     }
 
+    companion object {
+        // Opcional: -1 (por defecto) muestra todos los pedidos.
+        const val ARG_CLIENTE_ID = "clienteId"
+        private const val SIN_CLIENTE = -1L
+    }
+
     private object Factory : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
-        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        override fun <T : ViewModel> create(modelClass: Class<T>, extras: CreationExtras): T {
             require(modelClass.isAssignableFrom(PedidoViewModel::class.java)) {
                 "Clase de ViewModel desconocida: ${modelClass.name}"
             }
+            // Desde "Mis pedidos" del perfil del cliente llega su id; desde el menú, nada.
+            val clienteId = extras[DEFAULT_ARGS_KEY]?.getLong(ARG_CLIENTE_ID, SIN_CLIENTE)
+                ?.takeIf { it != SIN_CLIENTE }
             return PedidoViewModel(
                 AppModule.providePedidoRepository(),
-                AppModule.provideClienteRepository()
+                AppModule.provideClienteRepository(),
+                clienteId
             ) as T
         }
     }

@@ -1,10 +1,8 @@
 <resources>
     <string name="app_name">Garden Studio</string>
-    <string name="email">Email</string>
+    <string name="login_usuario">Usuario</string>
     <string name="password">Contraseña</string>
     <string name="login">Iniciar Sesión</string>
-    <string name="create_account">Crear Cuenta Nueva</string>
-    <string name="login_bienvenida">Bienvenido a Garden Studio</string>
     <string name="dashboard">Panel principal</string>
     <string name="error_login_campos_obligatorios">Usuario y contraseña son obligatorios</string>
     <string name="error_login_credenciales">Usuario o contraseña incorrectos</string>
@@ -18,6 +16,7 @@
     <string name="dashboard_jardines_pendientes">Jardines pendientes</string>
     <string name="dashboard_servicios_proximos">Servicios próximos</string>
     <string name="dashboard_actividades_pendientes">Actividades pendientes</string>
+    <string name="dashboard_actividades_detalle">Pedidos por despachar: %1$d · Por calificar: %2$d</string>
     <string name="cliente_titulo">Clientes</string>
     <string name="cliente_error_carga">No se pudieron cargar los clientes</string>
     <string name="cliente_vacio">Aún no hay clientes</string>
@@ -271,7 +270,12 @@
     <string name="contrato_todos">Todos</string>
     <string name="contrato_error_carga">No se pudieron cargar los contratos</string>
     <string name="contrato_vacio">No hay contratos para mostrar</string>
-    <string name="contrato_servicio">%1$s · %2$d visitas al mes</string>
+    <!-- %1$s es el tipo de servicio y %2$d las visitas al mes. -->
+    <plurals name="contrato_servicio">
+        <item quantity="one">%1$s · %2$d visita al mes</item>
+        <item quantity="many">%1$s · %2$d visitas al mes</item>
+        <item quantity="other">%1$s · %2$d visitas al mes</item>
+    </plurals>
     <string name="contrato_jardin">Jardín: %1$s</string>
     <string name="contrato_vigencia">%1$s al %2$s</string>
     <string name="estado_contrato_vigente">Vigente</string>
@@ -292,6 +296,20 @@
     <string name="estado_pago_vencido">Vencido</string>
     <string name="estado_pago_pagado">Pagado</string>
     <string name="calificacion_titulo">Ranking de jardineros</string>
+    <string name="calificacion_error_carga">No se pudo cargar el ranking</string>
+    <string name="calificacion_vacio">No hay jardineros</string>
+    <string name="calificacion_sin_posicion">–</string>
+    <string name="calificacion_sin_calificaciones">Sin calificaciones</string>
+    <string name="calificacion_por_calificar">Por calificar (%1$d)</string>
+    <plurals name="calificacion_cantidad">
+        <item quantity="one">%1$d calificación</item>
+        <item quantity="many">%1$d calificaciones</item>
+        <item quantity="other">%1$d calificaciones</item>
+    </plurals>
+    <string name="por_calificar_titulo">Visitas por calificar</string>
+    <string name="por_calificar_error_carga">No se pudieron cargar las visitas</string>
+    <string name="por_calificar_vacio">No hay visitas por calificar</string>
+    <string name="por_calificar_calificar">Calificar</string>
     <string name="portafolio_titulo">Portafolio de trabajos</string>
     <string name="portafolio_filtro_jardin">Jardín</string>
     <string name="portafolio_filtro_servicio">Tipo de servicio</string>
@@ -300,6 +318,15 @@
     <string name="portafolio_foto_antes_descripcion">Foto antes del servicio</string>
     <string name="portafolio_foto_despues_descripcion">Foto después del servicio</string>
     <string name="portafolio_destacado">Destacado</string>
+    <string name="portafolio_todos_los_jardines">Todos los jardines</string>
+    <string name="portafolio_todos_los_servicios">Todos los servicios</string>
+    <string name="portafolio_solo_destacados">Solo destacados</string>
+    <string name="portafolio_destacar">Destacar</string>
+    <string name="portafolio_quitar_destacado">Quitar destacado</string>
+    <string name="portafolio_error_carga">No se pudo cargar el portafolio</string>
+    <string name="portafolio_vacio">Todavía no hay trabajos con fotos</string>
+    <string name="portafolio_vacio_filtro">Ningún trabajo coincide con los filtros</string>
+    <string name="portafolio_error_destacar">No se pudo cambiar el destacado</string>
     <string name="reporte_titulo">Reportes</string>
     <string name="reporte_filtro_periodo">Periodo</string>
     <string name="reporte_jardines_atendidos">Jardines atendidos</string>
@@ -308,12 +335,22 @@
     <string name="reporte_inventario">Insumos consumidos</string>
     <string name="reporte_actividad_jardineros">Jardineros activos</string>
     <string name="reporte_servicios_pendientes">Servicios pendientes</string>
+    <string name="reporte_rango">Del %1$s al %2$s</string>
+    <string name="reporte_error_carga">No se pudo calcular el reporte</string>
+    <string name="periodo_hoy">Hoy</string>
+    <string name="periodo_semana">Esta semana</string>
+    <string name="periodo_mes">Este mes</string>
+    <string name="periodo_anio">Este año</string>
     <string name="calificar_visita_titulo">Calificar servicio</string>
     <string name="calificar_visita_pregunta">¿Cómo calificas el servicio?</string>
     <string name="calificar_visita_comentario">Comentario (opcional)</string>
     <string name="calificar_visita_enviar">Enviar calificación</string>
-    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-    <string name="dev_btn_calificar_visita">Calificar visita</string>
+    <string name="calificar_visita_omitir">Omitir</string>
+    <string name="calificar_visita_error_carga">Esta visita no existe, no está realizada o ya fue calificada</string>
+    <string name="calificar_visita_error_estrellas">Elige de 1 a 5 estrellas</string>
+    <string name="calificar_visita_guardado">Calificación enviada</string>
+    <string name="calificar_visita_error_guardar">No se pudo guardar la calificación</string>
+    <string name="calificar_visita_ya_calificada">Esta visita ya fue calificada</string>
     <string name="historial_insumo_titulo">Movimientos de inventario</string>
     <string name="historial_insumo_filtro_tipo">Tipo de movimiento</string>
     <string name="historial_insumo_todos">Todos</string>
@@ -367,8 +404,9 @@
     <string name="portafolio_cliente_titulo">Mi jardín</string>
     <string name="portafolio_cliente_jardin">Jardín</string>
     <string name="portafolio_cliente_seccion_trabajos">Trabajos realizados</string>
-    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-    <string name="dev_btn_portafolio_cliente">Vista del cliente</string>
+    <string name="portafolio_cliente_error_carga">No se pudo cargar el portafolio del cliente</string>
+    <string name="portafolio_cliente_sin_jardines">Este cliente no tiene jardines</string>
+    <string name="portafolio_cliente_vacio">Este jardín todavía no tiene trabajos con fotos</string>
     <string name="menu_titulo">Menú principal</string>
     <string name="menu_dashboard">Resumen del día</string>
     <string name="menu_clientes">Clientes</string>
@@ -383,6 +421,32 @@
     <string name="menu_portafolio">Portafolio</string>
     <string name="menu_reportes">Reportes</string>
     <string name="menu_perfil_cliente">Perfil del cliente</string>
+    <string name="menu_usuarios">Usuarios</string>
+    <string name="menu_saludo">Hola, %1$s</string>
+    <string name="menu_cerrar_sesion">Cerrar sesión</string>
+    <string name="rol_administrador">Administrador</string>
+    <string name="rol_jardinero">Jardinero</string>
+    <string name="rol_vendedor">Vendedor</string>
+    <string name="rol_cliente">Cliente</string>
+    <string name="usuario_titulo">Usuarios</string>
+    <string name="usuario_error_carga">No se pudieron cargar los usuarios</string>
+    <string name="usuario_vacio">Aún no hay usuarios</string>
+    <string name="usuario_nuevo">Nuevo usuario</string>
+    <string name="usuario_nombre_usuario">Usuario: %1$s</string>
+    <string name="usuario_form_titulo">Nuevo usuario</string>
+    <string name="usuario_form_nombre_usuario">Usuario *</string>
+    <string name="usuario_form_nombre_usuario_ayuda">De 3 a 20 letras minúsculas, números, punto o guion bajo</string>
+    <string name="usuario_form_contrasena">Contraseña *</string>
+    <string name="usuario_form_rol">Rol *</string>
+    <string name="usuario_form_zona">Zona *</string>
+    <string name="usuario_form_cliente">Cliente ligado *</string>
+    <string name="usuario_form_guardar">Guardar</string>
+    <string name="usuario_form_guardado">Usuario guardado</string>
+    <string name="usuario_form_error_guardar">No se pudo guardar el usuario</string>
+    <string name="usuario_form_error_formato_usuario">Usa de 3 a 20 letras minúsculas, números, punto o guion bajo</string>
+    <string name="usuario_form_error_contrasena">Mínimo 6 caracteres</string>
+    <string name="usuario_form_error_repetido">Ese usuario ya existe</string>
+    <string name="usuario_form_error_cliente_con_cuenta">Este cliente ya tiene cuenta</string>
     <string name="cliente_detalle_titulo">Detalle del cliente</string>
     <string name="cliente_detalle_seccion_jardines">Jardines</string>
     <string name="cliente_detalle_seccion_contratos">Contratos activos</string>
@@ -395,6 +459,7 @@
     <string name="cliente_detalle_rfc">RFC: %1$s</string>
     <string name="cliente_detalle_codigo_postal">C.P. %1$s</string>
     <string name="cliente_detalle_ver_jardines">Ver jardines</string>
+    <string name="cliente_detalle_ver_portafolio">Ver portafolio</string>
     <string name="estado_cuenta_titulo">Estado de cuenta</string>
     <string name="estado_cuenta_cargado">Cargado</string>
     <string name="estado_cuenta_pagado">Pagado</string>
@@ -465,8 +530,13 @@
     <string name="insumo_form_error_guardar">No se pudo guardar el insumo</string>
     <string name="historial_jardinero_titulo">Historial del jardinero</string>
     <string name="historial_jardinero_seccion_calificaciones">Calificaciones recibidas</string>
-    <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
-    <string name="dev_btn_historial_jardinero">Historial de un jardinero</string>
+    <string name="historial_jardinero_error_carga">No se pudo cargar el jardinero</string>
+    <string name="historial_jardinero_vacio">Todavía no tiene calificaciones</string>
+    <plurals name="historial_jardinero_visitas">
+        <item quantity="one">%1$d visita realizada</item>
+        <item quantity="many">%1$d visitas realizadas</item>
+        <item quantity="other">%1$d visitas realizadas</item>
+    </plurals>
     <string name="reasignar_visita_titulo">Reasignar visita</string>
     <string name="reasignar_visita_seccion_actual">Jardinero actual</string>
     <string name="reasignar_visita_seccion_nuevo">Nuevo jardinero</string>
@@ -478,6 +548,7 @@
     <string name="reasignar_visita_guardado">Visita reasignada</string>
     <string name="reasignar_visita_error_guardar">No se pudo reasignar la visita</string>
     <string name="perfil_cliente_titulo">Mi perfil</string>
+    <string name="perfil_cliente_error_carga">No se pudieron cargar tus datos</string>
     <string name="perfil_cliente_editar">Editar datos</string>
     <string name="perfil_cliente_seccion_accesos">Mis servicios</string>
     <string name="perfil_cliente_cerrar_sesion">Cerrar sesión</string>

@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentVisitaBinding
+import com.example.triplejardines7.domain.Rol
 import com.example.triplejardines7.ui.AppModule
 import com.example.triplejardines7.ui.registro.RegistroVisitaFragment
 import com.google.android.material.button.MaterialButton
@@ -195,12 +196,16 @@ class VisitaFragment : Fragment() {
             }
             // Desde la tarjeta "Registro de visitas" del menú llega true; desde "Agenda", false.
             val soloPorRegistrar = extras[DEFAULT_ARGS_KEY]?.getBoolean(ARG_SOLO_POR_REGISTRAR, false) ?: false
+            // El jardinero con sesión solo ve sus visitas (fase 4).
+            val jardineroId = AppModule.provideAuthRepository().observarSesion().value
+                ?.takeIf { it.rol == Rol.JARDINERO }?.id
             return VisitaViewModel(
                 AppModule.provideVisitaRepository(),
                 AppModule.provideJardinRepository(),
                 AppModule.provideClienteRepository(),
                 AppModule.provideJardineroRepository(),
-                soloPorRegistrar
+                soloPorRegistrar,
+                jardineroId
             ) as T
         }
     }

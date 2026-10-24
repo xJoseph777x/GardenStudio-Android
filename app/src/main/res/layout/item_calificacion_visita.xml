@@ -48,7 +48,7 @@
             android:textColor="?attr/colorOnSurface"
             tools:text="Nombre del jardín" />
 
-        <!-- Comentario opcional: se oculta si viene vacío en la etapa lógica. -->
+        <!-- Comentario opcional: el ViewHolder lo oculta si no hay. -->
         <TextView
             android:id="@+id/tvComentario"
             android:layout_width="match_parent"

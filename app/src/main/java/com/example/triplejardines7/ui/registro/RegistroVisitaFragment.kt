@@ -30,6 +30,7 @@ import com.example.triplejardines7.domain.CampoRegistro
 import com.example.triplejardines7.domain.Insumo
 import com.example.triplejardines7.domain.TipoServicio
 import com.example.triplejardines7.ui.AppModule
+import com.example.triplejardines7.ui.calificacion.CalificarVisitaFragment
 import com.example.triplejardines7.ui.insumo.cantidadConUnidad
 import com.example.triplejardines7.ui.mostrarFoto
 import com.google.android.material.button.MaterialButton
@@ -148,10 +149,17 @@ class RegistroVisitaFragment : Fragment() {
             mensaje?.let { Snackbar.make(binding.root, it, Snackbar.LENGTH_LONG).show() }
         }
 
+        // Al cerrar el registro se pide la calificación (módulo 11). La acción saca el registro de la
+        // pila: al enviar u omitir se regresa a la Agenda.
         viewModel.guardadoEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let {
                 Toast.makeText(requireContext(), R.string.registro_visita_guardado, Toast.LENGTH_SHORT).show()
-                findNavController().navigateUp()
+                findNavController().navigate(
+                    R.id.action_registro_visita_to_calificar_visita,
+                    Bundle().apply {
+                        putLong(CalificarVisitaFragment.ARG_VISITA_ID, requireArguments().getLong(ARG_VISITA_ID))
+                    }
+                )
             }
         }
     }

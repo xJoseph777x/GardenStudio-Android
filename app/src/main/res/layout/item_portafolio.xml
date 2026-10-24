@@ -11,7 +11,7 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Fotos del registro de visita: se cargan en la etapa lógica. -->
+        <!-- Fotos del registro de visita: las pone el ViewHolder; sin foto se ve el logo. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -93,14 +93,16 @@
                     android:textColor="?attr/colorOnSurface"
                     tools:text="Nombre del jardín" />
 
-                <!-- Visibilidad de "Destacado": se enlaza en la etapa lógica. -->
+                <!-- Visibilidad de "Destacado": la pone el ViewHolder. -->
                 <TextView
                     android:id="@+id/tvDestacado"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/portafolio_destacado"
                     android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                    android:textColor="?attr/colorPrimary" />
+                    android:textColor="?attr/colorPrimary"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
 
             </LinearLayout>
 
@@ -119,6 +121,19 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="20 oct 2026" />
+
+            <!-- Solo en el portafolio general (el ViewHolder lo muestra); la vista del cliente no lo tiene. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnDestacar"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="8dp"
+                android:text="@string/portafolio_destacar"
+                android:textAllCaps="false"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
         </LinearLayout>
 

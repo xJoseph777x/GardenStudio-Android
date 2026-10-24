@@ -44,10 +44,14 @@ sealed interface PedidoNavegacion {
 }
 
 // Pedidos de plantas (módulo 9), del más reciente al más antiguo, con filtro por estado.
+// Con clienteId ("Mis pedidos" del perfil del cliente, fase 4) solo los de ese cliente y sin alta.
 class PedidoViewModel(
     private val repository: PedidoRepository,
-    private val clienteRepository: ClienteRepository
+    private val clienteRepository: ClienteRepository,
+    private val clienteId: Long? = null
 ) : ViewModel() {
+
+    val soloCliente: Boolean = clienteId != null
 
     private val _state = MutableLiveData<PedidoUiState>(PedidoUiState.Loading)
     val state: LiveData<PedidoUiState> get() = _state
@@ -78,7 +82,9 @@ class PedidoViewModel(
             repository.observarPedidos()
                 .combine(clienteRepository.observarClientes()) { pedidos, clientes ->
                     val clientePorId = clientes.associateBy { it.id }
-                    pedidos.map { FilaPedido(it, clientePorId[it.clienteId]?.nombres?.nombreCompleto.orEmpty()) }
+                    pedidos
+                        .filter { clienteId == null || it.clienteId == clienteId }
+                        .map { FilaPedido(it, clientePorId[it.clienteId]?.nombres?.nombreCompleto.orEmpty()) }
                 }
                 .catch { _state.value = PedidoUiState.Error }
                 .collect {
@@ -99,6 +105,7 @@ class PedidoViewModel(
     }
 
     fun onNuevoPedido() {
+        if (soloCliente) return
         _navigationEvent.value = Event(PedidoNavegacion.Nuevo)
     }
 

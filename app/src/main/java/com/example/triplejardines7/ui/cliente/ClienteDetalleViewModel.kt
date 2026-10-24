@@ -64,6 +64,10 @@ class ClienteDetalleViewModel(
     private val _verJardinesEvent = MutableLiveData<Event<Long>>()
     val verJardinesEvent: LiveData<Event<Long>> get() = _verJardinesEvent
 
+    // Portafolio del cliente (módulo 12); el cliente con sesión lo abre también desde su perfil.
+    private val _verPortafolioEvent = MutableLiveData<Event<Long>>()
+    val verPortafolioEvent: LiveData<Event<Long>> get() = _verPortafolioEvent
+
     private val _verEstadoCuentaEvent = MutableLiveData<Event<Long>>()
     val verEstadoCuentaEvent: LiveData<Event<Long>> get() = _verEstadoCuentaEvent
 
@@ -114,5 +118,9 @@ class ClienteDetalleViewModel(
 
     fun onVerJardines() {
         _verJardinesEvent.value = Event(clienteId)
+    }
+
+    fun onVerPortafolio() {
+        _verPortafolioEvent.value = Event(clienteId)
     }
 }

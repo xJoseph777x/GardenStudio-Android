@@ -41,7 +41,7 @@ data class InsumoUtilizado(
     val cantidad: Int
 )
 
-// Registro de una visita realizada (módulo 8). El jardinero es el de la visita hasta la fase 4.
+// Registro de una visita realizada (módulo 8). El jardinero es el de la visita.
 data class RegistroVisita(
     val id: Long = 0,
     val visitaId: Long,

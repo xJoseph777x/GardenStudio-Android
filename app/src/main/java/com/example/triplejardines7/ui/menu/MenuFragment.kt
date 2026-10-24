@@ -6,16 +6,20 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentMenuBinding
+import com.example.triplejardines7.ui.AppModule
+import com.example.triplejardines7.ui.usuario.textoRes
 
 class MenuFragment : Fragment() {
 
     private var _binding: FragmentMenuBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: MenuViewModel by viewModels()
+    private val viewModel: MenuViewModel by viewModels { Factory }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -31,9 +35,21 @@ class MenuFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
+        // El nombre del rol necesita Context: el texto se resuelve aquí.
+        viewModel.rol.observe(viewLifecycleOwner) { rol ->
+            binding.tvRol.text = rol?.let { getString(it.textoRes()) }.orEmpty()
+        }
+
         viewModel.navigationEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let { destino ->
                 findNavController().navigate(destino.toActionId())
+            }
+        }
+
+        // Sin sesión o al cerrarla: al Login, sin poder regresar con Atrás.
+        viewModel.sinSesionEvent.observe(viewLifecycleOwner) { event ->
+            event.getContentIfNotHandled()?.let {
+                findNavController().navigate(R.id.action_menu_to_login)
             }
         }
     }
@@ -57,5 +73,16 @@ class MenuFragment : Fragment() {
         MenuDestino.PORTAFOLIO -> R.id.action_menu_to_portafolio
         MenuDestino.REPORTES -> R.id.action_menu_to_reporte
         MenuDestino.PERFIL_CLIENTE -> R.id.action_menu_to_perfil_cliente
+        MenuDestino.USUARIOS -> R.id.action_menu_to_usuario
+    }
+
+    private object Factory : ViewModelProvider.Factory {
+        @Suppress("UNCHECKED_CAST")
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
+            require(modelClass.isAssignableFrom(MenuViewModel::class.java)) {
+                "Clase de ViewModel desconocida: ${modelClass.name}"
+            }
+            return MenuViewModel(AppModule.provideAuthRepository()) as T
+        }
     }
 }

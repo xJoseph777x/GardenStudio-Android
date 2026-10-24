@@ -3,8 +3,8 @@ package com.example.triplejardines7.ui
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.ImageDecoder
-import android.net.Uri
 import android.widget.ImageView
+import androidx.core.net.toUri
 import com.example.triplejardines7.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +17,7 @@ import kotlin.coroutines.cancellation.CancellationException
 suspend fun cargarFoto(context: Context, uri: String, tamanoPx: Int): Bitmap? =
     withContext(Dispatchers.IO) {
         try {
-            val origen = ImageDecoder.createSource(context.contentResolver, Uri.parse(uri))
+            val origen = ImageDecoder.createSource(context.contentResolver, uri.toUri())
             ImageDecoder.decodeBitmap(origen) { decoder, info, _ ->
                 val lado = maxOf(info.size.width, info.size.height)
                 if (tamanoPx in 1 until lado) {

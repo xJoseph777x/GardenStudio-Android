@@ -44,7 +44,7 @@ enum class TipoMovimiento {
 }
 
 // Movimiento del historial de inventario. La cantidad lleva signo: positiva suma, negativa resta.
-// El usuario queda vacío hasta la fase 4. visitaId solo en los consumos; pedidoId solo en las ventas.
+// usuarioId es quien lo hizo (vacío en los de ejemplo). visitaId solo en los consumos; pedidoId solo en las ventas.
 data class MovimientoInsumo(
     val id: Long = 0,
     val insumoId: Long,

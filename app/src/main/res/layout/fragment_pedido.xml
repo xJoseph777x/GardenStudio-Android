@@ -23,7 +23,8 @@
             android:id="@+id/tvTitulo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="@string/pedido_titulo"
+            android:text="@{viewModel.soloCliente ? @string/perfil_cliente_mis_pedidos : @string/pedido_titulo}"
+            tools:text="@string/pedido_titulo"
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
@@ -92,7 +93,8 @@
             android:layout_marginTop="16dp"
             android:onClick="@{() -> viewModel.onNuevoPedido()}"
             android:text="@string/pedido_nuevo"
-            android:textAllCaps="false" />
+            android:textAllCaps="false"
+            android:visibility="@{viewModel.soloCliente ? View.GONE : View.VISIBLE}" />
 
     </LinearLayout>
 
