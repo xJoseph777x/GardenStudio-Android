@@ -100,15 +100,17 @@
         android:label="@string/insumo_titulo"
         tools:layout="@layout/fragment_insumo">
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_insumo_to_historial_insumo"
+            android:id="@+id/action_insumo_to_historial_insumo"
             app:destination="@id/historialInsumoFragment" />
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_insumo_to_insumo_form"
+            android:id="@+id/action_insumo_to_insumo_form"
             app:destination="@id/insumoFormFragment" />
+
+        <action
+            android:id="@+id/action_insumo_to_movimiento_insumo"
+            app:destination="@id/movimientoInsumoFragment" />
 
     </fragment>
 
@@ -118,16 +120,23 @@
         android:label="@string/visita_titulo"
         tools:layout="@layout/fragment_visita">
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_visita_to_visita_form"
+            android:id="@+id/action_visita_to_visita_form"
             app:destination="@id/visitaFormFragment" />
 
-
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_visita_to_reasignar_visita"
+            android:id="@+id/action_visita_to_reasignar_visita"
             app:destination="@id/reasignarVisitaFragment" />
+
+        <action
+            android:id="@+id/action_visita_to_registro_visita"
+            app:destination="@id/registroVisitaFragment" />
+
+        <!-- true: solo las visitas que se pueden registrar (tarjeta "Registro de visitas" del menú). -->
+        <argument
+            android:name="soloPorRegistrar"
+            android:defaultValue="false"
+            app:argType="boolean" />
 
     </fragment>
 
@@ -135,13 +144,27 @@
         android:id="@+id/visitaFormFragment"
         android:name="com.example.triplejardines7.ui.visita.VisitaFormFragment"
         android:label="@string/visita_form_titulo"
-        tools:layout="@layout/fragment_visita_form" />
+        tools:layout="@layout/fragment_visita_form">
+
+        <!-- -1: sin jardín elegido (desde la Agenda). Desde el detalle del jardín llega su id. -->
+        <argument
+            android:name="jardinId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/registroVisitaFragment"
         android:name="com.example.triplejardines7.ui.registro.RegistroVisitaFragment"
         android:label="@string/registro_visita_titulo"
-        tools:layout="@layout/fragment_registro_visita" />
+        tools:layout="@layout/fragment_registro_visita">
+
+        <argument
+            android:name="visitaId"
+            app:argType="long" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/pedidoFragment"
@@ -149,14 +172,12 @@
         android:label="@string/pedido_titulo"
         tools:layout="@layout/fragment_pedido">
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_pedido_to_pedido_form"
+            android:id="@+id/action_pedido_to_pedido_form"
             app:destination="@id/pedidoFormFragment" />
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_pedido_to_pedido_detalle"
+            android:id="@+id/action_pedido_to_pedido_detalle"
             app:destination="@id/pedidoDetalleFragment" />
 
     </fragment>
@@ -173,15 +194,12 @@
         android:label="@string/pago_titulo"
         tools:layout="@layout/fragment_pago">
 
-
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_pago_to_estado_cuenta"
+            android:id="@+id/action_pago_to_estado_cuenta"
             app:destination="@id/estadoCuentaFragment" />
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_pago_to_pago_form"
+            android:id="@+id/action_pago_to_pago_form"
             app:destination="@id/pagoFormFragment" />
 
     </fragment>
@@ -192,10 +210,13 @@
         android:label="@string/contrato_titulo"
         tools:layout="@layout/fragment_contrato">
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <action
-            android:id="@+id/action_dev_contrato_to_contrato_form"
+            android:id="@+id/action_contrato_to_contrato_form"
             app:destination="@id/contratoFormFragment" />
+
+        <action
+            android:id="@+id/action_contrato_to_estado_cuenta"
+            app:destination="@id/estadoCuentaFragment" />
 
     </fragment>
 
@@ -258,7 +279,13 @@
         android:id="@+id/pedidoDetalleFragment"
         android:name="com.example.triplejardines7.ui.pedido.PedidoDetalleFragment"
         android:label="@string/pedido_detalle_titulo"
-        tools:layout="@layout/fragment_pedido_detalle" />
+        tools:layout="@layout/fragment_pedido_detalle">
+
+        <argument
+            android:name="pedidoId"
+            app:argType="long" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/portafolioClienteFragment"
@@ -292,9 +319,17 @@
             android:id="@+id/action_menu_to_visita"
             app:destination="@id/visitaFragment" />
 
+        <!-- El registro necesita una visita: la tarjeta abre la Agenda con las visitas por registrar. -->
         <action
             android:id="@+id/action_menu_to_registro_visita"
-            app:destination="@id/registroVisitaFragment" />
+            app:destination="@id/visitaFragment">
+
+            <argument
+                android:name="soloPorRegistrar"
+                android:defaultValue="true"
+                app:argType="boolean" />
+
+        </action>
 
         <action
             android:id="@+id/action_menu_to_pedido"
@@ -340,19 +375,46 @@
             android:id="@+id/action_cliente_detalle_to_jardin"
             app:destination="@id/jardinFragment" />
 
+        <action
+            android:id="@+id/action_cliente_detalle_to_estado_cuenta"
+            app:destination="@id/estadoCuentaFragment" />
+
     </fragment>
 
     <fragment
         android:id="@+id/estadoCuentaFragment"
         android:name="com.example.triplejardines7.ui.pago.EstadoCuentaFragment"
         android:label="@string/estado_cuenta_titulo"
-        tools:layout="@layout/fragment_estado_cuenta" />
+        tools:layout="@layout/fragment_estado_cuenta">
+
+        <argument
+            android:name="clienteId"
+            app:argType="long" />
+
+        <action
+            android:id="@+id/action_estado_cuenta_to_pago_form"
+            app:destination="@id/pagoFormFragment" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/pagoFormFragment"
         android:name="com.example.triplejardines7.ui.pago.PagoFormFragment"
         android:label="@string/pago_form_titulo"
-        tools:layout="@layout/fragment_pago_form" />
+        tools:layout="@layout/fragment_pago_form">
+
+        <!-- -1: sin cliente ni cargo elegidos (desde la lista de pagos). -->
+        <argument
+            android:name="clienteId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+
+        <argument
+            android:name="pagoId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/jardinDetalleFragment"
@@ -363,6 +425,10 @@
         <argument
             android:name="jardinId"
             app:argType="long" />
+
+        <action
+            android:id="@+id/action_jardin_detalle_to_visita_form"
+            app:destination="@id/visitaFormFragment" />
 
     </fragment>
 
@@ -390,6 +456,19 @@
         android:label="@string/insumo_form_titulo"
         tools:layout="@layout/fragment_insumo_form" />
 
+    <!-- Ventana inferior para registrar una entrada o un ajuste de un insumo. -->
+    <dialog
+        android:id="@+id/movimientoInsumoFragment"
+        android:name="com.example.triplejardines7.ui.insumo.MovimientoInsumoFragment"
+        android:label="@string/movimiento_insumo_titulo"
+        tools:layout="@layout/fragment_movimiento_insumo">
+
+        <argument
+            android:name="insumoId"
+            app:argType="long" />
+
+    </dialog>
+
     <fragment
         android:id="@+id/historialJardineroFragment"
         android:name="com.example.triplejardines7.ui.calificacion.HistorialJardineroFragment"
@@ -400,7 +479,13 @@
         android:id="@+id/reasignarVisitaFragment"
         android:name="com.example.triplejardines7.ui.visita.ReasignarVisitaFragment"
         android:label="@string/reasignar_visita_titulo"
-        tools:layout="@layout/fragment_reasignar_visita" />
+        tools:layout="@layout/fragment_reasignar_visita">
+
+        <argument
+            android:name="visitaId"
+            app:argType="long" />
+
+    </fragment>
 
     <fragment
         android:id="@+id/perfilClienteFragment"

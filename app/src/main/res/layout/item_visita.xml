@@ -20,6 +20,17 @@
             android:textColor="?attr/colorPrimary"
             tools:text="Lun 20 oct · 09:00" />
 
+        <!-- Programada con fecha anterior a hoy, sin registrar (la visibilidad la pone el ViewHolder). -->
+        <TextView
+            android:id="@+id/tvAtrasada"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/visita_atrasada"
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorError"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
         <TextView
             android:id="@+id/tvJardin"
             android:layout_width="match_parent"
@@ -35,7 +46,7 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Cliente" />
+            tools:text="Cliente: María López Hernández" />
 
         <TextView
             android:id="@+id/tvJardinero"
@@ -43,7 +54,7 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Jardinero asignado" />
+            tools:text="Jardinero: Carlos Ramírez" />
 
         <TextView
             android:id="@+id/tvZona"
@@ -51,17 +62,45 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Zona" />
+            tools:text="Zona: Centro" />
 
-        <!-- Reasignar jardinero: la acción se enlaza en la etapa lógica. -->
+        <!-- Solo en las visitas de hoy o atrasadas (módulo 8). Los listeners de los botones los pone el ViewHolder. -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnReasignar"
-            style="@style/Widget.Material3.Button.TextButton"
+            android:id="@+id/btnRegistrar"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/visita_registrar"
+            android:textAllCaps="false"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <!-- Acciones de la fila -->
+        <LinearLayout
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end"
-            android:text="@string/visita_reasignar"
-            android:textAllCaps="false" />
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCancelar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/visita_cancelar"
+                android:textAllCaps="false"
+                android:textColor="?attr/colorError" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnReasignar"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/visita_reasignar"
+                android:textAllCaps="false" />
+
+        </LinearLayout>
 
     </LinearLayout>
 

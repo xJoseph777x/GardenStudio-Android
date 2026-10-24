@@ -19,9 +19,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentPlantaBinding
 import com.example.triplejardines7.domain.Dinero
-import com.example.triplejardines7.domain.Planta
 import com.example.triplejardines7.ui.AppModule
 import com.example.triplejardines7.ui.mostrarFoto
+import com.google.android.material.color.MaterialColors
 import kotlinx.coroutines.CoroutineScope
 
 class PlantaFragment : Fragment() {
@@ -47,7 +47,7 @@ class PlantaFragment : Fragment() {
 
         // Las fotos se cargan con el ciclo de vida de la vista: se cancelan al salir de la pantalla.
         val adapter = PlantaAdapter(viewLifecycleOwner.lifecycleScope) {
-            viewModel.onPlantaSeleccionada(it.id)
+            viewModel.onPlantaSeleccionada(it.planta.id)
         }
         binding.rvPlantas.layoutManager = LinearLayoutManager(requireContext())
         binding.rvPlantas.adapter = adapter
@@ -81,8 +81,8 @@ class PlantaFragment : Fragment() {
 
     private class PlantaAdapter(
         private val scope: CoroutineScope,
-        private val onClick: (Planta) -> Unit
-    ) : ListAdapter<Planta, PlantaAdapter.PlantaViewHolder>(PlantaDiff) {
+        private val onClick: (FilaPlanta) -> Unit
+    ) : ListAdapter<FilaPlanta, PlantaAdapter.PlantaViewHolder>(PlantaDiff) {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): PlantaViewHolder {
             val view = LayoutInflater.from(parent.context)
@@ -99,9 +99,11 @@ class PlantaFragment : Fragment() {
             private val tvNombre: TextView = itemView.findViewById(R.id.tvNombre)
             private val tvPrecio: TextView = itemView.findViewById(R.id.tvPrecio)
             private val tvTemporada: TextView = itemView.findViewById(R.id.tvTemporada)
+            private val tvDisponibilidad: TextView = itemView.findViewById(R.id.tvDisponibilidad)
 
-            fun bind(planta: Planta, scope: CoroutineScope, onClick: (Planta) -> Unit) {
+            fun bind(fila: FilaPlanta, scope: CoroutineScope, onClick: (FilaPlanta) -> Unit) {
                 val context = itemView.context
+                val planta = fila.planta
                 ivFoto.mostrarFoto(planta.fotoUri, scope)
                 tvNombre.text = planta.nombre
                 tvPrecio.text = Dinero.formatear(planta.precioCentavos)
@@ -109,15 +111,19 @@ class PlantaFragment : Fragment() {
                     R.string.planta_temporada,
                     context.getString(planta.temporada.textoRes())
                 )
-                itemView.setOnClickListener { onClick(planta) }
+                tvDisponibilidad.setText(fila.disponibilidad.textoRes())
+                tvDisponibilidad.setTextColor(
+                    MaterialColors.getColor(tvDisponibilidad, fila.disponibilidad.colorAttr())
+                )
+                itemView.setOnClickListener { onClick(fila) }
             }
         }
 
-        private object PlantaDiff : DiffUtil.ItemCallback<Planta>() {
-            override fun areItemsTheSame(oldItem: Planta, newItem: Planta): Boolean =
-                oldItem.id == newItem.id
+        private object PlantaDiff : DiffUtil.ItemCallback<FilaPlanta>() {
+            override fun areItemsTheSame(oldItem: FilaPlanta, newItem: FilaPlanta): Boolean =
+                oldItem.planta.id == newItem.planta.id
 
-            override fun areContentsTheSame(oldItem: Planta, newItem: Planta): Boolean =
+            override fun areContentsTheSame(oldItem: FilaPlanta, newItem: FilaPlanta): Boolean =
                 oldItem == newItem
         }
     }
@@ -128,7 +134,10 @@ class PlantaFragment : Fragment() {
             require(modelClass.isAssignableFrom(PlantaViewModel::class.java)) {
                 "Clase de ViewModel desconocida: ${modelClass.name}"
             }
-            return PlantaViewModel(AppModule.providePlantaRepository()) as T
+            return PlantaViewModel(
+                AppModule.providePlantaRepository(),
+                AppModule.provideInsumoRepository()
+            ) as T
         }
     }
 }

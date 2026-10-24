@@ -6,10 +6,20 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.example.triplejardines7.data.repository.ClienteRepository
+import com.example.triplejardines7.data.repository.ContratoRepository
+import com.example.triplejardines7.data.repository.JardinRepository
+import com.example.triplejardines7.data.repository.PagoRepository
 import com.example.triplejardines7.domain.Cliente
+import com.example.triplejardines7.domain.Dinero
+import com.example.triplejardines7.domain.EstadoContrato
+import com.example.triplejardines7.domain.adeudoCentavos
 import com.example.triplejardines7.ui.Event
+import com.example.triplejardines7.ui.contrato.FilaContrato
 import com.example.triplejardines7.ui.llamadaSegura
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 sealed interface ClienteDetalleUiState {
     object Loading : ClienteDetalleUiState
@@ -17,9 +27,12 @@ sealed interface ClienteDetalleUiState {
     object Error : ClienteDetalleUiState
 }
 
-// Datos del cliente (módulo 3). Jardines, contratos y adeudo se conectan con los módulos 4 y 10.
+// Datos del cliente (módulo 3), con sus contratos activos y su adeudo (módulo 10).
 class ClienteDetalleViewModel(
     private val repository: ClienteRepository,
+    private val contratoRepository: ContratoRepository,
+    private val pagoRepository: PagoRepository,
+    private val jardinRepository: JardinRepository,
     private val clienteId: Long
 ) : ViewModel() {
 
@@ -51,8 +64,42 @@ class ClienteDetalleViewModel(
     private val _verJardinesEvent = MutableLiveData<Event<Long>>()
     val verJardinesEvent: LiveData<Event<Long>> get() = _verJardinesEvent
 
+    private val _verEstadoCuentaEvent = MutableLiveData<Event<Long>>()
+    val verEstadoCuentaEvent: LiveData<Event<Long>> get() = _verEstadoCuentaEvent
+
+    // Contratos no vencidos y adeudo; se actualizan solos (Flow de los repositorios del módulo 10).
+    private val _contratosActivos = MutableLiveData<List<FilaContrato>>(emptyList())
+    val contratosActivos: LiveData<List<FilaContrato>> get() = _contratosActivos
+    val sinContratos: LiveData<Boolean> = _contratosActivos.map { it.isEmpty() }
+
+    private val _adeudo = MutableLiveData(Dinero.formatear(0))
+    val adeudo: LiveData<String> get() = _adeudo
+
     init {
         cargar()
+        viewModelScope.launch {
+            combine(
+                contratoRepository.observarContratos(),
+                pagoRepository.observarPagos(),
+                jardinRepository.observarJardines(clienteId)
+            ) { contratos, pagos, jardines ->
+                val hoy = LocalDate.now()
+                val jardinPorId = jardines.associateBy { it.id }
+                val activos = contratos
+                    .filter { it.clienteId == clienteId && it.estado(hoy) != EstadoContrato.VENCIDO }
+                    .map { FilaContrato(it, "", jardinPorId[it.jardinId]?.nombre.orEmpty(), it.estado(hoy)) }
+                activos to pagos.filter { it.clienteId == clienteId }.adeudoCentavos(hoy)
+            }
+                .catch { emit(emptyList<FilaContrato>() to 0L) }
+                .collect { (activos, adeudoCentavos) ->
+                    _contratosActivos.value = activos
+                    _adeudo.value = Dinero.formatear(adeudoCentavos)
+                }
+        }
+    }
+
+    fun onVerEstadoCuenta() {
+        _verEstadoCuentaEvent.value = Event(clienteId)
     }
 
     fun cargar() {

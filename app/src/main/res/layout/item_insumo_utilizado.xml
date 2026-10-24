@@ -5,7 +5,7 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingVertical="8dp">
+    android:paddingVertical="4dp">
 
     <TextView
         android:id="@+id/tvNombre"
@@ -14,7 +14,7 @@
         android:layout_weight="1"
         android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
         android:textColor="?attr/colorOnSurface"
-        tools:text="Nombre del insumo" />
+        tools:text="Tierra preparada" />
 
     <TextView
         android:id="@+id/tvCantidad"
@@ -22,6 +22,16 @@
         android:layout_height="wrap_content"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
-        tools:text="Cantidad: 0" />
+        tools:text="2 bultos" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnQuitar"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:text="@string/registro_visita_quitar"
+        android:textAllCaps="false"
+        android:textColor="?attr/colorError" />
 
 </LinearLayout>

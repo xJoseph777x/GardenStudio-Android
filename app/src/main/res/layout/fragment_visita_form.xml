@@ -31,6 +31,15 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
+            <TextView
+                android:id="@+id/tvObligatorios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/form_obligatorios"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
             <!-- Sección: Lugar -->
             <TextView
                 android:id="@+id/tvSeccionLugar"
@@ -41,7 +50,7 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Opciones: se cargan en la etapa lógica. -->
+            <!-- Opciones de jardín y jardinero: las pone el Fragment (setSimpleItems). -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilJardin"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -58,20 +67,24 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Opciones: se cargan en la etapa lógica. -->
+            <!-- La zona es la del jardín elegido: solo se muestra. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilZona"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:hint="@string/visita_form_zona">
+                android:enabled="false"
+                android:hint="@string/visita_form_zona"
+                app:helperText="@string/visita_form_zona_ayuda">
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etZona"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="none" />
+                    android:inputType="none"
+                    android:text="@{viewModel.zona}"
+                    tools:text="Centro" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -100,11 +113,18 @@
                     android:layout_weight="1"
                     android:hint="@string/visita_form_fecha">
 
+                    <!-- Tocar el campo abre el selector de fecha (lo muestra el Fragment). -->
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etFecha"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="date" />
+                        android:clickable="true"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:onClick="@{() -> viewModel.onElegirFecha()}"
+                        android:text="@{viewModel.fechaTexto}"
+                        tools:text="Lun 20 oct 2026" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -117,11 +137,18 @@
                     android:layout_weight="1"
                     android:hint="@string/visita_form_hora">
 
+                    <!-- Tocar el campo abre el selector de hora (lo muestra el Fragment). -->
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etHora"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="time" />
+                        android:clickable="true"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:onClick="@{() -> viewModel.onElegirHora()}"
+                        android:text="@{viewModel.horaTexto}"
+                        tools:text="09:00" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -137,7 +164,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Opciones: se cargan en la etapa lógica. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilJardinero"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -160,6 +186,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
+                android:enabled="@{!viewModel.isSaving}"
+                android:onClick="@{() -> viewModel.guardar()}"
                 android:text="@string/visita_form_guardar"
                 android:textAllCaps="false" />
 

@@ -53,14 +53,13 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Temporada: Primavera" />
 
-            <!-- Disponibilidad según el stock: se muestra al conectar Inventario (módulo 6). -->
+            <!-- Disponibilidad según el inventario (módulo 6): texto y color los pone el ViewHolder. -->
             <TextView
                 android:id="@+id/tvDisponibilidad"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                 android:textColor="?attr/colorOnSurfaceVariant"
-                android:visibility="gone"
                 tools:text="@string/planta_disponible" />
 
         </LinearLayout>

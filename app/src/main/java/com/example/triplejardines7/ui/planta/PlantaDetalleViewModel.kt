@@ -5,10 +5,13 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
+import com.example.triplejardines7.data.repository.InsumoRepository
 import com.example.triplejardines7.data.repository.PlantaRepository
 import com.example.triplejardines7.domain.Dinero
+import com.example.triplejardines7.domain.Disponibilidad
 import com.example.triplejardines7.domain.Planta
 import com.example.triplejardines7.ui.llamadaSegura
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 sealed interface PlantaDetalleUiState {
@@ -17,9 +20,10 @@ sealed interface PlantaDetalleUiState {
     object Error : PlantaDetalleUiState
 }
 
-// Datos y guía de cuidado de la planta (módulo 5). La disponibilidad llega con el inventario (módulo 6).
+// Datos y guía de cuidado de la planta (módulo 5), con su disponibilidad según el inventario (módulo 6).
 class PlantaDetalleViewModel(
     private val repository: PlantaRepository,
+    private val insumoRepository: InsumoRepository,
     private val plantaId: Long
 ) : ViewModel() {
 
@@ -48,8 +52,20 @@ class PlantaDetalleViewModel(
         p != null && listOf(p.cuidados, p.riego, p.poda, p.fertilizacion).any { !it.isNullOrEmpty() }
     }
 
+    // Se actualiza sola al registrar un movimiento del inventario. Sin dato (error), se oculta.
+    private val _disponibilidad = MutableLiveData<Disponibilidad?>(null)
+    val disponibilidad: LiveData<Disponibilidad?> get() = _disponibilidad
+    val tieneDisponibilidad: LiveData<Boolean> = _disponibilidad.map { it != null }
+
     init {
         cargar()
+        viewModelScope.launch {
+            insumoRepository.observarExistenciaPorPlanta()
+                .catch { _disponibilidad.value = null }
+                .collect { existencias ->
+                    _disponibilidad.value = Disponibilidad.de(existencias[plantaId] ?: 0)
+                }
+        }
     }
 
     fun cargar() {

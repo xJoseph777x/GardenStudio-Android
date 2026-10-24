@@ -5,6 +5,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.visita.ReasignarVisitaViewModel" />
@@ -31,104 +33,139 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Datos de la visita: se enlazan en la etapa lógica. -->
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/cardVisita"
-                style="@style/Widget.Material3.CardView.Filled"
-                android:layout_width="match_parent"
+            <ProgressBar
+                android:id="@+id/progressVisita"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/tvFechaHora"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-                        android:textColor="?attr/colorPrimary"
-                        tools:text="Lun 20 oct · 09:00" />
-
-                    <TextView
-                        android:id="@+id/tvJardin"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                        android:textColor="?attr/colorOnSurface"
-                        tools:text="Nombre del jardín" />
-
-                    <TextView
-                        android:id="@+id/tvZona"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Zona" />
-
-                </LinearLayout>
-
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- Sección: Jardinero actual -->
-            <TextView
-                android:id="@+id/tvSeccionActual"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/reasignar_visita_seccion_actual"
-                android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
 
             <TextView
-                android:id="@+id/tvJardineroActual"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-                android:textColor="?attr/colorOnSurface"
-                tools:text="Jardinero asignado" />
-
-            <!-- Sección: Nuevo jardinero -->
-            <TextView
-                android:id="@+id/tvSeccionNuevo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/reasignar_visita_seccion_nuevo"
-                android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
-                android:textColor="?attr/colorOnSurfaceVariant" />
-
-            <!-- Jardineros disponibles en la zona de la visita: se cargan en la etapa lógica. -->
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/tilJardinero"
-                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:id="@+id/tvError"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:hint="@string/reasignar_visita_jardinero"
-                app:helperText="@string/reasignar_visita_jardinero_ayuda">
+                android:text="@string/reasignar_visita_error_carga"
+                android:textColor="?attr/colorError"
+                android:textSize="14sp"
+                android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/etJardinero"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="none" />
-
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnConfirmar"
-                style="@style/Widget.Material3.Button"
+            <LinearLayout
+                android:id="@+id/layoutReasignar"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/reasignar_visita_confirmar"
-                android:textAllCaps="false" />
+                android:orientation="vertical"
+                android:visibility="@{viewModel.hasVisita ? View.VISIBLE : View.GONE}">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardVisita"
+                    style="@style/Widget.Material3.CardView.Filled"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            android:id="@+id/tvFechaHora"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
+                            android:text="@{viewModel.fechaHora}"
+                            android:textColor="?attr/colorPrimary"
+                            tools:text="Lun 20 oct · 09:00" />
+
+                        <TextView
+                            android:id="@+id/tvJardin"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:text="@{viewModel.nombreJardin}"
+                            android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
+                            android:textColor="?attr/colorOnSurface"
+                            tools:text="Nombre del jardín" />
+
+                        <TextView
+                            android:id="@+id/tvZona"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@{@string/jardin_zona(viewModel.zona)}"
+                            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                            android:textColor="?attr/colorOnSurfaceVariant"
+                            tools:text="Zona: Centro" />
+
+                    </LinearLayout>
+
+                </com.google.android.material.card.MaterialCardView>
+
+                <!-- Sección: Jardinero actual -->
+                <TextView
+                    android:id="@+id/tvSeccionActual"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/reasignar_visita_seccion_actual"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/tvJardineroActual"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@{viewModel.jardineroActual}"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
+                    android:textColor="?attr/colorOnSurface"
+                    tools:text="Carlos Ramírez" />
+
+                <!-- Sección: Nuevo jardinero -->
+                <TextView
+                    android:id="@+id/tvSeccionNuevo"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/reasignar_visita_seccion_nuevo"
+                    android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <!-- Jardineros de la zona de la visita (o todos si no hay): las opciones las pone el Fragment. -->
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/tilJardinero"
+                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:hint="@string/reasignar_visita_jardinero"
+                    app:helperText="@{viewModel.soloZona ? @string/reasignar_visita_jardinero_ayuda : @string/reasignar_visita_jardinero_ayuda_todos}"
+                    tools:helperText="@string/reasignar_visita_jardinero_ayuda">
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/etJardinero"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnConfirmar"
+                    style="@style/Widget.Material3.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:enabled="@{!viewModel.isSaving}"
+                    android:onClick="@{() -> viewModel.confirmar()}"
+                    android:text="@string/reasignar_visita_confirmar"
+                    android:textAllCaps="false" />
+
+            </LinearLayout>
 
         </LinearLayout>
 

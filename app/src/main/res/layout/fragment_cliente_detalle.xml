@@ -160,7 +160,7 @@
                 android:textAllCaps="false" />
 
 
-            <!-- Sección: Contratos activos -->
+            <!-- Sección: Contratos activos (no vencidos, módulo 10). Las filas las llena el ViewHolder. -->
             <TextView
                 android:id="@+id/tvSeccionContratos"
                 android:layout_width="match_parent"
@@ -179,6 +179,17 @@
                 tools:itemCount="1"
                 tools:listitem="@layout/item_contrato" />
 
+            <TextView
+                android:id="@+id/tvSinContratos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/cliente_detalle_sin_contratos"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="@{viewModel.sinContratos ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
+
             <!-- Sección: Estado de cuenta -->
             <TextView
                 android:id="@+id/tvSeccionEstadoCuenta"
@@ -189,7 +200,7 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Adeudo del cliente: lo calcula el ViewModel en la etapa lógica. -->
+            <!-- Adeudo del cliente: lo calcula el ViewModel. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardEstadoCuenta"
                 style="@style/Widget.Material3.CardView.Filled"
@@ -215,6 +226,7 @@
 
                     <TextView
                         android:id="@+id/tvAdeudo"
+                        android:text="@{viewModel.adeudo}"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.TitleLarge"
@@ -225,9 +237,10 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Navegación al estado de cuenta (tarea 36): se enlaza en la etapa lógica. -->
+            <!-- Abre el estado de cuenta del cliente. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVerEstadoCuenta"
+                android:onClick="@{() -> viewModel.onVerEstadoCuenta()}"
                 style="@style/Widget.Material3.Button.OutlinedButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

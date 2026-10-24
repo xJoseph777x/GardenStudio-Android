@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+
+        <import type="android.view.View" />
 
         <variable
             name="viewModel"
@@ -26,6 +27,37 @@
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
+        <ProgressBar
+            android:id="@+id/progressInsumos"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="16dp"
+            android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvError"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/insumo_error_carga"
+            android:textColor="?attr/colorError"
+            android:textSize="14sp"
+            android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
+        <TextView
+            android:id="@+id/tvVacio"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/insumo_vacio"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            android:visibility="@{viewModel.hasEmpty ? View.VISIBLE : View.GONE}"
+            tools:visibility="visible" />
+
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvInsumos"
             android:layout_width="match_parent"
@@ -35,24 +67,24 @@
             tools:itemCount="4"
             tools:listitem="@layout/item_insumo" />
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevHistorial"
-            style="@style/Widget.Material3.Button"
+            android:id="@+id/btnHistorial"
+            style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_historial_insumo"
+            android:onClick="@{() -> viewModel.onVerMovimientos()}"
+            android:text="@string/insumo_ver_movimientos"
             android:textAllCaps="false" />
 
-        <!-- TEMPORAL-DISEÑO: borrar en etapa lógica -->
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnDevNuevoInsumo"
+            android:id="@+id/btnNuevoInsumo"
             style="@style/Widget.Material3.Button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/dev_btn_nuevo_insumo"
+            android:layout_marginTop="8dp"
+            android:onClick="@{() -> viewModel.onNuevoInsumo()}"
+            android:text="@string/insumo_nuevo"
             android:textAllCaps="false" />
 
     </LinearLayout>

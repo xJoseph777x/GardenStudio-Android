@@ -173,7 +173,18 @@
                     android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <!-- Historial de mantenimiento (visitas registradas): se carga con el módulo 8. -->
+                <TextView
+                    android:id="@+id/tvHistorialVacio"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/jardin_detalle_historial_vacio"
+                    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="@{viewModel.sinHistorial ? View.VISIBLE : View.GONE}"
+                    tools:visibility="gone" />
+
+                <!-- Historial de mantenimiento: registros de las visitas del jardín (módulo 8). Las filas las llena el ViewHolder. -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvHistorial"
                     android:layout_width="match_parent"
@@ -183,13 +194,14 @@
                     tools:itemCount="3"
                     tools:listitem="@layout/item_historial_jardin" />
 
-                <!-- Navegación al alta de visita (tarea 20) con este jardín: se enlaza con el módulo 7. -->
+                <!-- Abre el alta de visita (módulo 7) con este jardín ya elegido. -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnProgramarVisita"
                     style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
+                    android:onClick="@{() -> viewModel.onProgramarVisita()}"
                     android:text="@string/jardin_detalle_programar_visita"
                     android:textAllCaps="false" />
 

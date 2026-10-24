@@ -5,16 +5,25 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
+import com.example.triplejardines7.data.repository.InsumoRepository
 import com.example.triplejardines7.data.repository.PlantaRepository
+import com.example.triplejardines7.domain.Disponibilidad
 import com.example.triplejardines7.domain.Planta
 import com.example.triplejardines7.ui.Event
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+
+// Fila del catálogo: la planta con su disponibilidad según el inventario (módulo 6).
+data class FilaPlanta(
+    val planta: Planta,
+    val disponibilidad: Disponibilidad
+)
 
 sealed interface PlantaUiState {
     object Loading : PlantaUiState
-    data class Success(val plantas: List<Planta>) : PlantaUiState
+    data class Success(val plantas: List<FilaPlanta>) : PlantaUiState
     object Empty : PlantaUiState
     object Error : PlantaUiState
 }
@@ -24,7 +33,10 @@ sealed interface PlantaNavegacion {
     object Nueva : PlantaNavegacion
 }
 
-class PlantaViewModel(private val repository: PlantaRepository) : ViewModel() {
+class PlantaViewModel(
+    private val repository: PlantaRepository,
+    private val insumoRepository: InsumoRepository
+) : ViewModel() {
 
     private val _state = MutableLiveData<PlantaUiState>(PlantaUiState.Loading)
     val state: LiveData<PlantaUiState> get() = _state
@@ -42,18 +54,22 @@ class PlantaViewModel(private val repository: PlantaRepository) : ViewModel() {
         cargar()
     }
 
-    // El catálogo se actualiza solo cuando se agrega una planta (Flow del repositorio).
+    // El catálogo se actualiza solo al agregar una planta o al cambiar el inventario (Flow de los repositorios).
+    // Una planta sin insumo ligado cuenta con existencia 0 (agotada).
     fun cargar() {
         observacion?.cancel()
         _state.value = PlantaUiState.Loading
         observacion = viewModelScope.launch {
             repository.observarPlantas()
+                .combine(insumoRepository.observarExistenciaPorPlanta()) { plantas, existencias ->
+                    plantas.map { FilaPlanta(it, Disponibilidad.de(existencias[it.id] ?: 0)) }
+                }
                 .catch { _state.value = PlantaUiState.Error }
-                .collect { plantas ->
-                    _state.value = if (plantas.isEmpty()) {
+                .collect { filas ->
+                    _state.value = if (filas.isEmpty()) {
                         PlantaUiState.Empty
                     } else {
-                        PlantaUiState.Success(plantas)
+                        PlantaUiState.Success(filas)
                     }
                 }
         }

@@ -27,14 +27,14 @@
                 android:textColor="?attr/colorOnSurface"
                 tools:text="Nombre del insumo" />
 
-            <!-- Signo y color de la cantidad (entrada o salida): se enlazan en la etapa lógica. -->
+            <!-- Signo y color de la cantidad (suma o resta): los pone el ViewHolder. -->
             <TextView
                 android:id="@+id/tvCantidad"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                 android:textColor="?attr/colorError"
-                tools:text="-2" />
+                tools:text="-2 piezas" />
 
         </LinearLayout>
 
@@ -55,6 +55,7 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="Jardinero" />
 
+        <!-- Origen: la visita de un consumo (módulo 8) o el pedido de una venta (módulo 9). Lo muestra el ViewHolder. -->
         <TextView
             android:id="@+id/tvVisita"
             android:layout_width="match_parent"

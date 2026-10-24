@@ -5,6 +5,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.insumo.InsumoFormViewModel" />
@@ -31,6 +33,15 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
+            <TextView
+                android:id="@+id/tvObligatorios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/form_obligatorios"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
             <!-- Sección: Datos -->
             <TextView
                 android:id="@+id/tvSeccionDatos"
@@ -53,11 +64,12 @@
                     android:id="@+id/etNombre"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textCapSentences" />
+                    android:inputType="textCapSentences"
+                    android:text="@={viewModel.nombre}" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Tipos de insumo (TipoInsumo): se cargan en la etapa lógica. -->
+            <!-- Opciones de tipo, unidad y planta: las pone el Fragment (setSimpleItems). -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilTipo"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -74,7 +86,23 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Visibilidad de la planta (solo tipo planta): se enlaza en la etapa lógica. -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilUnidad"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/insumo_form_unidad">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/etUnidad"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Solo para insumos de tipo planta. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilPlanta"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -82,7 +110,9 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:hint="@string/insumo_form_planta"
-                app:helperText="@string/insumo_form_planta_ayuda">
+                android:visibility="@{viewModel.esPlanta ? View.VISIBLE : View.GONE}"
+                app:helperText="@string/insumo_form_planta_ayuda"
+                tools:visibility="visible">
 
                 <com.google.android.material.textfield.MaterialAutoCompleteTextView
                     android:id="@+id/etPlanta"
@@ -121,7 +151,9 @@
                         android:id="@+id/etExistencia"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="number" />
+                        android:inputType="number"
+                        android:maxLength="6"
+                        android:text="@={viewModel.existencia}" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -138,7 +170,9 @@
                         android:id="@+id/etMinimo"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="number" />
+                        android:inputType="number"
+                        android:maxLength="6"
+                        android:text="@={viewModel.minimo}" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -159,6 +193,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
+                android:enabled="@{!viewModel.isSaving}"
+                android:onClick="@{() -> viewModel.guardar()}"
                 android:text="@string/insumo_form_guardar"
                 android:textAllCaps="false" />
 

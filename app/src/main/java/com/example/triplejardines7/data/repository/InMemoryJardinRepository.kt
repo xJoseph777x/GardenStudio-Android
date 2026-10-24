@@ -3,6 +3,7 @@ package com.example.triplejardines7.data.repository
 import com.example.triplejardines7.domain.Jardin
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -48,6 +49,8 @@ class InMemoryJardinRepository(
 
     override fun observarJardines(clienteId: Long): Flow<List<Jardin>> =
         jardines.map { lista -> lista.filter { it.clienteId == clienteId } }
+
+    override fun observarTodosLosJardines(): Flow<List<Jardin>> = jardines.asStateFlow()
 
     override suspend fun obtenerJardin(id: Long): Result<Jardin> {
         val jardin = jardines.value.find { it.id == id }

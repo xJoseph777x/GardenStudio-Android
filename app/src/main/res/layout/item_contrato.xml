@@ -4,7 +4,9 @@
     style="@style/Widget.Material3.CardView.Filled"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp">
+    android:layout_marginBottom="8dp"
+    android:clickable="true"
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -27,7 +29,7 @@
                 android:textColor="?attr/colorOnSurface"
                 tools:text="Cliente" />
 
-            <!-- Estado del contrato (vigente, por vencer, vencido): se enlaza en la etapa lógica. -->
+            <!-- Estado del contrato: texto y color los pone el ViewHolder. -->
             <TextView
                 android:id="@+id/tvEstado"
                 android:layout_width="wrap_content"
@@ -45,7 +47,15 @@
             android:layout_marginTop="4dp"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Servicio contratado" />
+            tools:text="Mantenimiento general · 4 visitas al mes" />
+
+        <TextView
+            android:id="@+id/tvJardin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant"
+            tools:text="Jardín: Jardín Central" />
 
         <TextView
             android:id="@+id/tvVigencia"

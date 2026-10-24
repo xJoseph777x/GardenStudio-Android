@@ -4,7 +4,9 @@
     style="@style/Widget.Material3.CardView.Filled"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="8dp">
+    android:layout_marginBottom="8dp"
+    android:clickable="true"
+    android:focusable="true">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -34,16 +36,18 @@
             android:layout_height="wrap_content"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
-            tools:text="Existencia: 0" />
+            tools:text="Existencia: 3 piezas · Mínimo: 5" />
 
-        <!-- Visibilidad por stock mínimo: se enlaza en la etapa lógica. -->
+        <!-- Solo se ve si la existencia está debajo del nivel mínimo (la pone el ViewHolder). -->
         <TextView
             android:id="@+id/tvStockBajo"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/insumo_stock_bajo"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
-            android:textColor="?attr/colorError" />
+            android:textColor="?attr/colorError"
+            android:visibility="gone"
+            tools:visibility="visible" />
 
     </LinearLayout>
 

@@ -20,19 +20,17 @@ Punto de entrega para quien siga el proyecto. Las reglas completas están en `ap
 | 51 | **Módulo 3, Clientes:** lista, alta con validaciones (CURP, RFC, teléfono, correo, código postal, fecha) y detalle |
 | 52 | **Módulo 4, Jardines:** lista por cliente, alta y detalle; la zona es dato del jardín |
 | 53 | **Módulo 5, Catálogo:** lista con foto, alta con foto de la galería y temporada, detalle con guía de cuidado; precio en centavos (`domain/Dinero.kt`) |
+| 54 | **Módulo 6, Inventario:** lista con stock bajo, ventana para registrar entrada o ajuste, alta con tipo, unidad y planta del catálogo, historial con filtro por tipo; disponibilidad de las plantas en el catálogo |
+| 55 | **Módulo 7, Agenda:** visitas programadas de hoy en adelante con filtro por zona y cancelación, alta con selectores de fecha y hora, reasignación con jardineros de la zona, "Programar visita" desde el jardín; jardineros de ejemplo hasta la fase 4 |
+| 56 | **Módulo 8, Registro de visitas:** tipo de servicio con checklist fijo, insumos (se descuentan al finalizar), observaciones y fotos de la galería; la visita queda Realizada; la Agenda marca las atrasadas y tiene "Registrar"; historial de mantenimiento del jardín |
+| 57 | **Módulo 9, Pedidos:** lista con filtro por estado, alta con plantas del catálogo, aviso de existencia y total, detalle con Pendiente → Despachado → Entregado y cancelación; al despachar se descuenta el inventario (Venta) |
+| 58 | **Módulo 10, Pagos y Contratos:** cargos con estado (pendiente, vencido, pagado), mensualidades automáticas al crear un contrato, cargo al despachar un pedido; lista de pagos con adeudo, alta de pago, estado de cuenta, lista y alta de contratos; contratos activos y adeudo en el detalle del cliente |
 
 ### Lo que falta (en orden)
-1. **Módulo 6, Inventario** (siguiente). Decisiones pendientes con la recomendación ya propuesta a la usuaria; confirmar antes de empezar:
-   - Tipos de insumo fijos: planta, maceta, tierra, herramienta, fertilizante y otro.
-   - Unidad por insumo: pieza, kg, litro o bulto, con cantidades enteras.
-   - Al tocar un insumo, ventana para registrar una **entrada** (compra) o un **ajuste** (merma o corrección). Cada una queda en el historial; la existencia inicial también cuenta como entrada.
-   - Movimientos "Sin usuario" hasta la fase 4.
-   - Un insumo de tipo planta se liga a una planta del catálogo. La planta sale "Disponible" con existencia mayor que 0 y "Agotada" con 0; aquí se muestra la disponibilidad que hoy está oculta en el catálogo.
-2. **Fase 2, operación:** módulo 7 Agenda, 8 Registro de visitas, 9 Pedidos y 10 Pagos y Contratos. Antes hay que decidir los **estados** de visita, pedido, pago y contrato, los **tipos de servicio** con su checklist y los **datos del contrato**.
-3. **Fase 3, derivados:** módulo 11 Valoración, 12 Portafolio, 13 Reportes y 2 Dashboard (hoy con datos temporales).
-4. **Fase 4, usuarios y roles:** módulo 1 con usuarios en memoria, contraseña con hash, sesión y menú por rol. Hasta entonces el Login no cambia.
-5. **Fase 5:** borrar los accesos TEMPORAL-DISEÑO que queden (hoy 12 accesos, 48 marcas; lista en "Pendientes de borrado" de `CLAUDE.md`).
-6. **Versión 2:** persistencia con Room y diseño final.
+1. **Fase 3, derivados** (siguiente): módulo 11 Valoración, 12 Portafolio, 13 Reportes y 2 Dashboard (hoy con datos temporales). Antes del módulo 11 hay que decidir cómo se captura la calificación sin usuarios (fase 4).
+2. **Fase 4, usuarios y roles:** módulo 1 con usuarios en memoria, contraseña con hash, sesión y menú por rol; los jardineros de ejemplo pasan a ser usuarios. Hasta entonces el Login no cambia.
+3. **Fase 5:** borrar los accesos TEMPORAL-DISEÑO que queden (hoy 3 accesos, 12 marcas; lista en "Pendientes de borrado" de `CLAUDE.md`).
+4. **Versión 2:** persistencia con Room y diseño final.
 
 ### Cómo conectar un módulo (modelo a copiar)
 Usar como ejemplo el **módulo 5** (`ui/planta/`, `domain/Planta.kt`, `domain/ValidacionPlanta.kt`, `data/repository/InMemoryPlantaRepository.kt`) o el **módulo 4** (`ui/jardin/`):
@@ -45,10 +43,455 @@ Usar como ejemplo el **módulo 5** (`ui/planta/`, `domain/Planta.kt`, `domain/Va
 - Escribir la tarea en `tareas/NN-....md`, compilar (`./gradlew :app:assembleDebug`), verificar y reportar aquí.
 
 ### Avisos
-- **Probar en el emulador las tareas 46 a 53:** compilan sin errores ni avisos, pero no se han probado en el emulador. Cada tarea trae abajo sus pasos de prueba.
+- **Probar en el emulador las tareas 46 a 58:** compilan sin errores ni avisos, pero no se han probado en el emulador. Cada tarea trae abajo sus pasos de prueba.
 - **Hacer `git pull` antes de empezar.** Los dos tocamos `nav_graph.xml`, `strings.xml`, `CLAUDE.md` y este archivo.
 - **Archivos de Kotlin con expresiones regulares:** si se generan con scripts de Bash, revisar que `\\d` no quede como `\d`; rompe la compilación (pasó en la tarea 53).
-- **Pendientes menores:** edición de clientes, jardines y plantas (hoy solo hay altas); nombres o CURP repetidos sin validar; la tarjeta "Registro de visitas" del menú se decide en el módulo 8.
+- **Pendientes menores:** edición de clientes, jardines, plantas, insumos, visitas y registros (hoy solo hay altas); nombres o CURP repetidos sin validar.
+
+## Tarea 58: Módulo 10, Pagos y Contratos en memoria
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; clases nuevas en `build/` con la hora de la compilación (`InMemoryPagoRepository`, `ContratoFormViewModel`, `EstadoCuentaViewModel`) |
+| Estado del cargo por fecha; exigibles; adeudo | OK | `domain/Pago.kt:38, 46, 51` |
+| Compra a 7 días | OK | `domain/Pago.kt:21` |
+| Estado del contrato por fechas (30 días para "por vencer") | OK | `domain/Contrato.kt:13, 27` |
+| Mensualidades: una por mes, mismo día del inicio | OK | `domain/Contrato.kt:35, 42` |
+| Validación del contrato: visitas 1 a 31; fin posterior al inicio | OK | `domain/ValidacionContrato.kt:16, 31, 40, 47` |
+| Validación del pago: cargo obligatorio (mensualidad o compra); fecha no futura | OK | `domain/ValidacionPago.kt:30, 44, 50` |
+| Contrato: jardín del mismo cliente; mensualidades antes de guardar | OK | `data/repository/InMemoryContratoRepository.kt:82, 88` |
+| Contratos de ejemplo en una sola fuente, con marca | OK | `data/repository/InMemoryContratoRepository.kt:12, 16, 56` |
+| Cargos: alta todo o nada; no se paga dos veces ni con fecha futura | OK | `data/repository/InMemoryPagoRepository.kt:60, 78, 81` |
+| Cargos de ejemplo con marca (mensualidades pagadas hasta el mes pasado, una vencida) | OK | `data/repository/InMemoryPagoRepository.kt:24, 33, 35` |
+| Pedido despachado crea su cargo (módulo 9) | OK | `data/repository/InMemoryPedidoRepository.kt:98, 103` |
+| Una sola instancia en `AppModule` | OK | `ui/AppModule.kt:43-45` |
+| Pagos: exigibles y adeudo total; filtro por tipo | OK | `ui/pago/PagoViewModel.kt:82, 85, 96` |
+| Pagos: navegación y color del estado | OK | `ui/pago/PagoFragment.kt:71, 74, 115` |
+| Pagos: adeudo, progreso, error, vacío y botón definitivo | OK | `res/layout/fragment_pago.xml:57, 84, 100, 111, 124` |
+| Alta de pago: cliente o cargo inicial; cargos del cliente y tipo; liquidar o servicio pagado | OK | `ui/pago/PagoFormViewModel.kt:98, 162, 164, 177` |
+| Alta de pago: fecha sin futuras; selector reenlazado; argumentos opcionales | OK | `ui/pago/PagoFormFragment.kt:93, 134, 181-182` |
+| Alta de pago: campos según el tipo; fecha y guardar enlazados | OK | `res/layout/fragment_pago_form.xml:106, 126, 162, 193, 208` |
+| Estado de cuenta: contratos activos, totales y navegación | OK | `ui/pago/EstadoCuentaViewModel.kt:81, 94, 107, 111`; `ui/pago/EstadoCuentaFragment.kt:55, 71` |
+| Estado de cuenta: layout enlazado | OK | `res/layout/fragment_estado_cuenta.xml:58, 123, 175, 201` |
+| Contratos: lista con filtro y navegación | OK | `ui/contrato/ContratoViewModel.kt:74, 99`; `ui/contrato/ContratoFragment.kt:74, 77`; `res/layout/fragment_contrato.xml:75, 88` |
+| Alta de contrato: jardines del cliente; número de mensualidades; guardar | OK | `ui/contrato/ContratoFormViewModel.kt:81, 122, 125, 176` |
+| Alta de contrato: layout enlazado (jardín, visitas, fechas, aviso, guardar) | OK | `res/layout/fragment_contrato_form.xml:73, 129, 167, 190, 234, 244`; `res/layout/item_contrato.xml:53` |
+| Detalle del cliente: contratos activos, adeudo y estado de cuenta | OK | `ui/cliente/ClienteDetalleViewModel.kt:89, 91, 101`; `ui/cliente/ClienteDetalleFragment.kt:70`; `res/layout/fragment_cliente_detalle.xml:190, 229, 243` |
+| Navegación: acciones y argumentos | OK | `res/navigation/nav_graph.xml:198, 202, 214, 218, 379, 395, 413` |
+| Borrados 3 accesos temporales (de 24 a 12 marcas), sin referencias | OK | `grep -rn "TEMPORAL-DISEÑO" java res`: 12; `grep "dev_pago_to\|dev_contrato_to\|btnDevEstadoCuenta\|btnDevNuevoPago\|btnDevNuevoContrato\|dev_btn_estado_cuenta\|dev_btn_nuevo_pago\|dev_btn_nuevo_contrato"`: 0; `CLAUDE.md`, "Pendientes de borrado" |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/58-pagos-contratos-en-memoria.md`
+- `app/src/main/java/com/example/triplejardines7/domain/Pago.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/Contrato.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/ValidacionPago.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/ValidacionContrato.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/PagoRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryPagoRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/ContratoRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryContratoRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pago/PagoTexto.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/contrato/ContratoTexto.kt`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pago/PagoViewModel.kt`, `PagoFragment.kt`, `PagoFormViewModel.kt`, `PagoFormFragment.kt`, `EstadoCuentaViewModel.kt`, `EstadoCuentaFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/contrato/ContratoViewModel.kt`, `ContratoFragment.kt`, `ContratoFormViewModel.kt`, `ContratoFormFragment.kt`
+- `app/src/main/res/layout/fragment_pago.xml`, `item_pago.xml`, `fragment_pago_form.xml`, `fragment_estado_cuenta.xml`, `item_estado_cuenta.xml`, `fragment_contrato.xml`, `item_contrato.xml`, `fragment_contrato_form.xml`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryPedidoRepository.kt` (módulo 9)
+- `app/src/main/java/com/example/triplejardines7/ui/cliente/ClienteDetalleViewModel.kt`, `ClienteDetalleFragment.kt`; `app/src/main/res/layout/fragment_cliente_detalle.xml` (módulo 3)
+- `app/src/main/res/navigation/nav_graph.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- Ninguno. El módulo 10 no tenía repositorios temporales (`TemporaryX`) que borrar.
+
+### Desviaciones / notas
+- **Decisión de pagos aclarada:** en la primera ronda se eligió "solo pagos recibidos", que choca con las mensualidades automáticas y el cargo por pedido (también elegidos). Se preguntó otra vez y quedó "cargos con estado".
+- **Ajuste a "solo hasta el mes actual":** se aplica solo a las mensualidades. Una compra despachada a fin de mes vence el mes siguiente y, con la regla para todos los cargos, no se habría visto ni contado en el adeudo hasta entonces.
+- **Alta de pago distinta de la maqueta:** "Pedido relacionado" se cambió por "Cargo a pagar" (mensualidad o compra); concepto y monto solo se ven para servicio adicional; la fecha usa el selector. `pago_form_pedido` y su ayuda se reemplazaron por `pago_form_cargo`.
+- **Campos nuevos en el contrato:** jardín y visitas al mes (`tilJardin`, `tilVisitas`); en la fila del contrato, `tvJardin`. En el detalle del cliente la fila muestra el jardín en lugar del cliente y oculta `tvJardin`.
+- **Cambios en otros módulos (reportados):** módulo 9 (el despacho crea el cargo de la compra) y módulo 3 (contratos activos, adeudo y "Ver estado de cuenta" en el detalle del cliente).
+- **Sin transacción entre listas:** pedido, inventario y pagos (y contrato y pagos) tienen cada uno su `Mutex`; anotado en `CLAUDE.md` para la versión 2.
+- **Cargos de ejemplo:** las mensualidades de los 3 contratos se generan con la misma regla que el alta; se dan por pagadas a tiempo las anteriores al mes actual, menos la última del contrato de Juan Pérez (vencida). Las del mes actual quedan pendientes o vencidas según el día.
+- No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Menú → Pagos: el adeudo total es mayor que 0. Los cargos van del vencimiento más reciente al más antiguo; entre los primeros están "Pedido #0001" (Pagado), el servicio adicional "Retiro de árbol seco" de Ana Gómez ($1,200.00, Vencido) y las mensualidades del mes. No hay mensualidades de meses futuros.
+2. Filtro "Compra de plantas": solo "Pedido #0001" (Pagado).
+3. Tocar una mensualidad de Juan Pérez: abre su estado de cuenta con su contrato de Riego (Jardín Sur), los totales y sus cargos; la mensualidad vencida sale en rojo.
+4. Tocar la mensualidad vencida: abre "Registrar pago" con Juan Pérez, Mensualidad y ese cargo ya elegidos; Guardar: regresa y el cargo sale Pagado; el adeudo baja $800.00.
+5. Registrar pago → Servicio adicional sin concepto ni monto: marca los dos. Con "Poda extra" y 350: se guarda como Pagado.
+6. Elegir una fecha futura en el selector: no deja (solo hasta hoy).
+7. Menú → Contratos: 3 contratos (Vigente, Por vencer en rojo y Vencido). Filtro "Por vencer": solo el de Juan Pérez.
+8. Nuevo contrato: Ana Gómez; el menú de jardín está vacío (no tiene jardines). María López → Jardín Central; Riego; 2 visitas; inicio hoy, fin dentro de un año menos un día: "Se generarán 12 mensualidades"; mensualidad 900; Guardar.
+9. Pagos: aparece la mensualidad de este mes del contrato nuevo (Pendiente); las otras 11 no se ven todavía.
+10. Pedidos → #0002 (Helecho) → Marcar como despachado: en Pagos aparece "Pedido #0002" de Juan Pérez por $240.00, Pendiente, con vencimiento a 7 días.
+11. Clientes → María López: contratos activos (Jardín Central, dos contratos si se hizo el paso 8) y su adeudo; "Ver estado de cuenta" abre su estado de cuenta.
+
+## Tarea 57: Módulo 9, Pedidos en memoria
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; clases nuevas en `build/` con la hora de la compilación (`InMemoryPedidoRepository`, `PedidoDetalleViewModel`) |
+| Estados en orden; cancelar solo Pendiente | OK | `domain/Pedido.kt:13, 19` |
+| Subtotal y total en centavos | OK | `domain/Pedido.kt:28, 39` |
+| Planta insuficiente como excepción propia | OK | `domain/Pedido.kt:44` |
+| Validación: cliente y al menos una planta; la misma planta se junta | OK | `domain/ValidacionPedido.kt:18, 34` |
+| Movimiento Venta con el pedido | OK | `domain/Insumo.kt:43, 56` |
+| Descuento por planta en sus insumos, en orden de id, todo o nada | OK | `data/repository/InMemoryInsumoRepository.kt:152, 161, 171, 178` |
+| Repositorio: revisa el cliente; congela el precio del catálogo | OK | `data/repository/InMemoryPedidoRepository.kt:59, 66` |
+| Repositorio: descuenta el inventario antes de despachar; cancelar solo Pendiente | OK | `data/repository/InMemoryPedidoRepository.kt:87, 98` |
+| Del más reciente al más antiguo; datos de ejemplo con marca | OK | `data/repository/InMemoryPedidoRepository.kt:28, 111` |
+| Una sola instancia en `AppModule` | OK | `ui/AppModule.kt:39, 63` |
+| Lista: pedidos con su cliente; filtro por estado | OK | `ui/pedido/PedidoViewModel.kt:79, 91` |
+| Lista: navegación y color del estado | OK | `ui/pedido/PedidoFragment.kt:72, 76, 118` |
+| Lista: progreso, error, vacío y botón definitivo | OK | `res/layout/fragment_pedido.xml:48, 64, 75, 88` |
+| Alta: existencia de cada planta para el aviso; líneas unidas; guardar con `llamadaSegura` | OK | `ui/pedido/PedidoFormViewModel.kt:97, 117, 129, 156` |
+| Alta: aviso de existencia y Quitar en la línea; error sin plantas | OK | `ui/pedido/PedidoFormFragment.kt:89, 149, 151`; `res/layout/item_detalle_pedido.xml:35, 56` |
+| Alta: layout enlazado (vacío, cantidad, agregar, total, guardar) | OK | `res/layout/fragment_pedido_form.xml:89, 104, 151, 161, 195, 211` |
+| Detalle: se actualiza solo; avance y cancelación con confirmación | OK | `ui/pedido/PedidoDetalleViewModel.kt:92, 110, 117, 122`; `ui/pedido/PedidoDetalleFragment.kt:84` |
+| Detalle: existencia insuficiente con el nombre de la planta | OK | `ui/pedido/PedidoDetalleViewModel.kt:142`; `ui/pedido/PedidoDetalleFragment.kt:69` |
+| Detalle: botones según el estado | OK | `res/layout/fragment_pedido_detalle.xml:60, 86, 190, 192, 206` |
+| Inventario: ventas con "Pedido #0000" | OK | `ui/insumo/HistorialInsumoFragment.kt:118` |
+| Navegación: acciones y argumento `pedidoId` | OK | `res/navigation/nav_graph.xml:176, 180, 285` |
+| Borrados 2 accesos temporales (de 32 a 24 marcas), sin referencias | OK | `grep -rn "TEMPORAL-DISEÑO" java res`: 24; `grep "dev_pedido_to\|btnDevNuevoPedido\|btnDevDetallePedido\|dev_btn_nuevo_pedido\|dev_btn_detalle_pedido"`: 0; `CLAUDE.md`, "Pendientes de borrado" |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/57-pedidos-en-memoria.md`
+- `app/src/main/java/com/example/triplejardines7/domain/Pedido.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/ValidacionPedido.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/PedidoRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryPedidoRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoTexto.kt`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoFormViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoFormFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoDetalleViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/pedido/PedidoDetalleFragment.kt`
+- `app/src/main/res/layout/fragment_pedido.xml`
+- `app/src/main/res/layout/item_pedido.xml`
+- `app/src/main/res/layout/fragment_pedido_form.xml`
+- `app/src/main/res/layout/fragment_pedido_detalle.xml`
+- `app/src/main/res/layout/item_detalle_pedido.xml`
+- `app/src/main/java/com/example/triplejardines7/domain/Insumo.kt` (módulo 6)
+- `app/src/main/java/com/example/triplejardines7/data/repository/InsumoRepository.kt` (módulo 6)
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryInsumoRepository.kt` (módulo 6)
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/InsumoTexto.kt` (módulo 6)
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/HistorialInsumoFragment.kt` (módulo 6)
+- `app/src/main/res/layout/item_movimiento_insumo.xml` (módulo 6, solo el comentario)
+- `app/src/main/res/navigation/nav_graph.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- Ninguno. El módulo 9 no tenía repositorio temporal (`TemporaryX`) que borrar.
+
+### Desviaciones / notas
+- **Cambios en el módulo 6 (reportados):** tipo de movimiento nuevo Venta (aparece en el filtro del historial), `pedidoId` en el movimiento y `descontarPlantas`. La fila del historial usa `tvVisita` para mostrar el origen: la visita de un consumo o el pedido de una venta. `HistorialInsumoViewModel` no cambió (la lista de la tarea decía que sí; no hizo falta).
+- **Botón "Cancelar pedido" nuevo** en el detalle (la maqueta solo tenía "Cambiar estado"). "Cambiar estado" muestra el siguiente paso: "Marcar como despachado" o "Marcar como entregado", y se oculta en los entregados y cancelados.
+- **Insumos en la misma pantalla del alta:** como en el registro de visitas (tarea 56), se agregaron el menú de planta, la cantidad y "Quitar" en cada línea; `item_detalle_pedido.xml` tiene `tvAviso` y `btnQuitar`, que solo se ven en el alta.
+- **Precio del catálogo en el repositorio:** el alta calcula el total con el precio que ve, pero el repositorio vuelve a poner el del catálogo al guardar; si cambia en ese momento, gana el del catálogo.
+- **Sin transacción entre listas:** inventario y pedidos tienen su propio `Mutex`; anotado en `CLAUDE.md` para la versión 2.
+- **Pedido entregado de ejemplo** sin movimiento en el inventario (es dato de ejemplo).
+- Sin pago (módulo 10). No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Menú → Pedidos: 3 pedidos, el más reciente arriba: #0003 de Ana Gómez (Crisantemo, Pendiente), #0002 de Juan Pérez (Helecho, Pendiente) y #0001 de María López (Entregado, $646.50).
+2. Filtro "Pendiente": solo #0003 y #0002.
+3. Abrir #0003 → Marcar como despachado → Confirmar: "No hay existencia suficiente de Crisantemo en el inventario"; sigue Pendiente.
+4. Abrir #0002 → Marcar como despachado → Confirmar: pasa a Despachado; "Cancelar pedido" desaparece y el botón dice "Marcar como entregado".
+5. Inventario: Helecho con 6 piezas. Ver movimientos: Venta de -2 piezas con "Pedido #0002".
+6. Nuevo pedido sin datos → Guardar: marca cliente y "Agrega al menos una planta". Elegir María López; Bugambilia 2 y Lavanda 4: en Lavanda sale "Hay 3 en inventario; se revisa al despachar". El total suma $360.00 + $382.00 = $742.00.
+7. Guardar: aparece arriba como #0004, Pendiente.
+8. Abrir #0004 → Cancelar pedido → Confirmar: queda Cancelado (en rojo) y sin botones.
+
+## Tarea 56: Módulo 8, Registro de visitas en memoria
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; clases nuevas en `build/` con la hora de la compilación (`InMemoryRegistroVisitaRepository`, `RegistroVisitaViewModel`) |
+| Tipos de servicio y checklist fijos por tipo | OK | `domain/RegistroVisita.kt:6, 16, 36` |
+| Existencia insuficiente como excepción propia | OK | `domain/RegistroVisita.kt:58` |
+| Hoy o atrasadas se registran; atrasada = programada antes de hoy | OK | `domain/Visita.kt:24, 28` |
+| Validación: tipo obligatorio y al menos una actividad de ese tipo | OK | `domain/ValidacionRegistroVisita.kt:23, 27` |
+| Insumos repetidos se suman | OK | `domain/ValidacionRegistroVisita.kt:50` |
+| Consumo todo o nada, con la visita en el movimiento | OK | `data/repository/InMemoryInsumoRepository.kt:129, 137, 146` |
+| Marcar realizada solo si se puede registrar | OK | `data/repository/InMemoryVisitaRepository.kt:100` |
+| Visita atrasada de ejemplo (ayer) | OK | `data/repository/InMemoryVisitaRepository.kt:42` (dentro del bloque `DATOS-EJEMPLO`) |
+| Registro: sin doble registro; revisa la visita; descuenta y marca realizada | OK | `data/repository/InMemoryRegistroVisitaRepository.kt:48, 55, 60, 63` |
+| Registro de ejemplo con marca | OK | `data/repository/InMemoryRegistroVisitaRepository.kt:28` |
+| Una sola instancia en `AppModule` | OK | `ui/AppModule.kt:34, 56` |
+| Agenda: atrasadas marcadas; "Registrar" solo si se puede; modo "por registrar" | OK | `ui/visita/VisitaViewModel.kt:108, 118, 149`; `ui/visita/VisitaFragment.kt:87, 164, 166, 197` |
+| Agenda: título y vacío según el modo; marca y botón en la fila | OK | `res/layout/fragment_visita.xml:26, 73`; `res/layout/item_visita.xml:25, 69` |
+| Registro: carga solo visitas que se pueden registrar | OK | `ui/registro/RegistroVisitaViewModel.kt:155` |
+| Registro: al cambiar de tipo se quitan las actividades del anterior | OK | `ui/registro/RegistroVisitaViewModel.kt:169, 171` |
+| Registro: la cantidad no pasa la existencia (menos lo ya agregado) | OK | `ui/registro/RegistroVisitaViewModel.kt:201` |
+| Registro: finaliza con `llamadaSegura`; existencia insuficiente con aviso | OK | `ui/registro/RegistroVisitaViewModel.kt:254, 260`; `ui/registro/RegistroVisitaFragment.kt:144` |
+| Registro: casillas sin avisos falsos al reciclar; fotos con permiso permanente | OK | `ui/registro/RegistroVisitaFragment.kt:52, 58, 130, 209` |
+| Registro: layout enlazado (estado, checklist, insumos, observaciones, fotos, finalizar) | OK | `res/layout/fragment_registro_visita.xml:62, 164, 179, 206, 257, 267, 298, 327, 364, 402`; `res/layout/item_insumo_utilizado.xml:28` |
+| Inventario: consumos con "Visita: jardín" | OK | `ui/insumo/HistorialInsumoViewModel.kt:25, 68`; `ui/insumo/HistorialInsumoFragment.kt:113` |
+| Jardín: historial de mantenimiento de sus visitas y texto si no hay | OK | `ui/jardin/JardinDetalleViewModel.kt:72, 86`; `ui/jardin/JardinDetalleFragment.kt:47, 93`; `res/layout/fragment_jardin_detalle.xml:184` |
+| Navegación: registro con `visitaId`; Agenda con `soloPorRegistrar`; tarjeta del menú a la Agenda | OK | `res/navigation/nav_graph.xml:132, 137, 164, 320, 324` |
+| Marcas TEMPORAL-DISEÑO sin cambios (32) | OK | `grep -rn "TEMPORAL-DISEÑO" java res`: 32 (el módulo 8 no tenía accesos temporales) |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/56-registro-visitas-en-memoria.md`
+- `app/src/main/java/com/example/triplejardines7/domain/RegistroVisita.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/ValidacionRegistroVisita.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/RegistroVisitaRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryRegistroVisitaRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/registro/ServicioTexto.kt`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/domain/Visita.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/registro/RegistroVisitaViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/registro/RegistroVisitaFragment.kt`
+- `app/src/main/res/layout/fragment_registro_visita.xml`
+- `app/src/main/res/layout/item_insumo_utilizado.xml`
+- `app/src/main/java/com/example/triplejardines7/data/repository/VisitaRepository.kt` (módulo 7)
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryVisitaRepository.kt` (módulo 7)
+- `app/src/main/java/com/example/triplejardines7/ui/visita/VisitaViewModel.kt` (módulo 7)
+- `app/src/main/java/com/example/triplejardines7/ui/visita/VisitaFragment.kt` (módulo 7)
+- `app/src/main/res/layout/fragment_visita.xml` (módulo 7)
+- `app/src/main/res/layout/item_visita.xml` (módulo 7)
+- `app/src/main/java/com/example/triplejardines7/data/repository/InsumoRepository.kt` (módulo 6)
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryInsumoRepository.kt` (módulo 6)
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/HistorialInsumoViewModel.kt` (módulo 6)
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/HistorialInsumoFragment.kt` (módulo 6)
+- `app/src/main/res/layout/item_movimiento_insumo.xml` (módulo 6, solo el comentario)
+- `app/src/main/java/com/example/triplejardines7/ui/jardin/JardinDetalleViewModel.kt` (módulo 4)
+- `app/src/main/java/com/example/triplejardines7/ui/jardin/JardinDetalleFragment.kt` (módulo 4)
+- `app/src/main/res/layout/fragment_jardin_detalle.xml` (módulo 4)
+- `app/src/main/res/navigation/nav_graph.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- Ninguno.
+
+### Desviaciones / notas
+- **Cambios en otros módulos (reportados):** módulo 7 (la Agenda muestra las atrasadas, "Registrar" y el modo "por registrar"; `marcarRealizada`), módulo 6 (`registrarConsumo` y la visita en el historial) y módulo 4 (historial de mantenimiento del jardín). Son los enlaces que la referencia pide entre estos módulos.
+- **Decisión de la tarea 55 cambiada:** la Agenda ya no oculta las visitas atrasadas; salen primero (son las de fecha más antigua) y marcadas en rojo.
+- **Tarjeta del menú:** `action_menu_to_registro_visita` ahora lleva a la Agenda con `soloPorRegistrar = true`, sin tocar `MenuFragment` ni `MenuViewModel`. El registro siempre necesita una visita.
+- **Insumos en la misma pantalla:** la maqueta solo tenía el botón "Agregar insumo"; se agregaron el menú de insumo, la cantidad y "Quitar" en cada fila (`btnQuitar`, nuevo en `item_insumo_utilizado.xml`). El menú solo muestra insumos con existencia.
+- **Tres listas sin transacción:** el registro revisa la visita, descuenta los insumos y la marca realizada. Si la visita cambiara justo entre esos pasos, el inventario quedaría descontado; en la versión 2 con Room irá en una sola transacción. Anotado en `CLAUDE.md`.
+- **Registro de ejemplo:** la visita realizada de ejemplo (Jardín Norte, hace 3 días) tiene un registro sin insumos ni fotos, para que el historial del jardín no salga vacío.
+- **"Registrar" en su propia línea:** con Cancelar y Reasignar no cabían tres botones en una fila en teléfonos angostos.
+- Sin calificación al cerrar (módulo 11) ni portafolio (módulo 12). No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Menú → Agenda: la primera visita es la de ayer (Jardín Sur, Luis Méndez) con "Atrasada" y "Registrar". La de hoy también tiene "Registrar"; las de días siguientes, no.
+2. Menú → Registro de visitas: título "Visitas por registrar", solo la de ayer y la de hoy.
+3. Registrar la de ayer → Finalizar sin datos: marca el tipo de servicio. Elegir Mantenimiento general sin marcar actividades: "Marca al menos una actividad realizada".
+4. Marcar Corte de pasto y Deshierbe. Cambiar a Poda y volver: las casillas se desmarcan.
+5. Insumo Tierra preparada (hay 6 bultos), cantidad 7 → Agregar: "Solo hay 6 bultos disponibles". Con 2 → aparece en la lista; "Quitar" lo borra; agregarlo de nuevo.
+6. Elegir foto de antes y de después desde la galería: se ven en sus tarjetas.
+7. Finalizar: "Visita registrada" y regresa; la visita ya no está en la Agenda.
+8. Inventario: Tierra preparada con 4 bultos. Ver movimientos: arriba un Consumo de -2 bultos con "Visita: Jardín Sur".
+9. Clientes → Juan Pérez → Ver jardines → Jardín Sur: el historial muestra el registro de hoy (Mantenimiento general, Luis Méndez). Jardín Norte muestra el registro de ejemplo de hace 3 días.
+
+## Tarea 55: Módulo 7, Agenda de visitas en memoria
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; clases nuevas en `build/` con la hora de la compilación (`InMemoryVisitaRepository`, `InMemoryJardineroRepository`) |
+| Estados Programada, Realizada y Cancelada | OK | `domain/Visita.kt:8` |
+| Horario ocupado como excepción propia | OK | `domain/Visita.kt:25` |
+| Zonas comparadas sin mayúsculas ni espacios | OK | `domain/Jardinero.kt:13` |
+| Validación: obligatorios; fecha u hora pasadas | OK | `domain/ValidacionVisita.kt:8, 28, 37, 43` |
+| Jardineros de ejemplo con marca | OK | `data/repository/InMemoryJardineroRepository.kt:15` |
+| Repositorio: revisa fecha pasada, jardín y jardinero | OK | `data/repository/InMemoryVisitaRepository.kt:55, 58, 61` |
+| Repositorio: horario ocupado en alta y reasignación | OK | `data/repository/InMemoryVisitaRepository.kt:67, 85, 109` |
+| Repositorio: solo se reasignan o cancelan visitas programadas; cancelar conserva la visita | OK | `data/repository/InMemoryVisitaRepository.kt:93, 99` |
+| Visitas de ejemplo con marca, relativas a hoy | OK | `data/repository/InMemoryVisitaRepository.kt:29` |
+| Todos los jardines (módulo 4) | OK | `data/repository/JardinRepository.kt:11`; `data/repository/InMemoryJardinRepository.kt:53` |
+| Una sola instancia de cada repositorio en `AppModule` | OK | `ui/AppModule.kt:28-30, 47` |
+| Agenda: 4 `Flow` combinados; solo programadas de hoy en adelante | OK | `ui/visita/VisitaViewModel.kt:89, 100` |
+| Agenda: filtro por zona y cancelación con `llamadaSegura` | OK | `ui/visita/VisitaViewModel.kt:125, 140` |
+| Agenda: `ListAdapter`, confirmación al cancelar, navegación | OK | `ui/visita/VisitaFragment.kt:77, 79, 105, 124` |
+| Agenda: progreso, error, vacío, botón definitivo y botones por fila | OK | `res/layout/fragment_visita.xml:48, 64, 75, 88`; `res/layout/item_visita.xml:64, 73` |
+| Alta: jardín inicial desde el detalle del jardín | OK | `ui/visita/VisitaFormViewModel.kt:109`; `ui/visita/VisitaFormFragment.kt:197` |
+| Alta: evento del selector con el valor envuelto (abre aunque no haya fecha) | OK | `ui/visita/VisitaFormViewModel.kt:34` |
+| Alta: solo fechas de hoy en adelante; selectores reenlazados al girar | OK | `ui/visita/VisitaFormFragment.kt:88-89, 136` |
+| Alta: valida y marca horario ocupado en el jardinero | OK | `ui/visita/VisitaFormViewModel.kt:154, 168`; `ui/visita/VisitaFormFragment.kt:98` |
+| Alta: zona del jardín sin editar; fecha, hora y guardar enlazados | OK | `res/layout/fragment_visita_form.xml:86, 125, 149, 190` |
+| Reasignar: solo programadas; jardineros de la zona o todos | OK | `ui/visita/ReasignarVisitaViewModel.kt:91, 104, 132` |
+| Reasignar: ayuda según la zona; confirmar enlazado | OK | `res/layout/fragment_reasignar_visita.xml:61, 146, 164` |
+| Jardín: "Programar visita" con `Event` y navegación | OK | `ui/jardin/JardinDetalleViewModel.kt:58`; `ui/jardin/JardinDetalleFragment.kt:43`; `res/layout/fragment_jardin_detalle.xml:193` |
+| Navegación: acciones, `jardinId` con `-1L` y `visitaId` | OK | `res/navigation/nav_graph.xml:124, 128, 142, 375, 430` |
+| Borrados 2 accesos temporales (de 40 a 32 marcas), sin referencias | OK | `grep -rn "TEMPORAL-DISEÑO" java res`: 32; `grep "dev_visita_to\|btnDevNuevaVisita\|btnDevReasignarVisita\|dev_btn_nueva_visita\|dev_btn_reasignar_visita"`: 0; `CLAUDE.md`, "Pendientes de borrado" |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/55-agenda-en-memoria.md`
+- `app/src/main/java/com/example/triplejardines7/domain/Jardinero.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/Visita.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/ValidacionVisita.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/JardineroRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryJardineroRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/VisitaRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryVisitaRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/visita/VisitaTexto.kt`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/visita/VisitaViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/visita/VisitaFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/visita/VisitaFormViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/visita/VisitaFormFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/visita/ReasignarVisitaViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/visita/ReasignarVisitaFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/JardinRepository.kt` (módulo 4)
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryJardinRepository.kt` (módulo 4)
+- `app/src/main/java/com/example/triplejardines7/ui/jardin/JardinDetalleViewModel.kt` (módulo 4)
+- `app/src/main/java/com/example/triplejardines7/ui/jardin/JardinDetalleFragment.kt` (módulo 4)
+- `app/src/main/res/layout/fragment_visita.xml`
+- `app/src/main/res/layout/item_visita.xml`
+- `app/src/main/res/layout/fragment_visita_form.xml`
+- `app/src/main/res/layout/fragment_reasignar_visita.xml`
+- `app/src/main/res/layout/fragment_jardin_detalle.xml` (módulo 4)
+- `app/src/main/res/navigation/nav_graph.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- Ninguno. El módulo 7 no tenía repositorio temporal (`TemporaryX`) que borrar.
+
+### Desviaciones / notas
+- **Cambios en el módulo 4 (reportados):** `JardinRepository` tiene `observarTodosLosJardines()` (la Agenda muestra jardines de todos los clientes) y el botón "Programar visita" del detalle del jardín abre el alta con ese jardín. No cambia nada más del módulo 4.
+- **Jardineros sin usuarios:** `Jardinero` y `InMemoryJardineroRepository` son provisionales hasta la fase 4 (decisión de hoy). No llevan la marca TEMPORAL-DISEÑO porque no son accesos de diseño; quedan anotados en "Notas para conectar módulos" de `CLAUDE.md`.
+- **`ErrorCampo` sin cambios:** la fecha u hora pasadas usan `FORMATO_INVALIDO` con su propio texto, y el horario ocupado es un estado aparte del formulario. Agregar valores a `ErrorCampo` habría obligado a tocar el `when` del alta de cliente (módulo 3).
+- **Zona en el alta:** se muestra la del jardín sin poder editarla (la maqueta la tenía como menú desplegable). La zona de la visita es la del jardín (tarea 52).
+- **Cancelar:** botón nuevo en cada fila, con confirmación (no estaba en la maqueta). La visita cancelada se conserva con su estado.
+- **Choque de horario:** solo por la misma fecha y hora exactas; las visitas no tienen duración.
+- **Visita de hoy ya pasada:** la de ejemplo de las 09:00 sigue en la Agenda todo el día (la lista filtra por fecha, no por hora), porque aún no se registra (módulo 8).
+- No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Menú → Agenda: 4 visitas (hoy, mañana, en 2 y en 3 días), con jardín, cliente, jardinero y zona.
+2. Filtro "Centro": 2 visitas (Carlos y Sofía). "Todas": las 4.
+3. Reasignar la visita de hoy (Carlos, Centro): se propone solo Sofía Herrera. Confirmar: la fila muestra a Sofía. En la del Jardín Norte (Ana) no hay otros en la zona: la ayuda dice que se muestran todos.
+4. Cancelar la visita de mañana → Cancelar visita: sale de la lista y aparece "Visita cancelada".
+5. Nueva visita sin datos → Guardar: marca jardín, fecha, hora y jardinero. Elegir hoy y una hora que ya pasó: "Esa hora de hoy ya pasó".
+6. Programar Jardín Sur con Luis Méndez en 2 días a las 08:00: "El jardinero ya tiene una visita a esa fecha y hora". Con las 09:00 se guarda y aparece en la Agenda.
+7. Clientes → María López → Ver jardines → Jardín Central → Programar visita: el alta abre con el jardín y la zona Centro ya puestos. Al guardar, regresa al detalle del jardín.
+8. Girar la pantalla con el selector de fecha abierto y elegir una fecha: el campo la muestra.
+
+## Tarea 54: Módulo 6, Inventario en memoria
+
+### Verificación
+
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila sin errores ni avisos | OK | `./gradlew :app:assembleDebug --warning-mode all`: BUILD SUCCESSFUL, sin `w:` ni `e:`; las clases nuevas están en `build/` (`FragmentMovimientoInsumoBinding`, `InMemoryInsumoRepository`) |
+| Tipos de insumo, unidades y movimientos como `enum` | OK | `domain/Insumo.kt:6, 16, 38` |
+| Stock bajo: existencia menor que el mínimo | OK | `domain/Insumo.kt:34` |
+| Disponibilidad: mayor que 0 disponible, si no agotada | OK | `domain/Insumo.kt:57, 62` |
+| Cantidades enteras de hasta 6 dígitos, sin signo | OK | `domain/ValidacionInsumo.kt:13` (expresión revisada: `\\d`) |
+| Alta: planta obligatoria solo con tipo planta | OK | `domain/ValidacionInsumo.kt:35, 41` |
+| Movimiento: entrada mayor que 0; ajuste distinto de la existencia | OK | `domain/ValidacionInsumo.kt:75, 79` |
+| Repositorio: existencia por planta (suma de insumos ligados) | OK | `data/repository/InMemoryInsumoRepository.kt:72` |
+| Repositorio: no liga plantas que no existen | OK | `data/repository/InMemoryInsumoRepository.kt:97` |
+| Repositorio: existencia inicial como entrada | OK | `data/repository/InMemoryInsumoRepository.kt:103` |
+| Repositorio: existencia y movimiento en una sola operación; rechaza movimientos sin cambio | OK | `data/repository/InMemoryInsumoRepository.kt:127, 136` |
+| Historial del más reciente al más antiguo | OK | `data/repository/InMemoryInsumoRepository.kt:155` |
+| Datos de ejemplo con marca | OK | `data/repository/InMemoryInsumoRepository.kt:31, 158` |
+| Una sola instancia en `AppModule`, con el repositorio de plantas | OK | `ui/AppModule.kt:22, 36` |
+| Lista: `Flow` con `.catch`, `ListAdapter`, stock bajo por fila | OK | `ui/insumo/InsumoViewModel.kt:52`; `ui/insumo/InsumoFragment.kt:78, 105`; `res/layout/item_insumo.xml:43, 49` |
+| Lista: progreso, error, vacío y botones definitivos | OK | `res/layout/fragment_insumo.xml:31, 47, 58, 71, 81` |
+| Movimiento: entrada o ajuste con `checked` enlazado; pista según el tipo | OK | `res/layout/fragment_movimiento_insumo.xml:93, 101, 113-114, 123` |
+| Movimiento: valida y guarda con `llamadaSegura`; se cierra al guardar | OK | `ui/insumo/MovimientoInsumoViewModel.kt:91, 100`; `ui/insumo/MovimientoInsumoFragment.kt:53, 63` |
+| Alta: tipo, unidad y planta con `setSimpleItems`; texto restaurado desde el ViewModel | OK | `ui/insumo/InsumoFormFragment.kt:50, 54, 64, 69, 72, 75` |
+| Alta: campo de unidad nuevo; planta solo con tipo planta; 3 campos con doble vía | OK | `res/layout/fragment_insumo_form.xml:68, 90, 113, 156, 175, 197` |
+| Alta: guarda con `llamadaSegura` | OK | `ui/insumo/InsumoFormViewModel.kt:102` |
+| Historial: movimientos con nombre del insumo; filtro funcional | OK | `ui/insumo/HistorialInsumoViewModel.kt:58, 74` |
+| Historial: cantidad con signo y color, "Sin usuario", visita oculta | OK | `ui/insumo/HistorialInsumoFragment.kt:109, 112, 113` |
+| Historial: progreso, error y vacío | OK | `res/layout/fragment_historial_insumo.xml:48, 64, 75` |
+| Catálogo: disponibilidad en la lista y el detalle, se actualiza sola | OK | `ui/planta/PlantaViewModel.kt:64-65`; `ui/planta/PlantaDetalleViewModel.kt:66`; `ui/planta/PlantaFragment.kt:114`; `ui/planta/PlantaDetalleFragment.kt:54`; `res/layout/fragment_planta_detalle.xml:115` |
+| Navegación: 3 acciones y destino `<dialog>` con `insumoId` | OK | `res/navigation/nav_graph.xml:104, 108, 112, 396, 403` |
+| Borrados 2 accesos temporales (de 48 a 40 marcas), sin referencias | OK | `grep -rn "TEMPORAL-DISEÑO" java res`: 40; `grep "dev_insumo\|btnDevNuevoInsumo\|dev_btn_historial_insumo\|dev_btn_nuevo_insumo"`: 0; `CLAUDE.md`, "Pendientes de borrado" |
+| `domain/` sin `android.*` | OK | `grep "import android" domain`: 0 |
+
+### Archivos creados
+- `app/src/main/tareas/54-inventario-en-memoria.md`
+- `app/src/main/java/com/example/triplejardines7/domain/Insumo.kt`
+- `app/src/main/java/com/example/triplejardines7/domain/ValidacionInsumo.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InsumoRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/data/repository/InMemoryInsumoRepository.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/InsumoTexto.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/MovimientoInsumoFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/MovimientoInsumoViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/planta/DisponibilidadTexto.kt`
+- `app/src/main/res/layout/fragment_movimiento_insumo.xml`
+
+### Archivos modificados
+- `app/src/main/java/com/example/triplejardines7/ui/AppModule.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/InsumoViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/InsumoFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/InsumoFormViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/InsumoFormFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/HistorialInsumoViewModel.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/insumo/HistorialInsumoFragment.kt`
+- `app/src/main/java/com/example/triplejardines7/ui/planta/PlantaViewModel.kt` (módulo 5)
+- `app/src/main/java/com/example/triplejardines7/ui/planta/PlantaFragment.kt` (módulo 5)
+- `app/src/main/java/com/example/triplejardines7/ui/planta/PlantaDetalleViewModel.kt` (módulo 5)
+- `app/src/main/java/com/example/triplejardines7/ui/planta/PlantaDetalleFragment.kt` (módulo 5)
+- `app/src/main/res/layout/fragment_insumo.xml`
+- `app/src/main/res/layout/item_insumo.xml`
+- `app/src/main/res/layout/fragment_insumo_form.xml`
+- `app/src/main/res/layout/fragment_historial_insumo.xml`
+- `app/src/main/res/layout/item_movimiento_insumo.xml`
+- `app/src/main/res/layout/item_planta.xml` (módulo 5)
+- `app/src/main/res/layout/fragment_planta_detalle.xml` (módulo 5)
+- `app/src/main/res/navigation/nav_graph.xml`
+- `app/src/main/res/values/strings.xml`
+- `app/src/main/CLAUDE.md`
+- `app/src/main/tareas/estados.md`
+
+### Archivos eliminados
+- Ninguno. El módulo 6 no tenía repositorio temporal (`TemporaryX`) que borrar.
+
+### Desviaciones / notas
+- **Cambios en el módulo 5 (reportados):** la lista y el detalle del catálogo reciben también el repositorio de insumos para mostrar "Disponible" (color primario) o "Agotada" (color de error). La lista ahora trabaja con `FilaPlanta` (planta + disponibilidad). Se agregó `ui/planta/DisponibilidadTexto.kt`, que no estaba en la primera versión de la tarea (ya está en su lista).
+- **Ajuste por conteo:** se escribe la existencia contada, no la diferencia, para no pedir números negativos. Es la recomendación de la tarea y se puede cambiar.
+- **Planta sin insumo:** sale "Agotada". Si se prefiere ocultar la disponibilidad de las plantas que no están en el inventario, es un cambio pequeño en `PlantaViewModel` y `PlantaDetalleViewModel`.
+- **Campo de unidad nuevo** en el alta (`tilUnidad`, `etUnidad`): la maqueta de la tarea 41 no lo tenía.
+- **Ventana de movimiento:** `BottomSheetDialogFragment` como destino `<dialog>` del grafo, con su propio ViewModel y su layout con DataBinding. No necesita librerías nuevas (viene en Material).
+- **Filtro del historial funcional:** en la maqueta era solo visual. El tipo Consumo aparece en el filtro, pero no habrá consumos hasta el módulo 8.
+- **Textos con plural:** las cantidades usan `<plurals>` ("1 pieza", "12 piezas"; con signo en el historial: "+5 kg").
+- **Sin edición ni borrado de insumos**, igual que en los módulos 3 a 5. El Dashboard ("Insumos bajos") sigue con datos temporales hasta la fase 3.
+- No se probó en el emulador. No se hizo commit.
+
+### Pasos de prueba en el emulador
+1. Menú → Inventario: 8 insumos; Crisantemo, Lavanda y Tierra preparada con "Stock bajo".
+2. Menú → Catálogo: Crisantemo "Agotada" en rojo; las otras tres, "Disponible".
+3. Inventario → tocar Crisantemo → Entrada, 6 → Guardar: aviso y la fila muestra "Existencia: 6 piezas · Mínimo: 4", sin "Stock bajo".
+4. Catálogo: Crisantemo ahora "Disponible".
+5. Inventario → tocar Lavanda → Ajuste, 3 → Guardar: error (igual a la existencia). Con 1 → se guarda.
+6. Inventario → Ver movimientos: arriba el ajuste de Lavanda (-2 piezas, rojo) y la entrada de Crisantemo (+6 piezas, verde). Filtro "Ajuste": solo ajustes. Filtro "Consumo": "No hay movimientos para mostrar".
+7. Inventario → Nuevo insumo: Guardar vacío marca nombre, tipo y unidad. Tipo Planta muestra el campo de planta, obligatorio. Guardar uno de tipo Planta ligado a Helecho con existencia 2: aparece en la lista y en el historial como entrada.
 
 ## Tarea 53: Módulo 5, Catálogo de plantas en memoria
 

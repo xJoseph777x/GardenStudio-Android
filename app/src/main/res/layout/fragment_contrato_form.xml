@@ -5,6 +5,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.contrato.ContratoFormViewModel" />
@@ -31,6 +33,15 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
+            <TextView
+                android:id="@+id/tvObligatorios"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/form_obligatorios"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
             <!-- Sección: Cliente -->
             <TextView
                 android:id="@+id/tvSeccionCliente"
@@ -41,7 +52,7 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Opciones: se cargan en la etapa lógica. -->
+            <!-- Opciones de cliente, jardín y servicio: las pone el Fragment (setSimpleItems). -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilCliente"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -58,6 +69,23 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilJardin"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/contrato_form_jardin"
+                app:helperText="@string/contrato_form_jardin_ayuda">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/etJardin"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
             <!-- Sección: Servicio -->
             <TextView
                 android:id="@+id/tvSeccionServicio"
@@ -68,7 +96,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Opciones: se cargan en la etapa lógica. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilServicio"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -82,6 +109,24 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="none" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/tilVisitas"
+                style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:hint="@string/contrato_form_visitas">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/etVisitas"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="2"
+                    android:text="@={viewModel.visitas}" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -110,11 +155,18 @@
                     android:layout_weight="1"
                     android:hint="@string/contrato_form_fecha_inicio">
 
+                    <!-- Tocar el campo abre el selector de fecha (lo muestra el Fragment). -->
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etFechaInicio"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="date" />
+                        android:clickable="true"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:onClick="@{() -> viewModel.onElegirFechaInicio()}"
+                        android:text="@{viewModel.fechaInicioTexto}"
+                        tools:text="Mié 1 ene 2026" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -131,13 +183,19 @@
                         android:id="@+id/etFechaFin"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:inputType="date" />
+                        android:clickable="true"
+                        android:cursorVisible="false"
+                        android:focusable="false"
+                        android:inputType="none"
+                        android:onClick="@{() -> viewModel.onElegirFechaFin()}"
+                        android:text="@{viewModel.fechaFinTexto}"
+                        tools:text="Jue 31 dic 2026" />
 
                 </com.google.android.material.textfield.TextInputLayout>
 
             </LinearLayout>
 
-            <!-- Sección: Pago -->
+            <!-- Pago -->
             <TextView
                 android:id="@+id/tvSeccionPago"
                 android:layout_width="match_parent"
@@ -160,9 +218,21 @@
                     android:id="@+id/etMensualidad"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="numberDecimal" />
+                    android:inputType="numberDecimal"
+                    android:text="@={viewModel.mensualidad}" />
 
             </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Cuántas mensualidades genera la vigencia elegida: el texto lo pone el Fragment. -->
+            <TextView
+                android:id="@+id/tvMensualidades"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="@{viewModel.tieneMensualidades ? View.VISIBLE : View.GONE}"
+                tools:text="Se generarán 12 mensualidades" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnGuardar"
@@ -170,6 +240,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
+                android:enabled="@{!viewModel.isSaving}"
+                android:onClick="@{() -> viewModel.guardar()}"
                 android:text="@string/contrato_form_guardar"
                 android:textAllCaps="false" />
 

@@ -15,6 +15,7 @@ import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentPlantaDetalleBinding
 import com.example.triplejardines7.ui.AppModule
 import com.example.triplejardines7.ui.mostrarFoto
+import com.google.android.material.color.MaterialColors
 
 class PlantaDetalleFragment : Fragment() {
 
@@ -47,6 +48,15 @@ class PlantaDetalleFragment : Fragment() {
                 )
             }
         }
+
+        viewModel.disponibilidad.observe(viewLifecycleOwner) { disponibilidad ->
+            disponibilidad?.let {
+                binding.tvDisponibilidad.setText(it.textoRes())
+                binding.tvDisponibilidad.setTextColor(
+                    MaterialColors.getColor(binding.tvDisponibilidad, it.colorAttr())
+                )
+            }
+        }
     }
 
     override fun onDestroyView() {
@@ -67,7 +77,11 @@ class PlantaDetalleFragment : Fragment() {
             val args = extras[DEFAULT_ARGS_KEY]
                 ?: throw IllegalArgumentException("Faltan argumentos para PlantaDetalleFragment")
             val plantaId = args.getLong(ARG_PLANTA_ID)
-            return PlantaDetalleViewModel(AppModule.providePlantaRepository(), plantaId) as T
+            return PlantaDetalleViewModel(
+                AppModule.providePlantaRepository(),
+                AppModule.provideInsumoRepository(),
+                plantaId
+            ) as T
         }
     }
 }

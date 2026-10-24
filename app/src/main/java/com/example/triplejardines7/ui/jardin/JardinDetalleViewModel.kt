@@ -7,8 +7,15 @@ import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.example.triplejardines7.data.repository.ClienteRepository
 import com.example.triplejardines7.data.repository.JardinRepository
+import com.example.triplejardines7.data.repository.JardineroRepository
+import com.example.triplejardines7.data.repository.RegistroVisitaRepository
+import com.example.triplejardines7.data.repository.VisitaRepository
 import com.example.triplejardines7.domain.Jardin
+import com.example.triplejardines7.domain.RegistroVisita
+import com.example.triplejardines7.ui.Event
 import com.example.triplejardines7.ui.llamadaSegura
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 sealed interface JardinDetalleUiState {
@@ -17,10 +24,19 @@ sealed interface JardinDetalleUiState {
     object Error : JardinDetalleUiState
 }
 
-// Datos y características del jardín (módulo 4). El historial de mantenimiento llega con el módulo 8.
+// Fila del historial de mantenimiento: un registro de visita del jardín con el nombre del jardinero.
+data class FilaHistorialJardin(
+    val registro: RegistroVisita,
+    val nombreJardinero: String
+)
+
+// Datos y características del jardín (módulo 4), con su historial de mantenimiento (módulo 8).
 class JardinDetalleViewModel(
     private val jardinRepository: JardinRepository,
     private val clienteRepository: ClienteRepository,
+    private val registroRepository: RegistroVisitaRepository,
+    private val visitaRepository: VisitaRepository,
+    private val jardineroRepository: JardineroRepository,
     private val jardinId: Long
 ) : ViewModel() {
 
@@ -46,8 +62,38 @@ class JardinDetalleViewModel(
     val tieneSuperficie: LiveData<Boolean> = superficie.map { it.isNotEmpty() }
     val tieneDescripcion: LiveData<Boolean> = descripcion.map { it.isNotEmpty() }
 
+    // Abre el alta de visita (módulo 7) con este jardín ya elegido; lleva el id del jardín.
+    private val _programarVisitaEvent = MutableLiveData<Event<Long>>()
+    val programarVisitaEvent: LiveData<Event<Long>> get() = _programarVisitaEvent
+
+    // Registros de las visitas de este jardín, del más reciente al más antiguo; se actualiza solo.
+    private val _historial = MutableLiveData<List<FilaHistorialJardin>>(emptyList())
+    val historial: LiveData<List<FilaHistorialJardin>> get() = _historial
+    val sinHistorial: LiveData<Boolean> = _historial.map { it.isEmpty() }
+
     init {
         cargar()
+        viewModelScope.launch {
+            combine(
+                registroRepository.observarRegistros(),
+                visitaRepository.observarVisitas(),
+                jardineroRepository.observarJardineros()
+            ) { registros, visitas, jardineros ->
+                val visitaPorId = visitas.associateBy { it.id }
+                val jardineroPorId = jardineros.associateBy { it.id }
+                registros.mapNotNull { registro ->
+                    visitaPorId[registro.visitaId]
+                        ?.takeIf { it.jardinId == jardinId }
+                        ?.let { FilaHistorialJardin(registro, jardineroPorId[it.jardineroId]?.nombre.orEmpty()) }
+                }.sortedByDescending { it.registro.fechaHora }
+            }
+                .catch { emit(emptyList()) }
+                .collect { _historial.value = it }
+        }
+    }
+
+    fun onProgramarVisita() {
+        _programarVisitaEvent.value = Event(jardinId)
     }
 
     fun cargar() {

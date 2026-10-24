@@ -105,14 +105,14 @@
                         android:textColor="?attr/colorPrimary"
                         tools:text="$0.00" />
 
-                    <!-- Disponibilidad según el stock: se muestra al conectar Inventario (módulo 6). -->
+                    <!-- Disponibilidad según el inventario (módulo 6): texto y color los pone el Fragment. -->
                     <TextView
                         android:id="@+id/tvDisponibilidad"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        android:visibility="gone"
+                        android:visibility="@{viewModel.tieneDisponibilidad ? View.VISIBLE : View.GONE}"
                         tools:text="@string/planta_disponible" />
 
                 </LinearLayout>

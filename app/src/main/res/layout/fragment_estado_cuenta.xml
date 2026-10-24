@@ -4,6 +4,8 @@
 
     <data>
 
+        <import type="android.view.View" />
+
         <variable
             name="viewModel"
             type="com.example.triplejardines7.ui.pago.EstadoCuentaViewModel" />
@@ -30,9 +32,30 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Cliente y contrato: se enlazan en la etapa lógica. -->
+            <ProgressBar
+                android:id="@+id/progressCuenta"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="16dp"
+                android:visibility="@{viewModel.isLoading ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
+
+            <TextView
+                android:id="@+id/tvError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/estado_cuenta_error_carga"
+                android:textColor="?attr/colorError"
+                android:textSize="14sp"
+                android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
+
+            <!-- Cliente y sus contratos activos (un renglón por contrato: lo escribe el Fragment). -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardCliente"
+                android:visibility="@{viewModel.hasCuenta ? View.VISIBLE : View.GONE}"
                 style="@style/Widget.Material3.CardView.Filled"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -50,7 +73,8 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                         android:textColor="?attr/colorOnSurface"
-                        tools:text="Nombre del cliente" />
+                        android:text="@{viewModel.nombreCliente}"
+                        tools:text="María López Hernández" />
 
                     <TextView
                         android:id="@+id/tvContrato"
@@ -58,15 +82,16 @@
                         android:layout_height="wrap_content"
                         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
                         android:textColor="?attr/colorOnSurfaceVariant"
-                        tools:text="Servicio contratado" />
+                        tools:text="Mantenimiento general · Jardín Central" />
 
                 </LinearLayout>
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Totales del estado de cuenta: los calcula el ViewModel en la etapa lógica. -->
+            <!-- Totales de los cargos exigibles: los calcula el ViewModel. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardResumen"
+                android:visibility="@{viewModel.hasCuenta ? View.VISIBLE : View.GONE}"
                 style="@style/Widget.Material3.CardView.Elevated"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -95,6 +120,7 @@
 
                         <TextView
                             android:id="@+id/tvCargado"
+                            android:text="@{viewModel.cargado}"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
@@ -120,6 +146,7 @@
 
                         <TextView
                             android:id="@+id/tvPagado"
+                            android:text="@{viewModel.pagado}"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
@@ -145,6 +172,7 @@
 
                         <TextView
                             android:id="@+id/tvAdeudo"
+                            android:text="@{viewModel.adeudo}"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
@@ -160,6 +188,7 @@
             <!-- Sección: Cargos y pagos -->
             <TextView
                 android:id="@+id/tvSeccionMovimientos"
+                android:visibility="@{viewModel.hasCuenta ? View.VISIBLE : View.GONE}"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
@@ -169,6 +198,7 @@
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvMovimientos"
+                android:visibility="@{viewModel.hasCuenta ? View.VISIBLE : View.GONE}"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -176,9 +206,22 @@
                 tools:itemCount="4"
                 tools:listitem="@layout/item_estado_cuenta" />
 
-            <!-- Navegación al alta de pago (tarea 37): se enlaza en la etapa lógica. -->
+            <TextView
+                android:id="@+id/tvSinCargos"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/estado_cuenta_sin_cargos"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:visibility="@{viewModel.sinCargos ? View.VISIBLE : View.GONE}"
+                tools:visibility="gone" />
+
+            <!-- Abre el alta de pago con este cliente elegido. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRegistrarPago"
+                android:visibility="@{viewModel.hasCuenta ? View.VISIBLE : View.GONE}"
+                android:onClick="@{() -> viewModel.onRegistrarPago()}"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

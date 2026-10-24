@@ -3,6 +3,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
     android:orientation="vertical"
     android:paddingVertical="8dp">
 
@@ -46,7 +49,7 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="20 oct 2026" />
 
-        <!-- Estado del cargo (pagado, pendiente, vencido): se enlaza en la etapa lógica. -->
+        <!-- Estado del cargo: texto y color los pone el ViewHolder. -->
         <TextView
             android:id="@+id/tvEstado"
             android:layout_width="wrap_content"
