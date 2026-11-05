@@ -7,7 +7,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.visita.VisitaFormViewModel" />
+            type="com.example.triplejardines7.vistamodelo.visita.VisitaFormViewModel" />
     </data>
 
     <androidx.core.widget.NestedScrollView

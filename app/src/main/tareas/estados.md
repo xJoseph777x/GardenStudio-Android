@@ -1240,3 +1240,523 @@ Usar como ejemplo el **módulo 5** (`ui/planta/`, `domain/Planta.kt`, `domain/Va
 - **Registro de visitas desde el menú:** al conectar el módulo 8, el registro necesita la visita. Entonces se decide si la tarjeta abre las visitas del día o si el registro se abre solo desde la Agenda.
 - **Accesos temporales que quedan (18):** altas, detalles, historiales, estado de cuenta, calificar, reasignar y vista del cliente. Necesitan un id de la fila o un botón definitivo; se borran al conectar su módulo.
 - No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 65 (rama `ligero`): código en 3 carpetas
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| `ui/`, `domain/` y `data/` ya no existen | OK | `java/com/example/triplejardines7/` solo tiene `MainActivity.kt`, `modelo/`, `vista/` y `vistamodelo/` |
+| Sin paquetes viejos en el código | OK | `grep -rnE "triplejardines7\.(ui\|domain\|data)\b" java res AndroidManifest.xml` → 0 resultados |
+| Solo cambió el nombre de clase en los XML | OK | 39 archivos de `res/`; ninguna línea cambiada fuera de `type="com.example..."` y `android:name="com.example..."` |
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Se movió con `git mv` | OK | 156 archivos con renombre en `git status` |
+
+## Archivos
+- **Movidos (156):** `ui/` → `vista/` y `vistamodelo/`; `domain/` y `data/repository/` → `modelo/<módulo>/` y `modelo/comun/`; `AppModule.kt` → `modelo/`.
+- **Modificados:** 39 XML de `res/` (nombres de clase) y `modelo/comun/Persona.kt`.
+- **Creados:** `tareas/65-carpetas-ligero.md`.
+- **Eliminados:** carpetas `ui/`, `domain/` y `data/` (vacías).
+
+## Desviaciones / notas
+- **`Persona` ya no es `sealed`:** Kotlin exige que las clases de una `sealed interface` estén en su mismo paquete, y `Cliente` y `Usuario` quedaron en `modelo/cliente` y `modelo/usuario`. Nadie usaba `Persona` en un `when`, así que no cambia el comportamiento. Era el único cambio de código.
+- **Dos ViewModels dependen de `vista/` (pendiente para la reescritura de su módulo):** `PagoFormViewModel` importa `fechaPago` (de `vista/pago/PagoTexto.kt`) y `PedidoDetalleViewModel` importa `numeroPedido` (de `vista/pedido/PedidoTexto.kt`). Rompen la regla vista → vistamodelo → modelo.
+- **Pendiente:** 283 líneas con `Long`/`Double` (se quitan al reescribir cada módulo) y repositorios aún separados en interfaz e `InMemory`.
+- **Tareas anteriores:** los `.md` de `tareas/` conservan los nombres de carpeta viejos (`ui/`, `domain/`); son historia y no se tocan.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 66 (rama `ligero`): quitar Room y KSP de Gradle
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Sin Room ni KSP en Gradle | OK | `grep -rniE "room\|ksp" build.gradle.kts app/build.gradle.kts gradle/libs.versions.toml` → sin resultados |
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Ningún `.kt` ni XML tocado | OK | `git diff` de esta tarea solo cambia los 3 archivos de Gradle, `CLAUDE.md` y `estados.md` |
+
+## Archivos
+- **Modificados:** `build.gradle.kts` (−1 línea), `app/build.gradle.kts` (−8: plugin, bloque `ksp` y 3 dependencias), `gradle/libs.versions.toml` (−6: versiones, librerías y plugin), `CLAUDE.md`, `tareas/estados.md`.
+- **Creados:** `tareas/66-quitar-room-ksp.md`. **Eliminados:** ninguno.
+
+## Desviaciones / notas
+- Ninguna. Quitar Room no rompió `ViewModel`, `LiveData` ni Navigation: siguen llegando por `fragment-ktx` y `navigation-*`.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 67 (rama `ligero`): sin `Long` ni `Double`
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Sin `Long`, `Double` ni conversiones | OK | `grep -rnEI "\bLong\b\|[0-9]L\b\|toLong\|\bDouble\b\|toDouble\|getLong\|putLong\|longValueExact" java res --include=*.kt --include=*.xml` → 0 resultados |
+| Sin argumentos de navegación `long` | OK | `grep -rn 'argType="long"' res` → 0 resultados |
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Las pantallas muestran los mismos valores | NO PROBADO | Solo revisado en código (ver notas); falta probar en el emulador |
+
+## Archivos
+- **Modificados:** 111 archivos por el reemplazo de tipos (110 `.kt` y `nav_graph.xml`) y, a mano, `Calificacion.kt`, `Jardin.kt`, `InMemoryJardinRepository.kt`, `ValidacionJardin.kt`, `CalificacionTexto.kt`, `CalificacionViewModel.kt`, `HistorialJardineroViewModel.kt`, `CalificacionFragment.kt`, `JardinDetalleViewModel.kt`, `Contrato.kt`, `ResumenDia.kt`, `InMemoryPedidoRepository.kt`, `ContratoFormFragment.kt`, `PagoFormFragment.kt` y `VisitaFormFragment.kt`.
+- **Creados:** `tareas/67-sin-long-ni-double.md` y `vista/SelectorFecha.kt`. **Eliminados:** ninguno. Ningún layout cambió.
+
+## Cambios de nombre
+- `Jardin.superficieM2` → `superficieCentesimasM2` (`Int?`).
+- `ResumenJardinero.promedio` → `promedioCentesimas` (`Int?`) y `List<Calificacion>.promedio()` → `promedioCentesimas()`.
+- `formatearPromedio(Int)` recibe centésimas.
+
+## Desviaciones / notas
+- **Promedio en centésimas, no décimas:** la tarea decía décimas. Con décimas, 4.46 y 4.54 empatarían en el ranking, y antes no. Con centésimas el orden es el mismo salvo diferencias menores de 0.01. El promedio se redondea al centésimo más cercano.
+- **Superficie:** antes aceptaba cualquier texto numérico de `toDoubleOrNull` (por ejemplo `1e3` o `.5`). Ahora usa la regla del dinero: dígitos con hasta 2 decimales (`120`, `120.5`, `120,55`). Un valor como `120.555` o `.5` se marca como formato inválido.
+- **Selector de fechas:** `(seleccion as? Long)` desapareció de los 3 Fragments. Los reemplaza `alElegirFecha` (`vista/SelectorFecha.kt`), que sigue funcionando al girar la pantalla con el selector abierto.
+- **Sumar días y meses:** las constantes `Int` se suman con `Period.ofDays` / `Period.ofMonths`.
+- Límite que trae `Int`: dinero hasta 21,474,836.47 pesos; las sumas no se revisan por desbordamiento.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 68 (rama `ligero`): módulo piloto, Clientes
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin tipos ni clases viejas de Clientes | OK | `grep -rnE "InMemoryClienteRepository\|\b(ClienteUiState\|ClienteFormUiState\|ClienteDetalleUiState\|PerfilClienteUiState\|ClienteNavegacion)\b" java res` → 0 resultados (solo quedan menciones en los `.md` de tareas antiguas) |
+| Marcas temporales esperadas | OK | `grep "TEMPORAL-REESCRITURA" java` → 3: `ClienteRepository.kt:74`, `ClienteDetalleViewModel.kt:85`, `PerfilClienteViewModel.kt:49` |
+| Sin `Factory`, `llamadaSegura` ni `Mutex` en Clientes | OK | `grep` sobre `vista/cliente`, `vistamodelo/cliente` y `modelo/cliente`; `viewModelScope` y `suspend` solo en las partes temporales |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML sin cambios | OK | en esta tarea no se editó ningún archivo de `res/` |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta probar en el emulador: lista, alta (con errores), detalle, perfil y los accesos |
+
+## Archivos
+- **Modificados:** `ClienteRepository.kt`, `AppModule.kt`, `InMemoryJardinRepository.kt`, `InMemoryPedidoRepository.kt`, `InMemoryUsuarioRepository.kt` (quitar el import y el nombre viejo), los 4 ViewModels y los 4 Fragments de Clientes, `CLAUDE.md`, `estados.md`.
+- **Creados:** `vistamodelo/Estado.kt` y `tareas/68-piloto-clientes.md`.
+- **Eliminados:** `modelo/cliente/InMemoryClienteRepository.kt`.
+- Los 4 ViewModels, los 4 Fragments y el repositorio de Clientes pasaron de 968 a unas 800 líneas en total.
+
+## Desviaciones / notas
+- **`asFlow()` no está disponible** (falta la librería `lifecycle-livedata-ktx` y no se añaden librerías sin aprobación). La función temporal `observarClientes()` usa `callbackFlow` con `observeForever`. Se borra junto con la marca.
+- **Retrasos de carga y error:** las vistas de carga y de error de la lista y del alta ya no pueden aparecer (en memoria todo es inmediato). Siguen en el XML. En el detalle y el perfil el error sí existe (cliente no encontrado).
+- **El aviso de error al guardar** sale una sola vez (es un `Event`) y no cada vez que se gira la pantalla.
+- **Patrón a aprobar:** quedó descrito en `CLAUDE.md` ("Patrón de pantalla"). Los demás módulos se reescriben igual cuando se apruebe.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 69 (rama `ligero`): Jardines
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryJardinRepository\|\b(JardinUiState\|JardinFormUiState\|JardinDetalleUiState\|JardinNavegacion)\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura` ni `Mutex` en Jardines | OK | `grep` sobre `vista/jardin`, `vistamodelo/jardin` y `modelo/jardin` → 0 |
+| `viewModelScope` y `suspend` solo en lo temporal | OK | `JardinDetalleViewModel.kt:77` (historial) y `JardinRepository.kt:71` (`obtenerJardin`) |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 6 archivos: `LiveDataComoFlow`, `ClienteRepository`, `JardinRepository`, `ClienteDetalleViewModel`, `PerfilClienteViewModel`, `JardinDetalleViewModel` |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML sin cambios | OK | en esta tarea no se editó ningún archivo de `res/` |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: lista por cliente, alta (errores y regreso con el jardín nuevo), detalle con historial y "Programar visita" |
+
+## Archivos
+- **Modificados:** `JardinRepository.kt`, `ClienteRepository.kt`, `AppModule.kt`, `InMemoryVisitaRepository.kt` (import y comentario), los 3 ViewModels y los 3 Fragments de Jardines, `CLAUDE.md`, `estados.md`.
+- **Creados:** `modelo/LiveDataComoFlow.kt` y `tareas/69-jardines.md`. **Eliminados:** `modelo/jardin/InMemoryJardinRepository.kt`.
+- Repositorio, ViewModels y Fragments de Jardines: de 720 a 579 líneas.
+
+## Desviaciones / notas
+- **`comoFlow()` compartida:** el `callbackFlow` que en la tarea 68 estaba dentro de `ClienteRepository` pasó a `LiveDataComoFlow.kt`, porque `JardinRepository` necesita dos funciones `Flow`. Se borra con el último módulo que las use.
+- **Lista por cliente con `switchMap`:** el ViewModel recibe el id con `mostrarJardines(id)`. Es el único módulo con lista filtrada por un id; los siguientes con el mismo caso (Portafolio del cliente, Estado de cuenta) pueden seguirlo.
+- **Errores al guardar:** `agregarJardin` lanza `IllegalArgumentException` tanto si faltan datos como si el cliente no existe; el ViewModel lo atrapa y muestra el aviso (antes eran dos excepciones distintas con el mismo resultado visible).
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 70 (rama `ligero`): Catálogo de Plantas
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryPlantaRepository\|\b(PlantaUiState\|PlantaFormUiState\|PlantaDetalleUiState\|PlantaNavegacion)\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura` ni `Mutex` en Plantas | OK | `grep` sobre `vista/planta`, `vistamodelo/planta` y `modelo/planta` → 0 |
+| `viewModelScope.launch` y `suspend` solo en lo temporal | OK | `PlantaViewModel.kt:49`, `PlantaDetalleViewModel.kt:63` (existencia del inventario) y `PlantaRepository.kt:66` (`obtenerPlanta`) |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 9 archivos en total; Plantas añade `PlantaRepository`, `PlantaViewModel` y `PlantaDetalleViewModel` |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML, `Planta.kt`, `ValidacionPlanta.kt` y los textos sin cambios | OK | en esta tarea no se editó ninguno |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: catálogo con disponibilidad (cambia al mover el inventario), alta con foto y errores, detalle con guía y disponibilidad |
+
+## Archivos
+- **Modificados:** `PlantaRepository.kt`, `AppModule.kt`, `InMemoryInsumoRepository.kt` y `InMemoryPedidoRepository.kt` (import y comentario), los 3 ViewModels y los 3 Fragments de Plantas, `estados.md`.
+- **Creados:** `tareas/70-catalogo-plantas.md`. **Eliminados:** `modelo/planta/InMemoryPlantaRepository.kt`.
+- Repositorio, ViewModels y Fragments de Plantas: de 713 a 597 líneas.
+
+## Desviaciones / notas
+- **El catálogo combina dos fuentes con `MediatorLiveData`:** las plantas (repositorio nuevo) y la existencia del inventario (aún con `Flow`, temporal). Es la forma más corta de unir dos `LiveData`. Cuando se reescriba el Inventario, la existencia pasa a ser otro `LiveData` y desaparece la corrutina.
+- **El detalle expone `planta`:** antes el Fragment leía la planta del estado; ahora observa `viewModel.planta`.
+- **Foto y permiso:** sin cambios de comportamiento (selector de galería, permiso de lectura permanente si el sistema lo da).
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 71 (rama `ligero`): Inventario
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryInsumoRepository\|\b(InsumoUiState\|InsumoFormUiState\|MovimientoInsumoUiState\|HistorialInsumoUiState\|InsumoNavegacion)\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura` ni `Mutex` en Inventario ni Plantas | OK | `grep` sobre `vista/insumo`, `vistamodelo/insumo`, `modelo/insumo` y `vistamodelo/planta` → 0 |
+| `viewModelScope.launch` y `suspend` solo en lo temporal | OK | `HistorialInsumoViewModel.kt:64`, `InsumoRepository.kt:213` y `:216` |
+| Plantas sin marcas temporales | OK | `grep "TEMPORAL-REESCRITURA"`: ya no aparecen `PlantaViewModel` ni `PlantaDetalleViewModel`; sí `InsumoRepository` y `HistorialInsumoViewModel` (9 archivos en total) |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML, `Insumo.kt`, `ValidacionInsumo.kt` e `InsumoTexto.kt` sin cambios | OK | en esta tarea no se editó ninguno |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: lista con stock bajo, ventana de entrada y ajuste, alta con planta, historial con filtro, disponibilidad del catálogo, y registrar una visita (descuenta insumos) y despachar un pedido (descuenta plantas), que usan las funciones temporales |
+
+## Archivos
+- **Modificados:** `InsumoRepository.kt`, `AppModule.kt`, los 4 ViewModels y los 4 Fragments de Inventario, `PlantaViewModel.kt`, `PlantaDetalleViewModel.kt`, `PlantaDetalleFragment.kt`, `estados.md`.
+- **Creados:** `tareas/71-inventario.md`. **Eliminados:** `modelo/insumo/InMemoryInsumoRepository.kt`.
+- Repositorio, ViewModels y Fragments de Inventario: de 1,200 a 976 líneas.
+
+## Desviaciones / notas
+- **Operaciones de varias listas:** el consumo de una visita y la venta de un pedido siguen siendo "todo o nada": primero se revisa todo y luego se cambia. Se llaman `gastarInsumos` y `venderPlantas` (lanzan excepciones). Las versiones antiguas `registrarConsumo` y `descontarPlantas` (`suspend`, devuelven `Result`) las envuelven con `runCatching` para los dos repositorios que aún las usan; las excepciones (`ExistenciaInsuficienteException`, `PlantaInsuficienteException`) llegan intactas.
+- **Plantas ya sin corrutinas:** la disponibilidad lee `existenciaPorPlanta` (`LiveData`) del inventario. El catálogo la une con `MediatorLiveData` y el detalle con `switchMap`.
+- **Historial:** el filtro se aplica sobre la lista completa guardada en el ViewModel (igual que antes). Solo la unión con Visitas, Jardines y Usuarios queda con corrutina temporal.
+- **Orden de los pendientes temporales:** `InsumoRepository.observarInsumos` lo usan Dashboard y Registro de visitas; `observarMovimientos`, Reportes; `observarExistenciaPorPlanta`, Pedidos.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 72 (rama `ligero`): Agenda de Visitas
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryVisitaRepository\|\b(VisitaUiState\|VisitaFormUiState\|ReasignarVisitaUiState\|VisitaNavegacion)\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura` ni `Mutex` en Agenda | OK | `grep` sobre `vista/visita`, `vistamodelo/visita` y `modelo/visita` → 0 |
+| `viewModelScope.launch` y `suspend` solo en lo temporal | OK | los 3 ViewModels (jardineros con `Flow`) y `VisitaRepository.kt:119` y `:124` |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 13 archivos en total; Agenda añade `VisitaRepository` y sus 3 ViewModels (`VisitaViewModel` con 2: jardineros y sesión) |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML, `Visita.kt`, `ValidacionVisita.kt` y `VisitaTexto.kt` sin cambios | OK | en esta tarea no se editó ninguno |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: agenda (filtro por zona, atrasadas, cancelar con confirmación, Registrar), alta (fecha, hora, horario ocupado, jardín preelegido desde el detalle del jardín), reasignar, el jardinero con sesión viendo solo sus visitas, y registrar una visita (usa `marcarRealizada`) |
+
+## Archivos
+- **Modificados:** `VisitaRepository.kt`, `AppModule.kt`, `InMemoryCalificacionRepository.kt` y `InMemoryRegistroVisitaRepository.kt` (import y comentario), `UsuarioRepository.kt`, `InMemoryUsuarioRepository.kt`, `JardineroRepository.kt`, `UsuarioJardineroRepository.kt`, los 3 ViewModels y los 3 Fragments de Agenda, `estados.md`.
+- **Creados:** `tareas/72-agenda-visitas.md`. **Eliminados:** `modelo/visita/InMemoryVisitaRepository.kt`.
+- Repositorio, ViewModels y Fragments de Agenda: de 1,174 a 1,038 líneas.
+
+## Desviaciones / notas
+- **Dos funciones nuevas en Usuarios:** `buscarUsuario(id)` y `buscarJardinero(id)` (devuelven `null`). Son aditivas y no son temporales: son las que tendrá el módulo reescrito. Sin ellas, `VisitaRepository` no podía comprobar que el jardinero existe sin ser `suspend`.
+- **`marcarRealizada` y `marcarComoRealizada`:** la función nueva (normal) se llama `marcarComoRealizada` porque Kotlin no permite dos funciones con el mismo nombre y parámetros, una `suspend` y otra no. La antigua la usa el Registro de visitas y se llama igual que antes.
+- **La vista ya no lee la sesión:** el `Factory` de la agenda leía la sesión de Auth para saber el id del jardinero. Ahora lo hace el ViewModel (`mostrarAgenda`), con marca temporal.
+- **Alta con horario ocupado:** el error de horario ocupado y los errores de campo son dos `LiveData` que el Fragment junta en `mostrarErrores()` (el de horario va en el campo del jardinero).
+- **Atrapar errores:** los ViewModels usan `catch (e: HorarioOcupadoException)` y luego `catch (e: Exception)` para cualquier otro fallo (visita no existe, ya no está programada...), porque el resultado visible es el mismo aviso.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 73 (rama `ligero`): Registro de Visitas
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryRegistroVisitaRepository\|\bRegistroVisitaUiState\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura`, `Mutex`, `viewModelScope` ni `suspend` en Registro | OK | `grep` sobre `vista/registro`, `vistamodelo/registro` y `modelo/registro` → 0 |
+| Atajos `suspend` sin uso borrados | OK | `grep "registrarConsumo\|fun marcarRealizada" java` → 0 |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 14 archivos; Registro solo añade `RegistroVisitaRepository` (`observarRegistros`) |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML, `RegistroVisita.kt`, `ValidacionRegistroVisita.kt` y `ServicioTexto.kt` sin cambios | OK | en esta tarea no se editó ninguno |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: registrar una visita de hoy y una atrasada (descuenta insumos, la visita pasa a Realizada, se abre "Calificar servicio"); errores de tipo y actividades; insumo que no alcanza; fotos; cantidad mayor que la existencia |
+
+## Archivos
+- **Modificados:** `RegistroVisitaRepository.kt`, `AppModule.kt`, `InsumoRepository.kt` y `VisitaRepository.kt` (se quitan sus atajos `suspend`), `RegistroVisitaViewModel.kt`, `RegistroVisitaFragment.kt`, `estados.md`.
+- **Creados:** `tareas/73-registro-visitas.md`. **Eliminados:** `modelo/registro/InMemoryRegistroVisitaRepository.kt`.
+- Repositorio, ViewModel y Fragment de Registro: de 662 a 582 líneas.
+
+## Desviaciones / notas
+- **Primer ViewModel sin corrutinas:** como Visitas, Jardines, Clientes e Inventario ya son `LiveData`, el registro no necesita ninguna parte temporal. El repositorio sigue haciendo "todo o nada": primero revisa, luego descuenta insumos (`gastarInsumos`), marca la visita (`marcarComoRealizada`) y por último guarda el registro.
+- **Los insumos agregados** leen el inventario actual al agregar o quitar, en vez de seguir su `Flow`. Como el inventario no cambia mientras se llena un registro, no hay diferencia visible.
+- **Errores al finalizar:** los dos avisos (inventario insuficiente y error al guardar) pasan a un solo `Event<ErrorFinalizar>`.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 74 (rama `ligero`): Pedidos
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryPedidoRepository\|\b(PedidoUiState\|PedidoFormUiState\|PedidoDetalleUiState\|PedidoNavegacion)\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura`, `Mutex`, `viewModelScope` ni `suspend` en Pedidos | OK | `grep` sobre `vista/pedido`, `vistamodelo/pedido` y `modelo/pedido` → 0 |
+| `vistamodelo/` y `modelo/` sin imports de `vista/` | OK, salvo uno | `PagoFormViewModel.kt:16` importa `fechaPago` de `vista/pago` (módulo 10, pendiente). `numeroPedido` ya no rompe la regla |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 15 archivos; Pedidos solo añade `PedidoRepository` (`observarPedidos`) |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML, `Pedido.kt` y `ValidacionPedido.kt` sin cambios | OK | en esta tarea no se editó ninguno |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: lista con filtro y "Mis pedidos"; alta con aviso de existencia; despachar (descuenta plantas y crea el cargo), entregar, cancelar; despachar un pedido con planta agotada (aviso con el nombre) |
+
+## Archivos
+- **Modificados:** `PedidoRepository.kt`, `AppModule.kt`, `PagoRepository.kt` e `InMemoryPagoRepository.kt` (`crearCargos`), `InsumoRepository.kt` (`existenciaDePlanta`), los 3 ViewModels y los 3 Fragments de Pedidos, `PedidoTexto.kt`, `HistorialInsumoFragment.kt` y `PagoTexto.kt` (import de `numeroPedido`), `estados.md`.
+- **Creados:** `tareas/74-pedidos.md` y `vistamodelo/pedido/PedidoNumero.kt`. **Eliminados:** `modelo/pedido/InMemoryPedidoRepository.kt`.
+- Repositorio, ViewModels y Fragments de Pedidos: de 1,111 a 950 líneas.
+
+## Desviaciones / notas
+- **Dos funciones nuevas en otros módulos, ambas del estilo final:** `PagoRepository.crearCargos` (todo o nada; `agregarCargos`, `suspend`, ahora la envuelve) e `InsumoRepository.existenciaDePlanta`. Sin la primera, un `PedidoRepository` normal no podía crear el cargo al despachar.
+- **Los cargos con un cliente inexistente** ahora fallan con `IllegalArgumentException` (antes `NoSuchElementException`). Quien los llama solo revisa si falló.
+- **El detalle del pedido** se vuelve a armar solo cuando cambian los pedidos, clientes o plantas (`MediatorLiveData`), igual que antes con `Flow`; por eso el estado cambia en pantalla tras despachar sin recargar.
+- **`numeroPedido` pasó a `vistamodelo/pedido/PedidoNumero.kt`:** los ViewModels la usan y no deben depender de la vista.
+- **La lista vuelve a armarse en una sola función** (`armarFilas`), con el filtro por cliente y por estado.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 75 (rama `ligero`): Pagos (módulo 10, primera parte)
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryPagoRepository\|\b(PagoUiState\|PagoFormUiState\|EstadoCuentaUiState\|PagoNavegacion\|EstadoCuentaNavegacion)\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura` ni `Mutex` en Pagos | OK | `grep` sobre `vista/pago`, `vistamodelo/pago` y `modelo/pago` → 0 |
+| `viewModelScope.launch` y `suspend` solo en lo temporal | OK | `EstadoCuentaViewModel.kt:77` (contratos) y `PagoRepository.kt:83` (`agregarCargos`) |
+| `vistamodelo/` y `modelo/` sin imports de `vista/` | OK | `grep "import com.example.triplejardines7.vista\."` → 0 (se corrigió la última infracción: `PagoFormViewModel` importaba `fechaPago` sin usarla) |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 17 archivos; Pagos añade `PagoRepository` y `EstadoCuentaViewModel` |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML, `Pago.kt`, `ValidacionPago.kt` y `PagoTexto.kt` sin cambios | OK | en esta tarea no se editó ninguno |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: lista (adeudo, filtro por tipo), estado de cuenta (contratos activos, cargado/pagado/adeudo, tocar un cargo sin pagar), registrar pago (cargo existente, servicio adicional, fecha futura rechazada) y que el pedido despachado y el alta de contrato sigan creando sus cargos |
+
+## Archivos
+- **Modificados:** `PagoRepository.kt`, `AppModule.kt`, `InMemoryContratoRepository.kt` (import y comentario), los 3 ViewModels y los 3 Fragments de Pagos, `estados.md`.
+- **Creados:** `tareas/75-pagos.md`. **Eliminados:** `modelo/pago/InMemoryPagoRepository.kt`.
+- Repositorio, ViewModels y Fragments de Pagos: de 1,020 a 862 líneas.
+
+## Desviaciones / notas
+- **Contratos se hace en la tarea 76:** por eso el estado de cuenta todavía lee los contratos con `Flow` (una corrutina marcada) y `PagoRepository` conserva `agregarCargos` (`suspend`) para el alta de contrato.
+- **Estado de cuenta:** se vuelve a armar solo cuando cambian los cargos, los clientes, los jardines o los contratos (`MediatorLiveData`), como antes con `Flow`.
+- **Registrar pago:** la lista de cargos sin pagar del cliente y tipo elegidos se arma desde el repositorio cada vez que cambia cliente, tipo o cargos; el cliente o cargo con los que se abre la pantalla se aplican una sola vez (`prepararPago`).
+- **Ya no queda ninguna infracción de capas:** ningún archivo de `vistamodelo/` ni de `modelo/` importa de `vista/`.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 76 (rama `ligero`): Contratos (módulo 10, segunda parte)
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryContratoRepository\|\b(ContratoUiState\|ContratoFormUiState\|ContratoNavegacion)\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura`, `Mutex`, `viewModelScope` ni `suspend` en Contratos | OK | `grep` sobre `vista/contrato`, `vistamodelo/contrato` y `modelo/contrato` → 0 |
+| Estado de cuenta y detalle del cliente sin marca temporal | OK | `grep -c "TEMPORAL-REESCRITURA"` en `EstadoCuentaViewModel.kt` y `ClienteDetalleViewModel.kt` → 0 |
+| `vistamodelo/` y `modelo/` sin imports de `vista/` | OK | → 0 |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 15 archivos (bajan de 17: Contratos no añade ninguna y quita las 2 de arriba) |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML, `Contrato.kt`, `ValidacionContrato.kt` y `ContratoTexto.kt` sin cambios | OK | en esta tarea no se editó ninguno |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: lista con filtro por estado; alta (cliente → jardines del cliente, fechas, número de mensualidades, errores); que el contrato nuevo aparezca en la lista, en el estado de cuenta y en el detalle del cliente, y que sus mensualidades salgan en Pagos |
+
+## Archivos
+- **Modificados:** `ContratoRepository.kt`, `PagoRepository.kt` (se quita `agregarCargos`), `AppModule.kt`, `ContratoViewModel.kt`, `ContratoFormViewModel.kt`, `ContratoFragment.kt`, `ContratoFormFragment.kt`, `EstadoCuentaViewModel.kt`, `ClienteDetalleViewModel.kt`, `estados.md`.
+- **Creados:** `tareas/76-contratos.md`. **Eliminados:** `modelo/contrato/InMemoryContratoRepository.kt`.
+- Repositorio, ViewModels y Fragments de Contratos: de 760 a 622 líneas.
+
+## Desviaciones / notas
+- **Se cierra el módulo 10 sin temporales:** el estado de cuenta y el detalle del cliente leen los contratos, los pagos y los jardines en `LiveData`; el detalle del cliente ya no necesita `observarJardines(clienteId)` ni corrutinas. Solo falta su sesión (Perfil del cliente), que depende de Auth.
+- **Todo o nada al crear un contrato:** primero se crean las mensualidades (`crearCargos`, que revisa todas); si fallan, el contrato no se guarda ni consume su id.
+- **Lo que queda en la lista de pendientes (Flow):** `PagoRepository.observarPagos` (Dashboard y Reportes), y los repositorios de Jardines, Visitas, Inventario, Registro y Pedidos, que ofrecen `Flow` a Dashboard, Reportes, Portafolio y Valoración.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 77 (rama `ligero`): Valoración de Jardineros
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryCalificacionRepository\|\b(CalificacionUiState\|PorCalificarUiState\|CalificarVisitaUiState\|HistorialJardineroUiState\|CalificacionNavegacion)\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura` ni `Mutex` en Valoración | OK | `grep` sobre `vista/calificacion`, `vistamodelo/calificacion` y `modelo/calificacion` → 0 |
+| `viewModelScope.launch` solo en lo temporal | OK | `CalificacionViewModel.kt:59` y `PorCalificarViewModel.kt:61` (jardineros con `Flow`); el repositorio ya no tiene `suspend` |
+| `vistamodelo/` y `modelo/` sin imports de `vista/` | OK | → 0 |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 18 archivos (eran 15); Valoración añade `CalificacionRepository` y los 2 ViewModels de arriba |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML, `Calificacion.kt`, `ValidacionCalificacion.kt` y `CalificacionTexto.kt` sin cambios | OK | en esta tarea no se editó ninguno |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: ranking (orden, posición, "Por calificar (n)"), por calificar (con y sin cliente), calificar (estrellas obligatorias, omitir, ya calificada), historial (promedio, visitas realizadas), y calificar justo después de registrar una visita |
+
+## Archivos
+- **Modificados:** `CalificacionRepository.kt`, `AppModule.kt`, `RegistroVisitaRepository.kt` (comentario), los 4 ViewModels y los 4 Fragments de Valoración, `estados.md`.
+- **Creados:** `tareas/77-valoracion.md`. **Eliminados:** `modelo/calificacion/InMemoryCalificacionRepository.kt`.
+- Repositorio, ViewModels y Fragments de Valoración: de 1,069 a 884 líneas.
+
+## Desviaciones / notas
+- **Calificar visita e historial usan `buscarJardinero`** (la función añadida en la tarea 72), así que no necesitan nada temporal. El ranking y "Por calificar" aún piden la lista completa de jardineros con `Flow`.
+- **Estrellas de la calificación:** la `RatingBar` sigue enlazada con un `Float` (permitido por la regla); al enviar se convierte a `Int`.
+- **El aviso de estrellas** se arma con dos fuentes (los errores y las estrellas elegidas), igual que antes: aparece tras enviar sin estrellas y desaparece al elegir una.
+- **Errores al enviar:** "ya calificada" y "error al guardar" pasan a un solo `Event<ErrorCalificar>`.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 78 (rama `ligero`): Portafolio
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin clases ni tipos viejos | OK | `grep -rnE "InMemoryPortafolioRepository\|\b(PortafolioUiState\|PortafolioClienteUiState)\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura`, `Mutex`, `viewModelScope` ni `suspend` en Portafolio | OK | `grep` sobre `vista/portafolio`, `vistamodelo/portafolio` y `modelo/portafolio` → 0 |
+| `vistamodelo/` y `modelo/` sin imports de `vista/` | OK | → 0 |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 19 archivos (eran 18); Portafolio añade solo `PortafolioViewModel` (la sesión de Auth) |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML y `Portafolio.kt` sin cambios | OK | en esta tarea no se editó ninguno |
+| Las pantallas hacen lo mismo | NO PROBADO | Falta el emulador: registrar una visita con fotos y verla en el portafolio; filtros por jardín, servicio y destacados; destacar y quitar destacado como administrador (y que otro rol no vea el botón); "Mi jardín" desde el detalle del cliente y desde el perfil del cliente |
+
+## Archivos
+- **Modificados:** `PortafolioRepository.kt`, `AppModule.kt`, los 2 ViewModels y los 2 Fragments de Portafolio, `estados.md`.
+- **Creados:** `tareas/78-portafolio.md`. **Eliminados:** `modelo/portafolio/InMemoryPortafolioRepository.kt`.
+- Repositorio, ViewModels y Fragments de Portafolio: de 621 a 513 líneas.
+
+## Desviaciones / notas
+- **Módulo sin consumidores:** nadie más usa el repositorio del portafolio, así que no quedó ninguna función `Flow` ni `suspend` en él.
+- **Quién puede destacar:** antes lo decidía el Fragment al crear el ViewModel; ahora lo decide el ViewModel (`puedeDestacar`), así la vista no toca repositorios. Sigue leyendo la sesión de Auth (marca temporal).
+- **"Mi jardín":** el jardín elegido se guarda como id y se vuelve a buscar con cada cambio, de modo que si desaparece se toma el primero, igual que antes.
+- **Errores al destacar:** cualquier fallo (el registro no existe o no tiene fotos) muestra el mismo aviso.
+- No se probó en el emulador. No se hizo commit.
+
+---
+
+# Tarea 79 (rama `ligero`): Reportes
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew clean :app:assembleDebug` → BUILD SUCCESSFUL |
+| Sin repositorio ni tipos viejos | OK | `grep -rnE "ReporteRepository\|\bReporteUiState\b" java res` → 0 |
+| Sin `Factory`, `llamadaSegura`, `Mutex`, `viewModelScope` ni `suspend` en Reportes | OK | `grep` sobre `vista/reporte`, `vistamodelo/reporte` y `modelo/reporte` → 0 |
+| `observarMovimientos` borrado | OK | `grep -rn "observarMovimientos" java` → 0 |
+| `vistamodelo/` y `modelo/` sin imports de `vista/` | OK | → 0 |
+| Marcas `TEMPORAL-REESCRITURA` | OK | 19 archivos (sin cambio); `InsumoRepository` conserva otras dos funciones temporales |
+| Sin `Long` ni `Double` | OK | `grep` de la tarea 67 → 0 |
+| XML, `Reporte.kt` y `ReporteTexto.kt` sin cambios | OK | en esta tarea no se editó ninguno |
+| La pantalla hace lo mismo | NO PROBADO | Falta el emulador: los cuatro periodos con sus fechas, los seis indicadores, y que se recalculen al registrar una visita, un pago o un consumo |
+
+## Archivos
+- **Modificados:** `AppModule.kt`, `InsumoRepository.kt`, `ReporteViewModel.kt`, `ReporteFragment.kt`, `estados.md`.
+- **Creados:** `tareas/79-reportes.md`. **Eliminados:** `modelo/reporte/ReporteRepository.kt` y `modelo/reporte/InMemoryReporteRepository.kt`.
+- ViewModel y Fragment de Reportes: de 136 a 116 líneas (y dos archivos menos del repositorio, 39 líneas).
+
+## Desviaciones / notas
+- **Reportes ya no tiene repositorio:** no guardaba datos y solo combinaba los de otros módulos. El ViewModel llama directamente a `calcularReporte` (que sigue en `Reporte.kt`) con los `LiveData` de Registros, Visitas, Pagos e Inventario. Es la primera clase de este tipo que se borra completa; el Dashboard (módulo 2, siguiente) tiene la misma forma.
+- **El periodo "Este mes"** sigue siendo el de apertura; las fechas "Del … al …" se calculan con la fecha de hoy.
+- No se probó en el emulador. No se hizo commit.
+
+# Estado de la tarea 80: Dashboard (módulo 2, rama `ligero`)
+
+## Resultado
+Dashboard reescrito con el patrón de pantalla. Compila con `./gradlew clean :app:assembleDebug` (BUILD SUCCESSFUL). NO PROBADO en emulador. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `clean :app:assembleDebug`, BUILD SUCCESSFUL |
+| Tipos viejos (`DashboardRepository`, `DashboardUiState`) | OK | grep en `java` y `res`: 0 |
+| Sin `Factory`, `llamadaSegura`, `Mutex`, `viewModelScope`, `suspend` en el módulo | OK | grep en `vista/`, `vistamodelo/` y `modelo/dashboard`: 0 |
+| Funciones temporales borradas | OK | `observarCalificaciones`, `observarInsumos`, `observarPagos`, `observarPedidos`, `observarExistenciaPorPlanta`, `descontarPlantas`: 0 |
+| Capas (vistamodelo y modelo no importan de vista) | OK | grep: 0 |
+| Sin `Long` ni `Double` | OK | grep en `.kt` y `.xml`: 0 |
+| XML sin cambios | OK | no se tocó `fragment_dashboard.xml` ni `nav_graph.xml` |
+| Marcas `TEMPORAL-REESCRITURA` | 15 archivos | antes 19 |
+
+## Archivos
+- **Creado:** `tareas/80-dashboard.md`.
+- **Modificados:** `vistamodelo/dashboard/DashboardViewModel.kt`, `vista/dashboard/DashboardFragment.kt`, `modelo/AppModule.kt`, `modelo/calificacion/CalificacionRepository.kt`, `modelo/insumo/InsumoRepository.kt`, `modelo/pago/PagoRepository.kt`, `modelo/pedido/PedidoRepository.kt`.
+- **Eliminados:** `modelo/dashboard/DashboardRepository.kt`, `modelo/dashboard/InMemoryDashboardRepository.kt`.
+- ViewModel y Fragment: de 157 a 144 líneas (y 40 líneas menos de los dos repositorios borrados).
+
+## Desviaciones / notas
+- **El Dashboard ya no tiene repositorio** (igual que Reportes): el ViewModel llama a `calcularResumenDia` con los `LiveData` de Visitas, Pagos, Inventario, Pedidos y Valoración.
+- **Se quitó `cargar()`:** solo la llamaba el `init`; el XML no la usa. El resumen se recalcula solo con cada cambio.
+- **Funciones temporales de más:** además de las cuatro que usaba el Dashboard se borraron `observarExistenciaPorPlanta()` y `descontarPlantas()` de `InsumoRepository`, que ya no tenían ningún usuario.
+- **Sigue temporal:** `VisitaRepository.observarVisitas()` (la usan `HistorialInsumoViewModel` y `JardinDetalleViewModel`) y el resto de marcas de Usuarios/Auth y de sesión.
+- No se probó en el emulador. No se hizo commit.
+
+# Estado de la tarea 81: Usuarios y roles (módulo 1, rama `ligero`)
+
+## Resultado
+Usuarios, sesión, Login, menú por rol y alta de usuarios reescritos con el patrón de pantalla. Se borraron todas las marcas `TEMPORAL-REESCRITURA` y los puentes `LiveDataComoFlow.kt` y `LlamadaSegura.kt`. Compila con `./gradlew clean :app:assembleDebug` (BUILD SUCCESSFUL). NO PROBADO en emulador. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `clean :app:assembleDebug`, BUILD SUCCESSFUL |
+| Marcas `TEMPORAL-REESCRITURA` | OK | grep en `.kt`: 0 (antes 15 archivos) |
+| `comoFlow`, `llamadaSegura`, `Factory`, `Mutex`, `viewModelScope`, `suspend`, `Flow` en `vistamodelo/` y `modelo/` | OK | grep: 0 |
+| Tipos viejos (`JardineroRepository`, `UsuarioJardineroRepository`, `InMemory*`, `*UiState`, `observarSesion`) | OK | grep en `java` y `res`: 0 (el `login(...)` del XML sigue en el ViewModel) |
+| Capas (vistamodelo y modelo no importan de vista) | OK | grep: 0 |
+| Sin `Long` ni `Double` | OK | grep en `.kt` y `.xml`: 0 |
+| Carpetas | OK | `modelo/`, `vista/`, `vistamodelo/` y `MainActivity.kt` |
+| XML sin cambios | OK | no se tocó ningún XML en esta tarea |
+
+## Archivos
+- **Creado:** `tareas/81-usuarios-y-roles.md`.
+- **Reescritos:** `modelo/usuario/UsuarioRepository.kt` (clase única), `modelo/auth/AuthRepository.kt` (clase única), `vistamodelo/usuario/UsuarioViewModel.kt`, `UsuarioFormViewModel.kt`, `vistamodelo/auth/LoginViewModel.kt`, `vistamodelo/menu/MenuViewModel.kt`, `vistamodelo/insumo/HistorialInsumoViewModel.kt`, `modelo/AppModule.kt`.
+- **Modificados:** `vista/usuario/UsuarioFragment.kt`, `UsuarioFormFragment.kt`, `vista/auth/LoginFragment.kt`, `vista/menu/MenuFragment.kt` (sin `Factory`); `vistamodelo/calificacion/CalificacionViewModel.kt`, `PorCalificarViewModel.kt`, `CalificarVisitaViewModel.kt`, `HistorialJardineroViewModel.kt`; `vistamodelo/visita/VisitaViewModel.kt`, `VisitaFormViewModel.kt`, `ReasignarVisitaViewModel.kt`; `vistamodelo/cliente/PerfilClienteViewModel.kt`, `vistamodelo/portafolio/PortafolioViewModel.kt`, `vistamodelo/jardin/JardinDetalleViewModel.kt`; `modelo/visita/VisitaRepository.kt`, `modelo/usuario/Jardinero.kt` (comentario); `ClienteRepository`, `JardinRepository`, `PlantaRepository`, `RegistroVisitaRepository` (se borraron sus funciones temporales); `CLAUDE.md`.
+- **Eliminados:** `modelo/usuario/InMemoryUsuarioRepository.kt`, `JardineroRepository.kt`, `UsuarioJardineroRepository.kt`; `modelo/auth/InMemoryAuthRepository.kt`; `modelo/LiveDataComoFlow.kt`; `vistamodelo/LlamadaSegura.kt`.
+- Usuarios, Auth, Login y menú (modelo, ViewModels y Fragments): de 993 a 794 líneas.
+
+## Desviaciones / notas
+- **Login y menú entraron en esta tarea** (se había propuesto una tarea 82): al cambiar la sesión a `LiveData` dejaban de compilar y habría hecho falta un puente que se borraba enseguida.
+- **Jardineros dentro de `UsuarioRepository`:** `JardineroRepository` y `UsuarioJardineroRepository` desaparecen; la clase `Jardinero` se queda y `UsuarioRepository` ofrece `jardineros` y `buscarJardinero`. `VisitaRepository` recibe ahora el `UsuarioRepository`.
+- **Formulario de alta:** los errores de "usuario repetido" y "cliente con cuenta" se guardan en `errorAlGuardar` y se siguen viendo en el campo hasta tocar otro campo de elección (rol o cliente) o volver a guardar, igual que antes. El aviso de error inesperado ahora es un evento de una sola vez.
+- **Login:** ya no existe el estado "cargando" (entrar es instantáneo); el XML conserva su indicador, que nunca se muestra.
+- **Menú y perfil del cliente:** escuchan la sesión con un `MediatorLiveData`; sin sesión mandan al Login como antes.
+- **`Fotos.kt` conserva su `suspend`** (carga de fotos fuera del hilo principal): vive en `vista/` y no es parte de los ViewModels ni del modelo.
+- **Historial de insumos y detalle del jardín:** pasaron de `combine` de `Flow` a `MediatorLiveData`; mismo orden y mismos datos.
+- No se probó en el emulador. No se hizo commit.
+
+# Estado de la tarea 82: Limpieza tras el análisis de cumplimiento (rama `ligero`)
+
+## Resultado
+Se cerraron tres hallazgos del análisis: funciones sin uso, imports sin usar y `sealed interface`. Compila con `./gradlew clean :app:assembleDebug` (BUILD SUCCESSFUL). NO PROBADO en emulador. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `clean :app:assembleDebug`, BUILD SUCCESSFUL |
+| `buscarContrato` y `buscarUsuario` borradas | OK | grep: 0 |
+| Imports sin usar (ignorando comentarios) | OK | revisión de todos los `.kt`: 0 |
+| `sealed interface` | OK | grep `sealed` en código: 0 (queda una palabra en un comentario de `Persona.kt`) |
+| Capas (vistamodelo y modelo no importan de vista) | OK | grep: 0 |
+| Sin `Long` ni `Double` | OK | grep en `.kt` y `.xml`: 0 |
+| XML sin cambios | OK | no se tocó ningún XML |
+
+## Archivos
+- **Creado:** `tareas/82-limpieza-final.md`.
+- **Modificados:** `modelo/contrato/ContratoRepository.kt`, `modelo/usuario/UsuarioRepository.kt`, `modelo/cliente/Cliente.kt`, `modelo/comun/Persona.kt`, `modelo/registro/RegistroVisita.kt`, `modelo/usuario/Usuario.kt`, `modelo/usuario/ValidacionUsuario.kt`, `vistamodelo/pedido/PedidoDetalleViewModel.kt`, `vista/pedido/PedidoDetalleFragment.kt`, `vistamodelo/registro/RegistroVisitaViewModel.kt`, `vista/registro/RegistroVisitaFragment.kt`.
+
+## Desviaciones / notas
+- **Contratos ya no tiene `buscarContrato`:** el patrón de pantalla dice que cada repositorio ofrece `buscarX(id)`, pero ninguna pantalla lo usa; si un módulo lo necesita se vuelve a añadir.
+- **Enums con un dato aparte:** `PedidoMensaje.SIN_EXISTENCIA` lee la planta de `plantaSinExistencia` y `ErrorAgregarInsumo.EXISTENCIA` lee la cantidad de `disponibleDelInsumo` (el insumo es el seleccionado). Mismos mensajes que antes.
+- **Pendiente por decisión de la usuaria:** las 44 funciones de más de 20 líneas (28 son `onViewCreated`).
+- No se probó en el emulador. No se hizo commit.
+
+# Estado de la tarea 83: Resumen del día en blanco (rama `ligero`)
+
+## Resultado
+Falla encontrada en la prueba del emulador y corregida. Compila (`:app:assembleDebug`, BUILD SUCCESSFUL) y se verificó en el emulador: con `admin` el Resumen del día muestra las seis tarjetas. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Falla reproducida antes del cambio | OK | emulador, `admin` → Resumen del día: solo el título |
+| Compila | OK | BUILD SUCCESSFUL |
+| Resumen del día tras el cambio | OK | Visitas de hoy 1, Jardines pendientes 1, Pagos vencidos 3, Insumos bajos 3, Servicios próximos 3, Actividades pendientes 2 y `Pedidos por despachar: 2 · Por calificar: 0` |
+| Reportes (mismo patrón) | OK | emulador: periodo, rango de fechas y seis indicadores visibles |
+
+## Archivos
+- **Creado:** `tareas/83-dashboard-en-blanco.md`. **Modificado:** `vistamodelo/dashboard/DashboardViewModel.kt`.
+
+## Desviaciones / notas
+- **Causa:** el DataBinding ignora los cambios de un `LiveData` que llegan mientras se suscribe a otro; el Dashboard cambiaba su estado justo en ese momento (ver la tarea).
+- **Mismo patrón en otras pantallas:** `ReporteViewModel` y `PerfilClienteViewModel` también asignan el estado desde el cálculo. Reportes se comprobó y funciona (depende del orden en que el binding se suscribe); el Perfil del cliente no se comprobó en esta tarea.

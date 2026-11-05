@@ -9,7 +9,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.auth.LoginViewModel" />
+            type="com.example.triplejardines7.vistamodelo.auth.LoginViewModel" />
     </data>
 
     <androidx.core.widget.NestedScrollView

@@ -7,9 +7,9 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.planta.PlantaFormViewModel" />
+            type="com.example.triplejardines7.vistamodelo.planta.PlantaFormViewModel" />
 
-        <import type="com.example.triplejardines7.domain.Temporada" />
+        <import type="com.example.triplejardines7.modelo.planta.Temporada" />
     </data>
 
     <androidx.core.widget.NestedScrollView

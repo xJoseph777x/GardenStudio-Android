@@ -9,7 +9,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.insumo.InsumoFormViewModel" />
+            type="com.example.triplejardines7.vistamodelo.insumo.InsumoFormViewModel" />
     </data>
 
     <androidx.core.widget.NestedScrollView

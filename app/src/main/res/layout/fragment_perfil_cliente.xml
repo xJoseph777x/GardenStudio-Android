@@ -6,11 +6,11 @@
 
         <import type="android.view.View" />
 
-        <import type="com.example.triplejardines7.ui.cliente.PerfilDestino" />
+        <import type="com.example.triplejardines7.vistamodelo.cliente.PerfilDestino" />
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.cliente.PerfilClienteViewModel" />
+            type="com.example.triplejardines7.vistamodelo.cliente.PerfilClienteViewModel" />
     </data>
 
     <androidx.core.widget.NestedScrollView

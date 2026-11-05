@@ -9,7 +9,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.cliente.ClienteViewModel" />
+            type="com.example.triplejardines7.vistamodelo.cliente.ClienteViewModel" />
     </data>
 
     <LinearLayout

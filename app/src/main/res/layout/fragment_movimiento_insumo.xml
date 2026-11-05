@@ -7,11 +7,11 @@
 
         <import type="android.view.View" />
 
-        <import type="com.example.triplejardines7.domain.TipoMovimiento" />
+        <import type="com.example.triplejardines7.modelo.insumo.TipoMovimiento" />
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.insumo.MovimientoInsumoViewModel" />
+            type="com.example.triplejardines7.vistamodelo.insumo.MovimientoInsumoViewModel" />
     </data>
 
     <androidx.core.widget.NestedScrollView

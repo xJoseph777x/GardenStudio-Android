@@ -9,7 +9,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.pago.PagoFormViewModel" />
+            type="com.example.triplejardines7.vistamodelo.pago.PagoFormViewModel" />
     </data>
 
     <androidx.core.widget.NestedScrollView

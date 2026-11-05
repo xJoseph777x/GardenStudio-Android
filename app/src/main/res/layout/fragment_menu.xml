@@ -6,11 +6,11 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.menu.MenuViewModel" />
+            type="com.example.triplejardines7.vistamodelo.menu.MenuViewModel" />
 
         <import type="android.view.View" />
 
-        <import type="com.example.triplejardines7.ui.menu.MenuDestino" />
+        <import type="com.example.triplejardines7.vistamodelo.menu.MenuDestino" />
     </data>
 
     <androidx.core.widget.NestedScrollView

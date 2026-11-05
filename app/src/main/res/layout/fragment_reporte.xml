@@ -8,7 +8,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.reporte.ReporteViewModel" />
+            type="com.example.triplejardines7.vistamodelo.reporte.ReporteViewModel" />
     </data>
 
     <androidx.core.widget.NestedScrollView

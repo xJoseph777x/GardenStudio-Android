@@ -8,7 +8,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.calificacion.CalificarVisitaViewModel" />
+            type="com.example.triplejardines7.vistamodelo.calificacion.CalificarVisitaViewModel" />
     </data>
 
     <androidx.core.widget.NestedScrollView

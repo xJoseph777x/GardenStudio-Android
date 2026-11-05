@@ -8,7 +8,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.pedido.PedidoViewModel" />
+            type="com.example.triplejardines7.vistamodelo.pedido.PedidoViewModel" />
     </data>
 
     <LinearLayout

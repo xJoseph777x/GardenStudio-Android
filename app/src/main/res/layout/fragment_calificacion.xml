@@ -8,7 +8,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.calificacion.CalificacionViewModel" />
+            type="com.example.triplejardines7.vistamodelo.calificacion.CalificacionViewModel" />
     </data>
 
     <LinearLayout

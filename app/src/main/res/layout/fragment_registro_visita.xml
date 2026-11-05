@@ -6,11 +6,11 @@
 
         <import type="android.view.View" />
 
-        <import type="com.example.triplejardines7.ui.registro.FotoRegistro" />
+        <import type="com.example.triplejardines7.vistamodelo.registro.FotoRegistro" />
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.registro.RegistroVisitaViewModel" />
+            type="com.example.triplejardines7.vistamodelo.registro.RegistroVisitaViewModel" />
     </data>
 
     <androidx.core.widget.NestedScrollView

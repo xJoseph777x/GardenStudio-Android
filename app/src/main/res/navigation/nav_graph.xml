@@ -7,7 +7,7 @@
 
     <fragment
         android:id="@+id/loginFragment"
-        android:name="com.example.triplejardines7.ui.auth.LoginFragment"
+        android:name="com.example.triplejardines7.vista.auth.LoginFragment"
         android:label="@string/login"
         tools:layout="@layout/fragment_login">
 
@@ -28,7 +28,7 @@
 
     <fragment
         android:id="@+id/dashboardFragment"
-        android:name="com.example.triplejardines7.ui.dashboard.DashboardFragment"
+        android:name="com.example.triplejardines7.vista.dashboard.DashboardFragment"
         android:label="@string/dashboard"
         tools:layout="@layout/fragment_dashboard">
 
@@ -53,7 +53,7 @@
 
     <fragment
         android:id="@+id/clienteFragment"
-        android:name="com.example.triplejardines7.ui.cliente.ClienteFragment"
+        android:name="com.example.triplejardines7.vista.cliente.ClienteFragment"
         android:label="@string/cliente_titulo"
         tools:layout="@layout/fragment_cliente">
 
@@ -69,19 +69,19 @@
 
     <fragment
         android:id="@+id/clienteFormFragment"
-        android:name="com.example.triplejardines7.ui.cliente.ClienteFormFragment"
+        android:name="com.example.triplejardines7.vista.cliente.ClienteFormFragment"
         android:label="@string/cliente_form_titulo"
         tools:layout="@layout/fragment_cliente_form" />
 
     <fragment
         android:id="@+id/jardinFragment"
-        android:name="com.example.triplejardines7.ui.jardin.JardinFragment"
+        android:name="com.example.triplejardines7.vista.jardin.JardinFragment"
         android:label="@string/jardin_titulo"
         tools:layout="@layout/fragment_jardin">
 
         <argument
             android:name="clienteId"
-            app:argType="long" />
+            app:argType="integer" />
 
         <action
             android:id="@+id/action_jardin_to_jardin_form"
@@ -95,19 +95,19 @@
 
     <fragment
         android:id="@+id/jardinFormFragment"
-        android:name="com.example.triplejardines7.ui.jardin.JardinFormFragment"
+        android:name="com.example.triplejardines7.vista.jardin.JardinFormFragment"
         android:label="@string/jardin_form_titulo"
         tools:layout="@layout/fragment_jardin_form">
 
         <argument
             android:name="clienteId"
-            app:argType="long" />
+            app:argType="integer" />
 
     </fragment>
 
     <fragment
         android:id="@+id/plantaFragment"
-        android:name="com.example.triplejardines7.ui.planta.PlantaFragment"
+        android:name="com.example.triplejardines7.vista.planta.PlantaFragment"
         android:label="@string/planta_titulo"
         tools:layout="@layout/fragment_planta">
 
@@ -123,7 +123,7 @@
 
     <fragment
         android:id="@+id/insumoFragment"
-        android:name="com.example.triplejardines7.ui.insumo.InsumoFragment"
+        android:name="com.example.triplejardines7.vista.insumo.InsumoFragment"
         android:label="@string/insumo_titulo"
         tools:layout="@layout/fragment_insumo">
 
@@ -143,7 +143,7 @@
 
     <fragment
         android:id="@+id/visitaFragment"
-        android:name="com.example.triplejardines7.ui.visita.VisitaFragment"
+        android:name="com.example.triplejardines7.vista.visita.VisitaFragment"
         android:label="@string/visita_titulo"
         tools:layout="@layout/fragment_visita">
 
@@ -169,27 +169,27 @@
 
     <fragment
         android:id="@+id/visitaFormFragment"
-        android:name="com.example.triplejardines7.ui.visita.VisitaFormFragment"
+        android:name="com.example.triplejardines7.vista.visita.VisitaFormFragment"
         android:label="@string/visita_form_titulo"
         tools:layout="@layout/fragment_visita_form">
 
         <!-- -1: sin jardín elegido (desde la Agenda). Desde el detalle del jardín llega su id. -->
         <argument
             android:name="jardinId"
-            android:defaultValue="-1L"
-            app:argType="long" />
+            android:defaultValue="-1"
+            app:argType="integer" />
 
     </fragment>
 
     <fragment
         android:id="@+id/registroVisitaFragment"
-        android:name="com.example.triplejardines7.ui.registro.RegistroVisitaFragment"
+        android:name="com.example.triplejardines7.vista.registro.RegistroVisitaFragment"
         android:label="@string/registro_visita_titulo"
         tools:layout="@layout/fragment_registro_visita">
 
         <argument
             android:name="visitaId"
-            app:argType="long" />
+            app:argType="integer" />
 
         <!-- Al finalizar el registro se pide la calificación (módulo 11); el registro sale de la pila. -->
         <action
@@ -202,15 +202,15 @@
 
     <fragment
         android:id="@+id/pedidoFragment"
-        android:name="com.example.triplejardines7.ui.pedido.PedidoFragment"
+        android:name="com.example.triplejardines7.vista.pedido.PedidoFragment"
         android:label="@string/pedido_titulo"
         tools:layout="@layout/fragment_pedido">
 
         <!-- "Mis pedidos" del perfil del cliente; -1 = todos los pedidos. -->
         <argument
             android:name="clienteId"
-            android:defaultValue="-1L"
-            app:argType="long" />
+            android:defaultValue="-1"
+            app:argType="integer" />
 
         <action
             android:id="@+id/action_pedido_to_pedido_form"
@@ -224,13 +224,13 @@
 
     <fragment
         android:id="@+id/pedidoFormFragment"
-        android:name="com.example.triplejardines7.ui.pedido.PedidoFormFragment"
+        android:name="com.example.triplejardines7.vista.pedido.PedidoFormFragment"
         android:label="@string/pedido_form_titulo"
         tools:layout="@layout/fragment_pedido_form" />
 
     <fragment
         android:id="@+id/pagoFragment"
-        android:name="com.example.triplejardines7.ui.pago.PagoFragment"
+        android:name="com.example.triplejardines7.vista.pago.PagoFragment"
         android:label="@string/pago_titulo"
         tools:layout="@layout/fragment_pago">
 
@@ -246,7 +246,7 @@
 
     <fragment
         android:id="@+id/contratoFragment"
-        android:name="com.example.triplejardines7.ui.contrato.ContratoFragment"
+        android:name="com.example.triplejardines7.vista.contrato.ContratoFragment"
         android:label="@string/contrato_titulo"
         tools:layout="@layout/fragment_contrato">
 
@@ -262,7 +262,7 @@
 
     <fragment
         android:id="@+id/calificacionFragment"
-        android:name="com.example.triplejardines7.ui.calificacion.CalificacionFragment"
+        android:name="com.example.triplejardines7.vista.calificacion.CalificacionFragment"
         android:label="@string/calificacion_titulo"
         tools:layout="@layout/fragment_calificacion">
 
@@ -278,15 +278,15 @@
 
     <fragment
         android:id="@+id/porCalificarFragment"
-        android:name="com.example.triplejardines7.ui.calificacion.PorCalificarFragment"
+        android:name="com.example.triplejardines7.vista.calificacion.PorCalificarFragment"
         android:label="@string/por_calificar_titulo"
         tools:layout="@layout/fragment_por_calificar">
 
         <!-- "Calificar servicios" del perfil del cliente; -1 = todos los clientes. -->
         <argument
             android:name="clienteId"
-            android:defaultValue="-1L"
-            app:argType="long" />
+            android:defaultValue="-1"
+            app:argType="integer" />
 
         <action
             android:id="@+id/action_por_calificar_to_calificar_visita"
@@ -296,67 +296,67 @@
 
     <fragment
         android:id="@+id/portafolioFragment"
-        android:name="com.example.triplejardines7.ui.portafolio.PortafolioFragment"
+        android:name="com.example.triplejardines7.vista.portafolio.PortafolioFragment"
         android:label="@string/portafolio_titulo"
         tools:layout="@layout/fragment_portafolio" />
 
     <fragment
         android:id="@+id/reporteFragment"
-        android:name="com.example.triplejardines7.ui.reporte.ReporteFragment"
+        android:name="com.example.triplejardines7.vista.reporte.ReporteFragment"
         android:label="@string/reporte_titulo"
         tools:layout="@layout/fragment_reporte" />
 
     <fragment
         android:id="@+id/calificarVisitaFragment"
-        android:name="com.example.triplejardines7.ui.calificacion.CalificarVisitaFragment"
+        android:name="com.example.triplejardines7.vista.calificacion.CalificarVisitaFragment"
         android:label="@string/calificar_visita_titulo"
         tools:layout="@layout/fragment_calificar_visita">
 
         <argument
             android:name="visitaId"
-            app:argType="long" />
+            app:argType="integer" />
 
     </fragment>
 
     <fragment
         android:id="@+id/historialInsumoFragment"
-        android:name="com.example.triplejardines7.ui.insumo.HistorialInsumoFragment"
+        android:name="com.example.triplejardines7.vista.insumo.HistorialInsumoFragment"
         android:label="@string/historial_insumo_titulo"
         tools:layout="@layout/fragment_historial_insumo" />
 
     <fragment
         android:id="@+id/contratoFormFragment"
-        android:name="com.example.triplejardines7.ui.contrato.ContratoFormFragment"
+        android:name="com.example.triplejardines7.vista.contrato.ContratoFormFragment"
         android:label="@string/contrato_form_titulo"
         tools:layout="@layout/fragment_contrato_form" />
 
     <fragment
         android:id="@+id/pedidoDetalleFragment"
-        android:name="com.example.triplejardines7.ui.pedido.PedidoDetalleFragment"
+        android:name="com.example.triplejardines7.vista.pedido.PedidoDetalleFragment"
         android:label="@string/pedido_detalle_titulo"
         tools:layout="@layout/fragment_pedido_detalle">
 
         <argument
             android:name="pedidoId"
-            app:argType="long" />
+            app:argType="integer" />
 
     </fragment>
 
     <fragment
         android:id="@+id/portafolioClienteFragment"
-        android:name="com.example.triplejardines7.ui.portafolio.PortafolioClienteFragment"
+        android:name="com.example.triplejardines7.vista.portafolio.PortafolioClienteFragment"
         android:label="@string/portafolio_cliente_titulo"
         tools:layout="@layout/fragment_portafolio_cliente">
 
         <argument
             android:name="clienteId"
-            app:argType="long" />
+            app:argType="integer" />
 
     </fragment>
 
     <fragment
         android:id="@+id/menuFragment"
-        android:name="com.example.triplejardines7.ui.menu.MenuFragment"
+        android:name="com.example.triplejardines7.vista.menu.MenuFragment"
         android:label="@string/menu_titulo"
         tools:layout="@layout/fragment_menu">
 
@@ -435,7 +435,7 @@
 
     <fragment
         android:id="@+id/usuarioFragment"
-        android:name="com.example.triplejardines7.ui.usuario.UsuarioFragment"
+        android:name="com.example.triplejardines7.vista.usuario.UsuarioFragment"
         android:label="@string/usuario_titulo"
         tools:layout="@layout/fragment_usuario">
 
@@ -447,19 +447,19 @@
 
     <fragment
         android:id="@+id/usuarioFormFragment"
-        android:name="com.example.triplejardines7.ui.usuario.UsuarioFormFragment"
+        android:name="com.example.triplejardines7.vista.usuario.UsuarioFormFragment"
         android:label="@string/usuario_form_titulo"
         tools:layout="@layout/fragment_usuario_form" />
 
     <fragment
         android:id="@+id/clienteDetalleFragment"
-        android:name="com.example.triplejardines7.ui.cliente.ClienteDetalleFragment"
+        android:name="com.example.triplejardines7.vista.cliente.ClienteDetalleFragment"
         android:label="@string/cliente_detalle_titulo"
         tools:layout="@layout/fragment_cliente_detalle">
 
         <argument
             android:name="clienteId"
-            app:argType="long" />
+            app:argType="integer" />
 
         <action
             android:id="@+id/action_cliente_detalle_to_jardin"
@@ -477,13 +477,13 @@
 
     <fragment
         android:id="@+id/estadoCuentaFragment"
-        android:name="com.example.triplejardines7.ui.pago.EstadoCuentaFragment"
+        android:name="com.example.triplejardines7.vista.pago.EstadoCuentaFragment"
         android:label="@string/estado_cuenta_titulo"
         tools:layout="@layout/fragment_estado_cuenta">
 
         <argument
             android:name="clienteId"
-            app:argType="long" />
+            app:argType="integer" />
 
         <action
             android:id="@+id/action_estado_cuenta_to_pago_form"
@@ -493,32 +493,32 @@
 
     <fragment
         android:id="@+id/pagoFormFragment"
-        android:name="com.example.triplejardines7.ui.pago.PagoFormFragment"
+        android:name="com.example.triplejardines7.vista.pago.PagoFormFragment"
         android:label="@string/pago_form_titulo"
         tools:layout="@layout/fragment_pago_form">
 
         <!-- -1: sin cliente ni cargo elegidos (desde la lista de pagos). -->
         <argument
             android:name="clienteId"
-            android:defaultValue="-1L"
-            app:argType="long" />
+            android:defaultValue="-1"
+            app:argType="integer" />
 
         <argument
             android:name="pagoId"
-            android:defaultValue="-1L"
-            app:argType="long" />
+            android:defaultValue="-1"
+            app:argType="integer" />
 
     </fragment>
 
     <fragment
         android:id="@+id/jardinDetalleFragment"
-        android:name="com.example.triplejardines7.ui.jardin.JardinDetalleFragment"
+        android:name="com.example.triplejardines7.vista.jardin.JardinDetalleFragment"
         android:label="@string/jardin_detalle_titulo"
         tools:layout="@layout/fragment_jardin_detalle">
 
         <argument
             android:name="jardinId"
-            app:argType="long" />
+            app:argType="integer" />
 
         <action
             android:id="@+id/action_jardin_detalle_to_visita_form"
@@ -528,68 +528,68 @@
 
     <fragment
         android:id="@+id/plantaDetalleFragment"
-        android:name="com.example.triplejardines7.ui.planta.PlantaDetalleFragment"
+        android:name="com.example.triplejardines7.vista.planta.PlantaDetalleFragment"
         android:label="@string/planta_detalle_titulo"
         tools:layout="@layout/fragment_planta_detalle">
 
         <argument
             android:name="plantaId"
-            app:argType="long" />
+            app:argType="integer" />
 
     </fragment>
 
     <fragment
         android:id="@+id/plantaFormFragment"
-        android:name="com.example.triplejardines7.ui.planta.PlantaFormFragment"
+        android:name="com.example.triplejardines7.vista.planta.PlantaFormFragment"
         android:label="@string/planta_form_titulo"
         tools:layout="@layout/fragment_planta_form" />
 
     <fragment
         android:id="@+id/insumoFormFragment"
-        android:name="com.example.triplejardines7.ui.insumo.InsumoFormFragment"
+        android:name="com.example.triplejardines7.vista.insumo.InsumoFormFragment"
         android:label="@string/insumo_form_titulo"
         tools:layout="@layout/fragment_insumo_form" />
 
     <!-- Ventana inferior para registrar una entrada o un ajuste de un insumo. -->
     <dialog
         android:id="@+id/movimientoInsumoFragment"
-        android:name="com.example.triplejardines7.ui.insumo.MovimientoInsumoFragment"
+        android:name="com.example.triplejardines7.vista.insumo.MovimientoInsumoFragment"
         android:label="@string/movimiento_insumo_titulo"
         tools:layout="@layout/fragment_movimiento_insumo">
 
         <argument
             android:name="insumoId"
-            app:argType="long" />
+            app:argType="integer" />
 
     </dialog>
 
     <fragment
         android:id="@+id/historialJardineroFragment"
-        android:name="com.example.triplejardines7.ui.calificacion.HistorialJardineroFragment"
+        android:name="com.example.triplejardines7.vista.calificacion.HistorialJardineroFragment"
         android:label="@string/historial_jardinero_titulo"
         tools:layout="@layout/fragment_historial_jardinero">
 
         <argument
             android:name="jardineroId"
-            app:argType="long" />
+            app:argType="integer" />
 
     </fragment>
 
     <fragment
         android:id="@+id/reasignarVisitaFragment"
-        android:name="com.example.triplejardines7.ui.visita.ReasignarVisitaFragment"
+        android:name="com.example.triplejardines7.vista.visita.ReasignarVisitaFragment"
         android:label="@string/reasignar_visita_titulo"
         tools:layout="@layout/fragment_reasignar_visita">
 
         <argument
             android:name="visitaId"
-            app:argType="long" />
+            app:argType="integer" />
 
     </fragment>
 
     <fragment
         android:id="@+id/perfilClienteFragment"
-        android:name="com.example.triplejardines7.ui.cliente.PerfilClienteFragment"
+        android:name="com.example.triplejardines7.vista.cliente.PerfilClienteFragment"
         android:label="@string/perfil_cliente_titulo"
         tools:layout="@layout/fragment_perfil_cliente">
 

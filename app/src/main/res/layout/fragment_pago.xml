@@ -8,7 +8,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.pago.PagoViewModel" />
+            type="com.example.triplejardines7.vistamodelo.pago.PagoViewModel" />
     </data>
 
     <LinearLayout

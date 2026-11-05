@@ -8,7 +8,7 @@
 
         <variable
             name="viewModel"
-            type="com.example.triplejardines7.ui.insumo.InsumoViewModel" />
+            type="com.example.triplejardines7.vistamodelo.insumo.InsumoViewModel" />
     </data>
 
     <LinearLayout
