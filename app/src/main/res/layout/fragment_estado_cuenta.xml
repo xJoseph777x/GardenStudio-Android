@@ -220,7 +220,7 @@
             <!-- Abre el alta de pago con este cliente elegido. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRegistrarPago"
-                android:visibility="@{viewModel.hasCuenta ? View.VISIBLE : View.GONE}"
+                android:visibility="@{viewModel.muestraRegistrarPago ? View.VISIBLE : View.GONE}"
                 android:onClick="@{() -> viewModel.onRegistrarPago()}"
                 style="@style/Widget.Material3.Button"
                 android:layout_width="match_parent"

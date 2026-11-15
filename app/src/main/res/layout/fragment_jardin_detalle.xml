@@ -201,6 +201,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
+                    android:visibility="@{viewModel.esPersonal ? View.VISIBLE : View.GONE}"
                     android:onClick="@{() -> viewModel.onProgramarVisita()}"
                     android:text="@string/jardin_detalle_programar_visita"
                     android:textAllCaps="false" />

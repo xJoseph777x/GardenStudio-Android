@@ -6,6 +6,8 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.map
 import com.example.triplejardines7.modelo.cliente.ClienteRepository
 import com.example.triplejardines7.modelo.comun.entero
+import com.example.triplejardines7.modelo.comun.clienteConSesion
+import com.example.triplejardines7.modelo.comun.consultaDelCliente
 import com.example.triplejardines7.modelo.comun.escuchasAbiertas
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -25,7 +27,7 @@ class JardinRepository(private val clienteRepository: ClienteRepository) {
     val errorAlCargar: LiveData<Boolean> get() = falloAlCargar
 
     init {
-        escuchasAbiertas += coleccion.addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
+        escuchasAbiertas += consultaDelCliente(coleccion, "clienteId").addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
             if (resultado == null) {
                 Log.e("JardinRepository", "No se pudieron leer los jardines", error)
                 falloAlCargar.value = true
@@ -57,9 +59,11 @@ class JardinRepository(private val clienteRepository: ClienteRepository) {
     }
 
     private fun recibirJardines(resultado: QuerySnapshot) {
-        if (resultado.isEmpty) {
-            // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez.
-            if (!resultado.metadata.isFromCache) escribirDatosDeEjemplo()
+        // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez (datos de ejemplo),
+        // o el Cliente con sesión todavía no tiene (lista vacía; el Cliente nunca escribe ejemplos).
+        if (resultado.isEmpty && resultado.metadata.isFromCache) return
+        if (resultado.isEmpty && clienteConSesion == null) {
+            escribirDatosDeEjemplo()
             return
         }
         listaJardines.value = resultado.documents.map { desdeDocumento(it) }.ordenados()

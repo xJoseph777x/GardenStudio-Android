@@ -1,24 +1,13 @@
 rules_version = '2';
 
-// Reglas de Firestore de Garden Studio (tareas 91, 92 y 93).
+// Reglas de Firestore de Garden Studio (tareas 91 a 94).
 // Solo leen y escriben los usuarios de la app con sesión de Firebase Authentication; además se revisa
-// la forma de cada documento. Solo el Administrador crea usuarios, salvo la cuenta de Cliente que una
-// persona se crea en el Login (tarea 93).
+// la forma de cada documento. El Cliente solo lee sus datos personales y de dinero, y solo escribe
+// sus calificaciones (tarea 94). Solo el Administrador crea usuarios, salvo la cuenta de Cliente que
+// una persona se crea en el Login (tarea 93).
 // Se publican copiando este archivo en la consola de Firebase: Firestore Database → Reglas → Publicar.
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Tiene sesión y es usuario de la app: su documento "usuarios/<uid>" existe.
-    // (Cualquiera puede crearse una cuenta en Authentication, pero no su documento.)
-    function conSesion() {
-      return request.auth != null
-        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
-    }
-
-    function esAdministrador() {
-      return conSesion()
-        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'ADMINISTRADOR';
-    }
 
     // Cualquier cuenta de Authentication, también la que se está registrando en el Login.
     function conCuenta() {
@@ -27,6 +16,47 @@ service cloud.firestore {
 
     function documentoDeUsuario() {
       return /databases/$(database)/documents/usuarios/$(request.auth.uid);
+    }
+
+    // Tiene sesión y es usuario de la app: su documento "usuarios/<uid>" existe.
+    // (Cualquiera puede crearse una cuenta en Authentication, pero no su documento.)
+    function conSesion() {
+      return conCuenta() && exists(documentoDeUsuario());
+    }
+
+    function miUsuario() {
+      return get(documentoDeUsuario()).data;
+    }
+
+    function esAdministrador() {
+      return conSesion() && miUsuario().rol == 'ADMINISTRADOR';
+    }
+
+    // Todos los roles menos Cliente.
+    function esPersonal() {
+      return conSesion() && miUsuario().rol != 'CLIENTE';
+    }
+
+    // Cliente con sesión, ligado a ese cliente.
+    function esClienteDe(clienteId) {
+      return conSesion() && miUsuario().rol == 'CLIENTE' && miUsuario().clienteId == clienteId;
+    }
+
+    // Datos personales o de dinero: el personal, o el Cliente si son suyos.
+    function puedeVer(clienteId) {
+      return esPersonal() || esClienteDe(clienteId);
+    }
+
+    // El Cliente califica una visita de uno de sus jardines.
+    function calificaSuVisita() {
+      let visita = get(/databases/$(database)/documents/visitas/$(string(datos().visitaId))).data;
+      let jardin = get(/databases/$(database)/documents/jardines/$(string(visita.jardinId))).data;
+      return esClienteDe(jardin.clienteId);
+    }
+
+    // Quien crea un cliente o un usuario deja su contador al día en el mismo lote.
+    function contadorAlDia(nombre, id) {
+      return getAfter(/databases/$(database)/documents/contadores/$(nombre)).data.ultimoId >= id;
     }
 
     // Registro en el Login: la cuenta todavía no tiene usuario y, en el mismo lote, crea uno ligado
@@ -44,6 +74,15 @@ service cloud.firestore {
         && request.auth.token.email == datos().nombreUsuario + '@gardenstudio.app'
         && !exists(/databases/$(database)/documents/clientes/$(string(datos().clienteId)))
         && existsAfter(/databases/$(database)/documents/clientes/$(string(datos().clienteId)));
+    }
+
+    // Registro en el Login: el contador sube justo hasta los ids de su cliente y su usuario nuevos.
+    function contadorDeSuRegistro(nombre) {
+      let usuarioNuevo = getAfter(documentoDeUsuario()).data;
+      return conCuenta() && !exists(documentoDeUsuario()) && usuarioNuevo.rol == 'CLIENTE'
+        && (resource == null || datos().ultimoId > resource.data.ultimoId)
+        && ((nombre == 'clientes' && datos().ultimoId == usuarioNuevo.clienteId)
+            || (nombre == 'usuarios' && datos().ultimoId == usuarioNuevo.id));
     }
 
     // Lo que se quiere guardar.
@@ -66,10 +105,18 @@ service cloud.firestore {
       return valor == null || valor is int;
     }
 
-    // Quien se registra también los lee: necesita los ids nuevos.
-    match /clientes/{docId} {
+    // Últimos ids usados de clientes y usuarios; solo números, los lee cualquier cuenta (tarea 94).
+    match /contadores/{nombre} {
       allow read: if conCuenta();
-      allow create: if (conSesion() || registraSuCliente()) && idCorrecto(docId)
+      allow create, update: if nombre in ['clientes', 'usuarios']
+        && soloCampos(['ultimoId', 'ultimoCorreoId', 'ultimoTelefonoId']) && datos().ultimoId is int
+        && (esPersonal() || contadorDeSuRegistro(nombre));
+    }
+
+    match /clientes/{docId} {
+      allow read: if puedeVer(resource.data.id);
+      allow create: if (esPersonal() || registraSuCliente()) && contadorAlDia('clientes', datos().id)
+        && idCorrecto(docId)
         && soloCampos(['id', 'nombre', 'apellidoPaterno', 'apellidoMaterno', 'curp', 'rfc', 'fechaNacimiento',
                        'sexo', 'direccion', 'codigoPostal', 'correos', 'telefonos'])
         && datos().nombre is string && datos().apellidoPaterno is string && datos().direccion is string
@@ -78,9 +125,12 @@ service cloud.firestore {
 
     // El documento se llama como la cuenta de Authentication (uid); el id entero va dentro.
     // La contraseña no está aquí: la guarda Authentication.
+    // El Cliente lee su propio documento y a los jardineros (sus nombres salen en el historial).
     match /usuarios/{uid} {
-      allow read: if conCuenta();
+      allow read: if esPersonal() || (conCuenta() && request.auth.uid == uid)
+        || (conSesion() && resource.data.rol == 'JARDINERO');
       allow create: if (esAdministrador() || seRegistraComoCliente(uid))
+        && contadorAlDia('usuarios', datos().id)
         && soloCampos(['id', 'nombre', 'apellidoPaterno', 'apellidoMaterno', 'curp', 'rfc', 'fechaNacimiento',
                        'sexo', 'direccion', 'codigoPostal', 'correos', 'telefonos', 'nombreUsuario',
                        'rol', 'clienteId', 'zona'])
@@ -91,8 +141,8 @@ service cloud.firestore {
     }
 
     match /jardines/{docId} {
-      allow read: if conSesion();
-      allow create: if conSesion() && idCorrecto(docId)
+      allow read: if puedeVer(resource.data.clienteId);
+      allow create: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'clienteId', 'nombre', 'direccion', 'zona', 'superficieCentesimasM2', 'descripcion'])
         && datos().clienteId is int && datos().nombre is string && datos().direccion is string
         && datos().zona is string && enteroOVacio(datos().superficieCentesimasM2);
@@ -100,7 +150,7 @@ service cloud.firestore {
 
     match /plantas/{docId} {
       allow read: if conSesion();
-      allow create: if conSesion() && idCorrecto(docId)
+      allow create: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'nombre', 'precioCentavos', 'temporada', 'cuidados', 'riego', 'poda', 'fertilizacion',
                        'fotoUri'])
         && datos().nombre is string && datos().precioCentavos is int && datos().temporada is string;
@@ -109,7 +159,7 @@ service cloud.firestore {
     // La existencia cambia con entradas, ajustes, consumos y ventas.
     match /insumos/{docId} {
       allow read: if conSesion();
-      allow create, update: if conSesion() && idCorrecto(docId)
+      allow create, update: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'nombre', 'tipo', 'unidad', 'existencia', 'minimo', 'plantaId'])
         && datos().nombre is string && datos().tipo is string && datos().unidad is string
         && datos().existencia is int && datos().existencia >= 0 && datos().minimo is int
@@ -119,7 +169,7 @@ service cloud.firestore {
     // Historial del inventario: no se cambia.
     match /movimientos/{docId} {
       allow read: if conSesion();
-      allow create: if conSesion() && idCorrecto(docId)
+      allow create: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'insumoId', 'tipo', 'cantidad', 'fechaHora', 'usuarioId', 'visitaId', 'pedidoId'])
         && datos().insumoId is int && datos().tipo is string && datos().cantidad is int
         && datos().fechaHora is string && enteroOVacio(datos().usuarioId)
@@ -129,7 +179,7 @@ service cloud.firestore {
     // Se reasignan, se cancelan y se marcan como realizadas.
     match /visitas/{docId} {
       allow read: if conSesion();
-      allow create, update: if conSesion() && idCorrecto(docId)
+      allow create, update: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'jardinId', 'jardineroId', 'fecha', 'hora', 'estado'])
         && datos().jardinId is int && datos().jardineroId is int && datos().fecha is string
         && datos().hora is string && datos().estado in ['PROGRAMADA', 'REALIZADA', 'CANCELADA'];
@@ -137,7 +187,7 @@ service cloud.firestore {
 
     match /registros/{docId} {
       allow read: if conSesion();
-      allow create: if conSesion() && idCorrecto(docId)
+      allow create: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'visitaId', 'tipoServicio', 'actividades', 'observaciones', 'fotoAntesUri',
                        'fotoDespuesUri', 'fechaHora', 'insumos'])
         && datos().visitaId is int && datos().tipoServicio is string && datos().actividades is list
@@ -146,8 +196,8 @@ service cloud.firestore {
 
     // Avanzan de estado o se cancelan.
     match /pedidos/{docId} {
-      allow read: if conSesion();
-      allow create, update: if conSesion() && idCorrecto(docId)
+      allow read: if puedeVer(resource.data.clienteId);
+      allow create, update: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'clienteId', 'fecha', 'detalle', 'estado'])
         && datos().clienteId is int && datos().fecha is string && datos().detalle is list
         && datos().estado in ['PENDIENTE', 'DESPACHADO', 'ENTREGADO', 'CANCELADO'];
@@ -155,8 +205,8 @@ service cloud.firestore {
 
     // Al registrar el pago se guarda su fecha.
     match /pagos/{docId} {
-      allow read: if conSesion();
-      allow create, update: if conSesion() && idCorrecto(docId)
+      allow read: if puedeVer(resource.data.clienteId);
+      allow create, update: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'clienteId', 'tipo', 'montoCentavos', 'fechaLimite', 'fechaPago', 'concepto',
                        'contratoId', 'pedidoId'])
         && datos().clienteId is int && datos().tipo is string && datos().montoCentavos is int
@@ -164,8 +214,8 @@ service cloud.firestore {
     }
 
     match /contratos/{docId} {
-      allow read: if conSesion();
-      allow create: if conSesion() && idCorrecto(docId)
+      allow read: if puedeVer(resource.data.clienteId);
+      allow create: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'clienteId', 'jardinId', 'tipoServicio', 'visitasPorMes', 'fechaInicio', 'fechaFin',
                        'mensualidadCentavos'])
         && datos().clienteId is int && datos().jardinId is int && datos().tipoServicio is string
@@ -176,7 +226,7 @@ service cloud.firestore {
     // Una por visita y no se edita.
     match /calificaciones/{docId} {
       allow read: if conSesion();
-      allow create: if conSesion() && idCorrecto(docId)
+      allow create: if (esPersonal() || calificaSuVisita()) && idCorrecto(docId)
         && soloCampos(['id', 'visitaId', 'jardineroId', 'estrellas', 'comentario', 'fechaHora', 'usuarioId'])
         && datos().visitaId is int && datos().jardineroId is int && datos().estrellas is int
         && datos().estrellas >= 1 && datos().estrellas <= 5 && datos().fechaHora is string
@@ -186,9 +236,9 @@ service cloud.firestore {
     // El documento se llama como el registro destacado; quitar el destacado lo borra.
     match /destacados/{docId} {
       allow read: if conSesion();
-      allow create: if conSesion() && soloCampos(['registroId'])
+      allow create: if esPersonal() && soloCampos(['registroId'])
         && datos().registroId is int && string(datos().registroId) == docId;
-      allow delete: if conSesion();
+      allow delete: if esPersonal();
     }
 
     // Cualquier otra colección queda cerrada (no hay regla que la permita).

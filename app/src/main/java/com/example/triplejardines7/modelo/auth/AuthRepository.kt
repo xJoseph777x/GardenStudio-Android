@@ -6,7 +6,8 @@ import androidx.lifecycle.MutableLiveData
 import com.example.triplejardines7.modelo.cliente.Cliente
 import com.example.triplejardines7.modelo.cliente.clienteADocumento
 import com.example.triplejardines7.modelo.cliente.clienteConIds
-import com.example.triplejardines7.modelo.cliente.clienteDesdeDocumento
+import com.example.triplejardines7.modelo.cliente.contadorDeClientes
+import com.example.triplejardines7.modelo.comun.clienteConSesion
 import com.example.triplejardines7.modelo.comun.entero
 import com.example.triplejardines7.modelo.usuario.NombreUsuarioRepetidoException
 import com.example.triplejardines7.modelo.usuario.Rol
@@ -28,9 +29,13 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
     private val baseDeDatos = FirebaseFirestore.getInstance()
     private val usuarios = baseDeDatos.collection("usuarios")
     private val clientes = baseDeDatos.collection("clientes")
+    private val contadores = baseDeDatos.collection("contadores")
 
     private val usuarioConSesion = MutableLiveData<Usuario?>(null)
     val sesion: LiveData<Usuario?> get() = usuarioConSesion
+
+    // El personal (todos los roles menos Cliente) ve los botones que crean o cambian datos (tarea 94).
+    val esPersonal: Boolean get() = sesion.value.let { it != null && it.rol != Rol.CLIENTE }
 
     // true mientras Firebase revisa la contraseña o se lee el usuario.
     private val revisando = MutableLiveData(false)
@@ -76,7 +81,14 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
     fun cerrarSesion() {
         alCerrarSesion()
         autenticacion.signOut()
+        clienteConSesion = null
         usuarioConSesion.value = null
+    }
+
+    // Antes de avisar a las pantallas se anota el cliente: sus repositorios solo pedirán lo suyo.
+    private fun abrirSesion(usuario: Usuario) {
+        clienteConSesion = usuario.clienteId.takeIf { usuario.rol == Rol.CLIENTE }
+        usuarioConSesion.value = usuario
     }
 
     // Una cuenta sin documento en "usuarios" no es usuario de la app: se cierra su sesión.
@@ -86,7 +98,7 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
             .addOnSuccessListener { documento ->
                 revisando.value = false
                 if (documento.exists()) {
-                    usuarioConSesion.value = usuarioDesdeDocumento(documento)
+                    abrirSesion(usuarioDesdeDocumento(documento))
                 } else {
                     autenticacion.signOut()
                     alFallar()
@@ -99,31 +111,44 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
             }
     }
 
-    // Antes de entrar no hay repositorios abiertos: los ids nuevos (mayor + 1) salen de leer una vez
-    // los clientes y los usuarios del servidor.
+    // Quien se registra no puede leer los clientes ni los usuarios de los demás: los ids nuevos
+    // (último + 1) salen de los contadores (tarea 94).
     private fun leerIdsNuevos(uid: String, cliente: Cliente, usuario: Usuario, alTerminar: (Exception?) -> Unit) {
-        clientes.get(Source.SERVER).addOnSuccessListener { lecturaClientes ->
-            usuarios.get(Source.SERVER).addOnSuccessListener { lecturaUsuarios ->
-                val nuevoCliente = clienteConIds(cliente, lecturaClientes.documents.map { clienteDesdeDocumento(it) })
+        contadores.document("clientes").get(Source.SERVER).addOnSuccessListener { lecturaClientes ->
+            contadores.document("usuarios").get(Source.SERVER).addOnSuccessListener { lecturaUsuarios ->
+                val contadorAnterior = listOf("ultimoId", "ultimoCorreoId", "ultimoTelefonoId")
+                    .associateWith { entero(lecturaClientes.get(it)) }
+                val nuevoCliente = clienteConIds(cliente, contadorAnterior)
                 val nuevoUsuario = usuario.copy(
-                    id = (lecturaUsuarios.documents.maxOfOrNull { entero(it.get("id")) } ?: 0) + 1,
+                    id = entero(lecturaUsuarios.get("ultimoId")) + 1,
                     rol = Rol.CLIENTE,
                     clienteId = nuevoCliente.id,
                     zona = null
                 )
-                guardarCuentaNueva(uid, nuevoCliente, nuevoUsuario, alTerminar)
+                guardarCuentaNueva(uid, nuevoCliente, nuevoUsuario, contadorAnterior, alTerminar)
             }.addOnFailureListener { deshacerCuenta(it, alTerminar) }
         }.addOnFailureListener { deshacerCuenta(it, alTerminar) }
     }
 
-    // Todo o nada: el cliente y su usuario se guardan juntos.
-    private fun guardarCuentaNueva(uid: String, cliente: Cliente, usuario: Usuario, alTerminar: (Exception?) -> Unit) {
+    // Todo o nada: el cliente, su usuario y los dos contadores se guardan juntos.
+    private fun guardarCuentaNueva(
+        uid: String,
+        cliente: Cliente,
+        usuario: Usuario,
+        contadorAnterior: Map<String, Int>,
+        alTerminar: (Exception?) -> Unit
+    ) {
+        // Los ids del cliente nuevo son los últimos; si no tiene correo, el último correo queda igual.
+        val contadorNuevo = contadorDeClientes(listOf(cliente))
+            .mapValues { (campo, ultimo) -> maxOf(ultimo, contadorAnterior[campo] ?: 0) }
         val lote = baseDeDatos.batch()
         lote.set(clientes.document(cliente.id.toString()), clienteADocumento(cliente))
         lote.set(usuarios.document(uid), usuarioADocumento(usuario))
+        lote.set(contadores.document("clientes"), contadorNuevo)
+        lote.set(contadores.document("usuarios"), mapOf("ultimoId" to usuario.id))
         lote.commit()
             .addOnSuccessListener {
-                usuarioConSesion.value = usuario
+                abrirSesion(usuario)
                 alTerminar(null)
             }
             .addOnFailureListener { deshacerCuenta(it, alTerminar) }

@@ -13,6 +13,9 @@ import com.example.triplejardines7.vistamodelo.Event
 
 class JardinViewModel : ViewModel() {
 
+    // El Cliente no ve los botones del personal (tarea 94).
+    val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
+
     private val repositorio = AppModule.provideJardinRepository()
 
     private val clienteId = MutableLiveData<Int>()

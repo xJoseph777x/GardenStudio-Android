@@ -21,6 +21,9 @@ data class FilaHistorialJardin(
 
 class JardinDetalleViewModel : ViewModel() {
 
+    // El Cliente no ve los botones del personal (tarea 94).
+    val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
+
     private val repositorio = AppModule.provideJardinRepository()
     private val clienteRepositorio = AppModule.provideClienteRepository()
     private val registroRepositorio = AppModule.provideRegistroVisitaRepository()

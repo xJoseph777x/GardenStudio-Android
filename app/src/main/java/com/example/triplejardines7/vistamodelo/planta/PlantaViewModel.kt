@@ -19,6 +19,9 @@ data class FilaPlanta(
 
 class PlantaViewModel : ViewModel() {
 
+    // El Cliente no ve los botones del personal (tarea 94).
+    val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
+
     private val repositorio = AppModule.providePlantaRepository()
 
     // Existencia de cada planta (id de la planta a cantidad). Una planta sin dato cuenta como agotada.

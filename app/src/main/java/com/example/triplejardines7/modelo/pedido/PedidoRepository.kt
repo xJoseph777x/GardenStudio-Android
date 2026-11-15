@@ -12,6 +12,8 @@ import com.example.triplejardines7.modelo.pago.Pago
 import com.example.triplejardines7.modelo.pago.PagoRepository
 import com.example.triplejardines7.modelo.pago.TipoPago
 import com.example.triplejardines7.modelo.planta.PlantaRepository
+import com.example.triplejardines7.modelo.comun.clienteConSesion
+import com.example.triplejardines7.modelo.comun.consultaDelCliente
 import com.example.triplejardines7.modelo.comun.escuchasAbiertas
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -41,7 +43,7 @@ class PedidoRepository(
     val errorAlCargar: LiveData<Boolean> get() = falloAlCargar
 
     init {
-        escuchasAbiertas += coleccion.addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
+        escuchasAbiertas += consultaDelCliente(coleccion, "clienteId").addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
             if (resultado == null) {
                 Log.e("PedidoRepository", "No se pudieron leer los pedidos", error)
                 falloAlCargar.value = true
@@ -114,8 +116,11 @@ class PedidoRepository(
 
     // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez.
     private fun recibirPedidos(resultado: QuerySnapshot) {
-        if (resultado.isEmpty) {
-            if (!resultado.metadata.isFromCache) escribirDatosDeEjemplo()
+        // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez (datos de ejemplo),
+        // o el Cliente con sesión todavía no tiene (lista vacía; el Cliente nunca escribe ejemplos).
+        if (resultado.isEmpty && resultado.metadata.isFromCache) return
+        if (resultado.isEmpty && clienteConSesion == null) {
+            escribirDatosDeEjemplo()
             return
         }
         listaPedidos.value = resultado.documents.map { desdeDocumento(it) }.ordenados()

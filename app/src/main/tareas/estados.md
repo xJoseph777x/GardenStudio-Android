@@ -6,9 +6,9 @@ Punto de entrega para quien siga el proyecto. Las reglas completas están en `ap
 
 ### Dónde estamos
 - **App:** Garden Studio. Misma app que `base-v1`, con el Kotlin reescrito para principiantes en `vista/`, `vistamodelo/` y `modelo/` (más `MainActivity.kt`). Los XML no cambian.
-- **Etapa:** persistencia con Firebase (tareas 86 a 92), terminada. Clientes (tarea 86), Jardines, Catálogo e Inventario (tarea 87), Agenda, Registro de visitas, Pedidos, Pagos y Contratos (tarea 88), Valoración y Portafolio (tarea 89) y Usuarios (tarea 90) se guardan en Cloud Firestore; las cuentas y la sesión, en Firebase Authentication (tarea 92), y las reglas de seguridad están publicadas. Después, la tarea 93 agregó crear cuenta de Cliente desde el Login. Ya no queda nada en memoria. Sin Room ni KSP (tarea 66).
+- **Etapa:** persistencia con Firebase (tareas 86 a 92), terminada. Clientes (tarea 86), Jardines, Catálogo e Inventario (tarea 87), Agenda, Registro de visitas, Pedidos, Pagos y Contratos (tarea 88), Valoración y Portafolio (tarea 89) y Usuarios (tarea 90) se guardan en Cloud Firestore; las cuentas y la sesión, en Firebase Authentication (tarea 92), y las reglas de seguridad están publicadas. Después, la tarea 93 agregó crear cuenta de Cliente desde el Login, y la 94 cerró lo que lee y escribe el Cliente. Ya no queda nada en memoria. Sin Room ni KSP (tarea 66).
 - **Prueba:** la usuaria probó la rama en el emulador y funciona (14/11/2026). La tarea 84 (Perfil del cliente) también se probó en el emulador con `maria`.
-- **Git:** las tareas 65 a 83 están en el commit `f118a89` (05/11/2026) y las 84 y 85 en `c6a8b3c` (14/11/2026). Eso está publicado en `origin/ligero`; las tareas 86 a 93, en `4dcb0c7` (15/11/2026).
+- **Git:** las tareas 65 a 83 están en el commit `f118a89` (05/11/2026) y las 84 y 85 en `c6a8b3c` (14/11/2026). Eso está publicado en `origin/ligero`; las tareas 86 a 93, en `4dcb0c7` (15/11/2026). La tarea 94, en el commit siguiente (ver `git log`).
 - **Cómo hacer un módulo:** ver "Patrón de pantalla" en `CLAUDE.md`; el ejemplo es `cliente/` en las tres carpetas.
 
 ### Verificación actual
@@ -2115,3 +2115,42 @@ En el Login hay un botón **¿No tienes cuenta? Crear cuenta** que abre una pant
 - **Lo que esto abre:** cualquiera con la app puede crearse una cuenta de Cliente y, por la decisión C de la tarea 92, leer todos los módulos. Leer solo lo suyo pide otra tarea.
 - **Cuenta huérfana:** si la app se cierra justo entre crear la cuenta y guardar el lote, la cuenta queda en Authentication sin documento (no entra, pero su nombre de usuario queda ocupado); se borra en la consola.
 - **Datos de prueba que quedaron:** Rosa Diaz (`rosa.diaz` / `nueva123`, `clientes/4` y su usuario). Se borran en la consola si no se quieren.
+
+# Estado de la tarea 94: El Cliente solo lee lo suyo (rama `ligero`)
+
+## Resultado
+Con las reglas publicadas por la usuaria, un Cliente solo lee su cliente, sus jardines, pedidos, pagos y contratos, su propio usuario y los jardineros, y solo escribe sus calificaciones. Sus repositorios piden solo sus documentos, y en sus pantallas ya no salen los botones del personal. El registro del Login ya no lee clientes ni usuarios: saca los ids de `contadores`. Compila y se probó en el emulador (Pixel_6a). No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew :app:assembleDebug` |
+| Sin `Long` ni `Double` | OK | grep del `CLAUDE.md`: solo el binario `logo.jpg` |
+| Firebase solo en `modelo/` | OK | grep `firebase` fuera de `modelo/`: 0 |
+| Contadores iniciales | OK | Escritos con la cuenta del Administrador: `contadores/clientes` {4, correo 1, teléfono 4}, `contadores/usuarios` {9} |
+| María ve solo lo suyo | OK | Mis pedidos: solo el #0001; Historial: Jardín Central y Jardín Norte; Estado de cuenta: adeudo $1,500.00; Catálogo con disponibilidad |
+| Sin botones del personal para el Cliente | OK | Como `maria`: sin `btnNuevoJardin`, `btnProgramarVisita`, `btnNuevaPlanta` ni `btnRegistrarPago` en el dump de pantalla. Como `admin`: `btnNuevaPlanta` y `btnNuevoCliente` sí |
+| Cliente sin datos | OK | `rosa.diaz`: "No hay pedidos para mostrar", "Este cliente aún no tiene jardines", "Este cliente no tiene jardines", Cargado $0.00; los conteos de Firestore no cambiaron (sin datos de ejemplo) |
+| El personal crea un cliente | OK | `admin` crea Luz Vega: `clientes/5` (correo 2, teléfono 5) y `contadores/clientes` {5, 2, 5} |
+| El personal registra una visita | OK | `admin` registra la visita de hoy del Jardín Central (Riego) sin errores |
+| El Cliente califica su visita | OK | `maria` → Calificar servicios → 4 estrellas: `calificaciones/2` (visita 1, usuario 7); la lista queda vacía |
+| Registro con contadores | OK | Hugo Ruiz, `hugo.ruiz`: Mi perfil; `clientes/6` (teléfono 6), `contadores/clientes` {6, correo 2 igual, teléfono 6}, `contadores/usuarios` {10} |
+| Reglas desde fuera (26 pruebas) | OK | Permitido: el Vendedor lee todos los clientes; María lee su cliente, sus pagos, a los jardineros y el catálogo; una cuenta sin usuario lee los contadores y su propio documento (404: todavía no existe; el de otra cuenta da 403). Negado: María lee todos los clientes, pagos, jardines, pedidos, contratos o usuarios, el cliente 2, los pagos del cliente 2, un jardín de Juan, a los administradores; María crea una planta o un pedido, cancela una visita de Juan o califica una visita de Juan; una cuenta sin usuario lee clientes o usuarios; un registro sin subir los contadores, con el contador adelantado o subiendo un contador solo. La cuenta de prueba se borró; nada escrito |
+| Sin errores | OK | `logcat`: sin `FATAL EXCEPTION` ni `PERMISSION_DENIED` de repositorios en los recorridos de María, Rosa, Hugo y `admin` |
+
+## Archivos
+- **Creado:** `tareas/94-cliente-solo-lo-suyo.md`.
+- **Modificados:**
+  - `modelo/comun/LecturaFirestore.kt` (`clienteConSesion`, `consultaDelCliente`).
+  - `modelo/auth/AuthRepository.kt` (`esPersonal`, `abrirSesion`, registro con contadores).
+  - Repositorios: `modelo/cliente/ClienteRepository.kt` (consulta filtrada; `contadorDeClientes`; `clienteConIds` con contador; el contador va en el mismo lote), `modelo/usuario/UsuarioRepository.kt` (el Cliente escucha solo a los jardineros; contador en el alta), `modelo/jardin/JardinRepository.kt`, `modelo/pedido/PedidoRepository.kt`, `modelo/pago/PagoRepository.kt`, `modelo/contrato/ContratoRepository.kt` (consulta filtrada y lista vacía del Cliente).
+  - ViewModels: `vistamodelo/jardin/JardinViewModel.kt`, `JardinDetalleViewModel.kt`, `vistamodelo/planta/PlantaViewModel.kt`, `vistamodelo/pago/EstadoCuentaViewModel.kt`, `vistamodelo/pedido/PedidoDetalleViewModel.kt` (`esPersonal`).
+  - XML: `res/layout/fragment_jardin.xml`, `fragment_jardin_detalle.xml`, `fragment_planta.xml`, `fragment_estado_cuenta.xml` (visibilidad).
+  - `firestore.rules`, `tareas/92-cuentas-ejemplo.js` (contador de usuarios), `CLAUDE.md`, `tareas/manual-de-pruebas-ligero.md` (PC5 a PC7; total 161), `tareas/estados.md`.
+
+## Desviaciones / notas
+- **Lo que el Cliente todavía lee:** `plantas`, `insumos`, `movimientos`, `visitas`, `registros`, `calificaciones` y `destacados`. Solo tienen ids, fechas, estados y comentarios, sin nombres, teléfonos, direcciones ni montos; los nombres están en las colecciones cerradas. Cerrarlos pide guardar el cliente en cada documento.
+- **Una prueba de reglas leía mal el resultado:** el script contaba el 404 (documento propio que todavía no existe) como negado. Una segunda consulta confirmó 404 en el propio y 403 en el ajeno.
+- **Orden al publicar:** con la app nueva y las reglas anteriores, el personal no podía crear clientes ni usuarios (las reglas viejas no conocían `contadores`). Ya no aplica: las reglas están publicadas y los contadores, escritos.
+- **Si se vuelven a crear las cuentas de ejemplo** con `tareas/92-cuentas-ejemplo.js`, el script ya escribe `contadores/usuarios`; `contadores/clientes` lo escribe la app junto con los clientes de ejemplo.
+- **Datos de prueba que quedaron:** Luz Vega (`clientes/5`), Hugo Ruiz (`hugo.ruiz` / `nueva123`, `clientes/6`), la visita 1 registrada (Riego) y su calificación 2, además de Rosa y Pedro de antes. Se borran en la consola si no se quieren.

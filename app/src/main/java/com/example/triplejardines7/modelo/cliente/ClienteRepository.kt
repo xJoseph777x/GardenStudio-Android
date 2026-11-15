@@ -9,6 +9,8 @@ import com.example.triplejardines7.modelo.comun.Sexo
 import com.example.triplejardines7.modelo.comun.Telefono
 import com.example.triplejardines7.modelo.comun.entero
 import com.example.triplejardines7.modelo.comun.listaDeMapas
+import com.example.triplejardines7.modelo.comun.clienteConSesion
+import com.example.triplejardines7.modelo.comun.consultaDelCliente
 import com.example.triplejardines7.modelo.comun.escuchasAbiertas
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -21,6 +23,7 @@ class ClienteRepository {
 
     private val baseDeDatos = FirebaseFirestore.getInstance()
     private val coleccion = baseDeDatos.collection("clientes")
+    private val contador = baseDeDatos.collection("contadores").document("clientes")
 
     private val listaClientes = MutableLiveData<List<Cliente>>()
     val clientes: LiveData<List<Cliente>> get() = listaClientes
@@ -30,7 +33,7 @@ class ClienteRepository {
 
     init {
         // Con MetadataChanges.INCLUDE también avisa cuando el servidor confirma lo que ya estaba en caché.
-        escuchasAbiertas += coleccion.addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
+        escuchasAbiertas += consultaDelCliente(coleccion, "id").addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
             if (resultado == null) {
                 Log.e("ClienteRepository", "No se pudieron leer los clientes", error)
                 falloAlCargar.value = true
@@ -50,18 +53,24 @@ class ClienteRepository {
                 cliente.telefonos.isNotEmpty()
         ) { "Faltan datos obligatorios" }
 
-        val nuevo = clienteConIds(cliente, clientes.value.orEmpty())
-        coleccion.document(nuevo.id.toString()).set(clienteADocumento(nuevo))
+        val existentes = clientes.value.orEmpty()
+        val nuevo = clienteConIds(cliente, contadorDeClientes(existentes))
+        val lote = baseDeDatos.batch()
+        lote.set(coleccion.document(nuevo.id.toString()), clienteADocumento(nuevo))
+        lote.set(contador, contadorDeClientes(existentes + nuevo))
+        lote.commit()
             .addOnFailureListener { Log.e("ClienteRepository", "No se pudo guardar el cliente", it) }
         // Se muestra enseguida; Firestore lo sube cuando hay internet.
-        listaClientes.value = (clientes.value.orEmpty() + nuevo).ordenados()
+        listaClientes.value = (existentes + nuevo).ordenados()
         return nuevo
     }
 
     private fun recibirClientes(resultado: QuerySnapshot) {
-        if (resultado.isEmpty) {
-            // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez.
-            if (!resultado.metadata.isFromCache) escribirDatosDeEjemplo()
+        // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez (datos de ejemplo),
+        // o el Cliente con sesión todavía no tiene (lista vacía; el Cliente nunca escribe ejemplos).
+        if (resultado.isEmpty && resultado.metadata.isFromCache) return
+        if (resultado.isEmpty && clienteConSesion == null) {
+            escribirDatosDeEjemplo()
             return
         }
         listaClientes.value = resultado.documents.map { clienteDesdeDocumento(it) }.ordenados()
@@ -94,10 +103,11 @@ class ClienteRepository {
         val lote = baseDeDatos.batch()
         var guardados = emptyList<Cliente>()
         for (cliente in ejemplos) {
-            val nuevo = clienteConIds(cliente, guardados)
+            val nuevo = clienteConIds(cliente, contadorDeClientes(guardados))
             guardados = guardados + nuevo
             lote.set(coleccion.document(nuevo.id.toString()), clienteADocumento(nuevo))
         }
+        lote.set(contador, contadorDeClientes(guardados))
         lote.commit()
     }
 
@@ -105,11 +115,19 @@ class ClienteRepository {
         sortedBy { it.nombres.nombreCompleto.lowercase() }
 }
 
-// Ids nuevos: el mayor que ya existe + 1. También los usa AuthRepository al crear una cuenta (tarea 93).
-fun clienteConIds(cliente: Cliente, existentes: List<Cliente>): Cliente {
-    val id = (existentes.maxOfOrNull { it.id } ?: 0) + 1
-    val primerCorreoId = (existentes.flatMap { it.correos }.maxOfOrNull { it.id } ?: 0) + 1
-    val primerTelefonoId = (existentes.flatMap { it.telefonos }.maxOfOrNull { it.id } ?: 0) + 1
+// Últimos ids usados. Se guardan también en "contadores/clientes", para que quien se registra en el
+// Login saque sus ids sin leer los clientes de los demás (tarea 94).
+fun contadorDeClientes(clientes: List<Cliente>): Map<String, Int> = mapOf(
+    "ultimoId" to (clientes.maxOfOrNull { it.id } ?: 0),
+    "ultimoCorreoId" to (clientes.flatMap { it.correos }.maxOfOrNull { it.id } ?: 0),
+    "ultimoTelefonoId" to (clientes.flatMap { it.telefonos }.maxOfOrNull { it.id } ?: 0)
+)
+
+// Ids nuevos: el último usado + 1. También los usa AuthRepository al crear una cuenta (tarea 93).
+fun clienteConIds(cliente: Cliente, contador: Map<String, Int>): Cliente {
+    val id = (contador["ultimoId"] ?: 0) + 1
+    val primerCorreoId = (contador["ultimoCorreoId"] ?: 0) + 1
+    val primerTelefonoId = (contador["ultimoTelefonoId"] ?: 0) + 1
     return cliente.copy(
         id = id,
         correos = cliente.correos.mapIndexed { i, correo -> correo.copy(id = primerCorreoId + i, personaId = id) },

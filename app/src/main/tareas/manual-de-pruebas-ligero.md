@@ -247,6 +247,9 @@ Sigue con `admin`. Abre **Registrar** en la visita de **hoy** (Jardín Central).
 - [ ] **PC2** **Mi jardín** abre su portafolio; **Mis pedidos**, su estado de cuenta, historial y "Calificar servicios" abren sus pantallas con **solo** sus datos.
 - [ ] **PC3** **Catálogo de plantas** abre el catálogo.
 - [ ] **PC4** **Cerrar sesión** regresa al Login.
+- [ ] **PC5** *(Solo en la ligera, tarea 94)* Como `maria` no se ven los botones del personal: **Nuevo jardín** (Historial), **Programar visita** (detalle del jardín), **Nueva planta** (Catálogo), **Registrar pago** (Estado de cuenta), ni **Despachar/Entregar** o **Cancelar** en el detalle de un pedido. Como `admin` sí se ven.
+- [ ] **PC6** Una cuenta nueva creada en el Login (sin jardines, pedidos ni pagos) ve en cada pantalla su mensaje de vacío (`No hay pedidos para mostrar`, `Este cliente aún no tiene jardines`, adeudo `$0.00`), sin quedarse cargando.
+- [ ] **PC7** `admin` registra una visita de hoy del Jardín Central y pulsa **Omitir**; `maria` la ve en **Calificar servicios** y la califica; la visita desaparece de la lista.
 
 ## 18. Comportamiento general
 - [ ] **G1** **Rotar el teléfono** en un formulario con datos escritos (Nuevo cliente, Nuevo pedido, Registrar visita) no pierde lo escrito ni las opciones elegidas.
@@ -267,6 +270,7 @@ La rama ligera cambió el código, no las pantallas. Estas diferencias son por d
 - **Sesión recordada**: en la base, cerrar la app cierra la sesión; en la ligera, la app vuelve a abrir con el último usuario hasta que se pulse **Cerrar sesión**.
 - **Sin internet no se puede iniciar sesión** con otro usuario (Firebase revisa la contraseña en el servidor); el mensaje es el mismo `Usuario o contraseña incorrectos`.
 - **Crear cuenta en el Login** (tarea 93): la base no lo tiene. En la ligera una persona se crea su cuenta, siempre de **Cliente**; las del personal las sigue creando el Administrador en Usuarios.
+- **El Cliente no ve los botones del personal** (tarea 94): en la base, las pantallas que abre el Cliente desde Mi perfil muestran Nuevo jardín, Programar visita, Nueva planta, Registrar pago y los botones del pedido; en la ligera solo los ve el personal, y el Cliente solo puede leer sus propios datos.
 - **Límite de dinero**: los importes se guardan en `Int`. El máximo es **$21,474,836.47**; un monto mayor se rechaza.
 - **Decimales**: la superficie y los promedios se guardan como enteros (centésimas), pero se muestran igual (`80.5 m²`, `4.5` estrellas).
 - Todo lo demás (campos, textos, mensajes, orden, navegación, datos de ejemplo) debe ser **igual** que en la base. Si ves otra diferencia, es una falla.
@@ -303,6 +307,6 @@ Con el punto, el rol y lo que pasa en cada versión puedo ubicar la causa en el 
 | 14 Reportes | 7 | | | |
 | 15 Dashboard | 8 | | | |
 | 16 Usuarios | 10 | | | |
-| 17 Perfil del cliente | 4 | | | |
+| 17 Perfil del cliente | 7 | | | |
 | 18 General | 8 | | | |
-| **Total** | **158** | | | |
+| **Total** | **161** | | | |

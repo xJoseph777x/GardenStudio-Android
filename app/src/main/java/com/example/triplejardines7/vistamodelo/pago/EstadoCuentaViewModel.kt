@@ -31,6 +31,9 @@ data class EstadoCuenta(
 // Estado de cuenta de un cliente: cargos exigibles, lo pagado y el adeudo.
 class EstadoCuentaViewModel : ViewModel() {
 
+    // El Cliente no ve los botones del personal (tarea 94).
+    val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
+
     private val repositorio = AppModule.providePagoRepository()
     private val clienteRepositorio = AppModule.provideClienteRepository()
     private val jardinRepositorio = AppModule.provideJardinRepository()
@@ -52,6 +55,7 @@ class EstadoCuentaViewModel : ViewModel() {
     val isLoading: LiveData<Boolean> = pantalla.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = pantalla.map { it == Estado.ERROR }
     val hasCuenta: LiveData<Boolean> = pantalla.map { it == Estado.CON_DATOS }
+    val muestraRegistrarPago: LiveData<Boolean> = hasCuenta.map { it && esPersonal }
 
     val nombreCliente: LiveData<String> = cuenta.map { it?.nombreCliente.orEmpty() }
     val contratos: LiveData<List<ContratoActivo>> = cuenta.map { it?.contratos.orEmpty() }

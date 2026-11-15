@@ -10,6 +10,7 @@ import com.example.triplejardines7.modelo.comun.Sexo
 import com.example.triplejardines7.modelo.comun.Telefono
 import com.example.triplejardines7.modelo.comun.entero
 import com.example.triplejardines7.modelo.comun.listaDeMapas
+import com.example.triplejardines7.modelo.comun.clienteConSesion
 import com.example.triplejardines7.modelo.comun.escuchasAbiertas
 import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
@@ -24,7 +25,9 @@ import java.time.LocalDate
 // la guarda Authentication. Las cuentas de ejemplo se crearon una sola vez (tarea 92).
 class UsuarioRepository(private val clienteRepository: ClienteRepository) {
 
-    private val coleccion = FirebaseFirestore.getInstance().collection("usuarios")
+    private val baseDeDatos = FirebaseFirestore.getInstance()
+    private val coleccion = baseDeDatos.collection("usuarios")
+    private val contador = baseDeDatos.collection("contadores").document("usuarios")
 
     // Segunda conexión a Firebase solo para crear cuentas: crear una cuenta inicia sesión con ella,
     // y así el Administrador no pierde la suya.
@@ -46,7 +49,9 @@ class UsuarioRepository(private val clienteRepository: ClienteRepository) {
     val errorAlCargar: LiveData<Boolean> get() = falloAlCargar
 
     init {
-        escuchasAbiertas += coleccion.addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
+        // El Cliente solo puede leer a los jardineros (tarea 94); su propio usuario lo lee AuthRepository.
+        val consulta = if (clienteConSesion == null) coleccion else coleccion.whereEqualTo("rol", Rol.JARDINERO.name)
+        escuchasAbiertas += consulta.addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
             if (resultado == null) {
                 Log.e("UsuarioRepository", "No se pudieron leer los usuarios", error)
                 falloAlCargar.value = true
@@ -79,7 +84,10 @@ class UsuarioRepository(private val clienteRepository: ClienteRepository) {
             .addOnSuccessListener { resultado ->
                 val uid = resultado.user?.uid.orEmpty()
                 autenticacionAlta.signOut()
-                coleccion.document(uid).set(usuarioADocumento(nuevo))
+                val lote = baseDeDatos.batch()
+                lote.set(coleccion.document(uid), usuarioADocumento(nuevo))
+                lote.set(contador, mapOf("ultimoId" to nuevo.id))
+                lote.commit()
                     .addOnFailureListener { Log.e("UsuarioRepository", "No se pudo guardar el usuario", it) }
                 // Se muestra enseguida; Firestore lo sube cuando hay internet.
                 guardarLista(usuarios.value.orEmpty() + nuevo)

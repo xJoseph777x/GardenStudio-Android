@@ -38,6 +38,9 @@ enum class PedidoMensaje {
 // Detalle del pedido y su seguimiento: Pendiente → Despachado → Entregado, o Cancelado.
 class PedidoDetalleViewModel : ViewModel() {
 
+    // El Cliente no ve los botones del personal (tarea 94).
+    val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
+
     private val repositorio = AppModule.providePedidoRepository()
     private val clienteRepositorio = AppModule.provideClienteRepository()
     private val plantaRepositorio = AppModule.providePlantaRepository()
@@ -66,9 +69,9 @@ class PedidoDetalleViewModel : ViewModel() {
     val filas: LiveData<List<FilaDetallePedido>> = completo.map { it?.filas.orEmpty() }
 
     // Botones de seguimiento: el siguiente paso (oculto si no hay) y cancelar (solo Pendiente).
-    val tieneSiguiente: LiveData<Boolean> = estado.map { it?.siguiente() != null }
+    val tieneSiguiente: LiveData<Boolean> = estado.map { esPersonal && it?.siguiente() != null }
     val siguienteEsEntregado: LiveData<Boolean> = estado.map { it?.siguiente() == EstadoPedido.ENTREGADO }
-    val sePuedeCancelar: LiveData<Boolean> = estado.map { it?.sePuedeCancelar == true }
+    val sePuedeCancelar: LiveData<Boolean> = estado.map { esPersonal && it?.sePuedeCancelar == true }
 
     // En memoria el cambio es inmediato: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)

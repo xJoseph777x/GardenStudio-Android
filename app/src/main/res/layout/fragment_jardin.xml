@@ -73,6 +73,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:visibility="@{viewModel.esPersonal ? View.VISIBLE : View.GONE}"
             android:onClick="@{() -> viewModel.onNuevoJardin()}"
             android:text="@string/jardin_nuevo"
             android:textAllCaps="false" />
