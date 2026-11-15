@@ -8,7 +8,7 @@ Punto de entrega para quien siga el proyecto. Las reglas completas están en `ap
 - **App:** Garden Studio. Misma app que `base-v1`, con el Kotlin reescrito para principiantes en `vista/`, `vistamodelo/` y `modelo/` (más `MainActivity.kt`). Los XML no cambian.
 - **Etapa:** reescritura terminada (tareas 65 a 85). Datos en memoria: se pierden al cerrar la app. Sin Room ni KSP (tarea 66).
 - **Prueba:** la usuaria probó la rama en el emulador y funciona (14/11/2026). La tarea 84 (Perfil del cliente) también se probó en el emulador con `maria`.
-- **Git:** las tareas 65 a 83 están en el commit `f118a89` (05/11/2026), que va por delante de `origin/ligero` (sin push). Las tareas 84 y 85 no tienen commit.
+- **Git:** las tareas 65 a 83 están en el commit `f118a89` (05/11/2026) y las 84 y 85 en `c6a8b3c` (14/11/2026). Todo está publicado en `origin/ligero`.
 - **Cómo hacer un módulo:** ver "Patrón de pantalla" en `CLAUDE.md`; el ejemplo es `cliente/` en las tres carpetas.
 
 ### Verificación actual
@@ -24,7 +24,7 @@ Punto de entrega para quien siga el proyecto. Las reglas completas están en `ap
 
 ### Lo que falta (en orden)
 1. ~~Probar la tarea 84 en el emulador~~: hecho, Mi perfil se ve completo con `maria`.
-2. Commit de las tareas 84 y 85 y push de `ligero`, cuando la usuaria lo pida.
+2. ~~Commit y push de `ligero`~~: hecho (`c6a8b3c`, 14/11/2026).
 3. **Siguiente etapa: persistencia.** Se define en su propia tarea (qué se guarda y con qué, porque Room se quitó en la tarea 66).
 
 ## Resumen de la rama base (23/10/2026, histórico)
@@ -1791,7 +1791,7 @@ Falla encontrada en la prueba del emulador y corregida. Compila (`:app:assembleD
 # Estado de la tarea 84: Perfil del cliente con el estado derivado (rama `ligero`)
 
 ## Resultado
-`PerfilClienteViewModel` saca el estado del cliente en vez de asignarlo, igual que el Dashboard en la tarea 83. Compila (`:app:assembleDebug`) y se probó en el emulador (Pixel_6a): con `maria` Mi perfil se ve completo. No se hizo commit.
+`PerfilClienteViewModel` saca el estado del cliente en vez de asignarlo, igual que el Dashboard en la tarea 83. Compila (`:app:assembleDebug`) y se probó en el emulador (Pixel_6a): con `maria` Mi perfil se ve completo. Incluida en el commit `c6a8b3c`.
 
 ## Verificación
 | Punto | Estado | Evidencia |
@@ -1817,7 +1817,7 @@ Falla encontrada en la prueba del emulador y corregida. Compila (`:app:assembleD
 # Estado de la tarea 85: Estado actual de la rama `ligero` antes de la persistencia
 
 ## Resultado
-La documentación ya cuenta el estado real: se quitó el límite de líneas por función, la rama está probada en el emulador y las tareas 65 a 83 están en el commit `f118a89`. Sin cambios de código. No se hizo commit.
+La documentación ya cuenta el estado real: se quitó el límite de líneas por función, la rama está probada en el emulador y las tareas 65 a 83 están en el commit `f118a89`. Sin cambios de código. Incluida en el commit `c6a8b3c`.
 
 ## Verificación
 | Punto | Estado | Evidencia |
