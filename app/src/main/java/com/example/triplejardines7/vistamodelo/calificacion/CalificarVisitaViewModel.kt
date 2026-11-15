@@ -11,6 +11,7 @@ import com.example.triplejardines7.modelo.calificacion.DatosCalificacion
 import com.example.triplejardines7.modelo.calificacion.VisitaYaCalificadaException
 import com.example.triplejardines7.modelo.comun.ErrorCampo
 import com.example.triplejardines7.modelo.visita.EstadoVisita
+import com.example.triplejardines7.modelo.visita.Visita
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 import com.example.triplejardines7.vistamodelo.visita.formatearFechaHora
@@ -36,22 +37,36 @@ class CalificarVisitaViewModel : ViewModel() {
     private val jardinRepositorio = AppModule.provideJardinRepository()
     private val usuarioRepositorio = AppModule.provideUsuarioRepository()
     private var visitaId = 0
+    private var visitaElegida = false
 
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    // La visita se elige una sola vez, cuando ya llegaron las visitas, las calificaciones, los jardines
+    // y los jardineros.
+    // Si se volviera a elegir después de enviar, la visita ya estaría calificada y se vería el error.
+    private val visita = MediatorLiveData<Visita?>().also { datos ->
+        datos.addSource(visitaRepositorio.visitas) { elegirVisita() }
+        datos.addSource(repositorio.calificaciones) { elegirVisita() }
+        datos.addSource(jardinRepositorio.jardines) { elegirVisita() }
+        datos.addSource(usuarioRepositorio.jardineros) { elegirVisita() }
+    }
+
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(visita) { elegida -> datos.value = if (elegida == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasVisita: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
+    // Firestore guarda primero en el teléfono: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     // Tarjeta de la visita.
-    private val _fechaHora = MutableLiveData("")
-    val fechaHora: LiveData<String> get() = _fechaHora
-    private val _nombreJardin = MutableLiveData("")
-    val nombreJardin: LiveData<String> get() = _nombreJardin
-    private val _nombreJardinero = MutableLiveData("")
-    val nombreJardinero: LiveData<String> get() = _nombreJardinero
+    val fechaHora: LiveData<String> = visita.map { v -> v?.let { formatearFechaHora(it.fecha, it.hora) }.orEmpty() }
+    val nombreJardin: LiveData<String> = visita.map { v ->
+        v?.let { jardinRepositorio.buscarJardin(it.jardinId) }?.nombre.orEmpty()
+    }
+    val nombreJardinero: LiveData<String> = visita.map { v ->
+        v?.let { usuarioRepositorio.buscarJardinero(it.jardineroId) }?.nombre.orEmpty()
+    }
 
     // Estrellas de la RatingBar (0 = sin elegir) y comentario.
     val estrellas = MutableLiveData(0f)
@@ -78,17 +93,19 @@ class CalificarVisitaViewModel : ViewModel() {
     fun mostrarVisita(id: Int) {
         if (id == visitaId) return
         visitaId = id
+        elegirVisita()
+    }
 
-        val visita = visitaRepositorio.buscarVisita(id)
-        if (visita == null || visita.estado != EstadoVisita.REALIZADA || repositorio.estaCalificada(id)) {
-            estado.value = Estado.ERROR
-            return
-        }
-
-        _fechaHora.value = formatearFechaHora(visita.fecha, visita.hora)
-        _nombreJardin.value = jardinRepositorio.buscarJardin(visita.jardinId)?.nombre.orEmpty()
-        _nombreJardinero.value = usuarioRepositorio.buscarJardinero(visita.jardineroId)?.nombre.orEmpty()
-        estado.value = Estado.CON_DATOS
+    // Solo visitas realizadas y sin calificación.
+    private fun elegirVisita() {
+        if (visitaId == 0 || visitaElegida) return
+        // Todavía no llegan de Firestore.
+        val visitas = visitaRepositorio.visitas.value ?: return
+        if (repositorio.calificaciones.value == null || jardinRepositorio.jardines.value == null) return
+        if (usuarioRepositorio.jardineros.value == null) return
+        visitaElegida = true
+        visita.value = visitas.find { it.id == visitaId }
+            ?.takeIf { it.estado == EstadoVisita.REALIZADA && !repositorio.estaCalificada(it.id) }
     }
 
     fun enviar() {

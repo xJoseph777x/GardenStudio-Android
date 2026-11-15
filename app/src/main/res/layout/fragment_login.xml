@@ -128,6 +128,16 @@
                 android:text="@string/forgot_password"
                 android:textAllCaps="false" />
 
+            <!-- Registro de clientes desde el Login (tarea 93). -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnCrearCuenta"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:enabled="@{!viewModel.isLoading}"
+                android:text="@string/login_crear_cuenta"
+                android:textAllCaps="false" />
+
         </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>

@@ -1,11 +1,18 @@
 package com.example.triplejardines7.modelo.contrato
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.example.triplejardines7.modelo.cliente.ClienteRepository
+import com.example.triplejardines7.modelo.comun.entero
 import com.example.triplejardines7.modelo.jardin.JardinRepository
 import com.example.triplejardines7.modelo.pago.PagoRepository
 import com.example.triplejardines7.modelo.registro.TipoServicio
+import com.example.triplejardines7.modelo.comun.escuchasAbiertas
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.MetadataChanges
+import com.google.firebase.firestore.QuerySnapshot
 import java.time.LocalDate
 
 // DATOS-EJEMPLO: borrar antes de publicar
@@ -38,6 +45,7 @@ internal fun contratosDeEjemplo(hoy: LocalDate): List<Contrato> {
     )
 }
 
+// Los contratos se guardan en la colección "contratos" de Firestore; cada documento se llama como su id.
 // Al crear un contrato genera sus mensualidades en el repositorio de pagos.
 class ContratoRepository(
     private val clienteRepository: ClienteRepository,
@@ -45,21 +53,29 @@ class ContratoRepository(
     private val pagoRepository: PagoRepository
 ) {
 
+    private val baseDeDatos = FirebaseFirestore.getInstance()
+    private val coleccion = baseDeDatos.collection("contratos")
+
     // Del más reciente al más antiguo.
     private val listaContratos = MutableLiveData<List<Contrato>>()
     val contratos: LiveData<List<Contrato>> get() = listaContratos
 
-    private var siguienteContratoId = 1
+    private val falloAlCargar = MutableLiveData(false)
+    val errorAlCargar: LiveData<Boolean> get() = falloAlCargar
 
     init {
-        // DATOS-EJEMPLO: borrar antes de publicar
-        val ejemplos = contratosDeEjemplo(LocalDate.now())
-        listaContratos.value = ejemplos.ordenados()
-        siguienteContratoId = (ejemplos.maxOfOrNull { it.id } ?: 0) + 1
+        escuchasAbiertas += coleccion.addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
+            if (resultado == null) {
+                Log.e("ContratoRepository", "No se pudieron leer los contratos", error)
+                falloAlCargar.value = true
+            } else {
+                recibirContratos(resultado)
+            }
+        }
     }
 
-    // Devuelve el contrato con su id y genera sus mensualidades. Lanza IllegalArgumentException si los
-    // datos no son válidos, si el cliente no existe o si el jardín no es de ese cliente.
+    // Devuelve el contrato con su id y guarda sus mensualidades en el mismo lote. Lanza
+    // IllegalArgumentException si los datos no son válidos, si el cliente no existe o si el jardín no es de ese cliente.
     fun agregarContrato(contrato: Contrato): Contrato {
         require(contrato.fechaFin.isAfter(contrato.fechaInicio)) { "La vigencia no es válida" }
         require(contrato.mensualidadCentavos > 0) { "La mensualidad debe ser mayor que 0" }
@@ -71,12 +87,55 @@ class ContratoRepository(
         requireNotNull(jardin) { "No existe el jardín ${contrato.jardinId}" }
         require(jardin.clienteId == contrato.clienteId) { "El jardín no es de ese cliente" }
 
-        val nuevo = contrato.copy(id = siguienteContratoId)
-        // Primero las mensualidades: si fallan, el contrato no se guarda.
-        pagoRepository.crearCargos(nuevo.mensualidades())
-        siguienteContratoId++
+        // Id nuevo: el mayor que ya existe + 1.
+        val nuevo = contrato.copy(id = (contratos.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1)
+        val lote = baseDeDatos.batch()
+        pagoRepository.crearCargos(nuevo.mensualidades(), lote)
+        lote.set(coleccion.document(nuevo.id.toString()), aDocumento(nuevo))
+        lote.commit().addOnFailureListener { Log.e("ContratoRepository", "No se pudo guardar el contrato", it) }
+        // Se muestra enseguida; Firestore lo sube cuando hay internet.
         listaContratos.value = (contratos.value.orEmpty() + nuevo).ordenados()
         return nuevo
+    }
+
+    // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez.
+    private fun recibirContratos(resultado: QuerySnapshot) {
+        if (resultado.isEmpty) {
+            if (!resultado.metadata.isFromCache) escribirDatosDeEjemplo()
+            return
+        }
+        listaContratos.value = resultado.documents.map { desdeDocumento(it) }.ordenados()
+    }
+
+    private fun aDocumento(contrato: Contrato): Map<String, Any?> = mapOf(
+        "id" to contrato.id,
+        "clienteId" to contrato.clienteId,
+        "jardinId" to contrato.jardinId,
+        "tipoServicio" to contrato.tipoServicio.name,
+        "visitasPorMes" to contrato.visitasPorMes,
+        "fechaInicio" to contrato.fechaInicio.toString(),
+        "fechaFin" to contrato.fechaFin.toString(),
+        "mensualidadCentavos" to contrato.mensualidadCentavos
+    )
+
+    private fun desdeDocumento(documento: DocumentSnapshot): Contrato = Contrato(
+        id = entero(documento.get("id")),
+        clienteId = entero(documento.get("clienteId")),
+        jardinId = entero(documento.get("jardinId")),
+        tipoServicio = TipoServicio.valueOf(documento.getString("tipoServicio") ?: TipoServicio.PODA.name),
+        visitasPorMes = entero(documento.get("visitasPorMes")),
+        fechaInicio = LocalDate.parse(documento.getString("fechaInicio")),
+        fechaFin = LocalDate.parse(documento.getString("fechaFin")),
+        mensualidadCentavos = entero(documento.get("mensualidadCentavos"))
+    )
+
+    private fun escribirDatosDeEjemplo() {
+        // DATOS-EJEMPLO: borrar antes de publicar
+        val lote = baseDeDatos.batch()
+        for (contrato in contratosDeEjemplo(LocalDate.now())) {
+            lote.set(coleccion.document(contrato.id.toString()), aDocumento(contrato))
+        }
+        lote.commit()
     }
 
     private fun List<Contrato>.ordenados(): List<Contrato> =

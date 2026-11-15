@@ -1,8 +1,10 @@
 package com.example.triplejardines7.modelo.usuario
 
-import com.example.triplejardines7.modelo.comun.Contrasena
 import com.example.triplejardines7.modelo.comun.ErrorCampo
 import com.example.triplejardines7.modelo.comun.Nombres
+
+// Firebase Authentication también pide al menos 6 caracteres.
+const val CONTRASENA_MINIMA = 6
 
 enum class CampoUsuario {
     NOMBRE,
@@ -39,7 +41,7 @@ data class DatosUsuario(
         }
         when {
             contrasena.isEmpty() -> errores[CampoUsuario.CONTRASENA] = ErrorCampo.OBLIGATORIO
-            contrasena.length < Contrasena.LONGITUD_MINIMA ->
+            contrasena.length < CONTRASENA_MINIMA ->
                 errores[CampoUsuario.CONTRASENA] = ErrorCampo.FORMATO_INVALIDO
         }
         if (rol == null) errores[CampoUsuario.ROL] = ErrorCampo.OBLIGATORIO
@@ -48,15 +50,13 @@ data class DatosUsuario(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío). Genera la sal y guarda solo el hash.
+    // Llamar solo con datos válidos (validar() vacío). La contraseña no va en el usuario:
+    // se le pasa aparte a Firebase Authentication.
     fun aUsuario(): Usuario {
-        val sal = Contrasena.nuevaSal()
         val elegido = rol ?: Rol.VENDEDOR
         return Usuario(
             nombres = Nombres(nombre.trim(), apellidoPaterno.trim(), apellidoMaterno.trim()),
             nombreUsuario = normalizarNombreUsuario(nombreUsuario),
-            contrasenaHash = Contrasena.hash(contrasena, sal),
-            sal = sal,
             rol = elegido,
             clienteId = clienteId.takeIf { elegido == Rol.CLIENTE },
             zona = zona.trim().takeIf { elegido == Rol.JARDINERO }

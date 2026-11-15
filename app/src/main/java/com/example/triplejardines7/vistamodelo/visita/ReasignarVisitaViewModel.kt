@@ -1,6 +1,7 @@
 package com.example.triplejardines7.vistamodelo.visita
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
@@ -37,17 +38,26 @@ class ReasignarVisitaViewModel : ViewModel() {
     private val jardinRepositorio = AppModule.provideJardinRepository()
     private val usuarioRepositorio = AppModule.provideUsuarioRepository()
     private var visitaId = 0
+    private var detalleArmado = false
 
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    // Se arma una sola vez, cuando ya llegaron las visitas, los jardines y los jardineros. Si se volviera a armar
+    // después de reasignar, el jardinero actual cambiaría antes de cerrar la pantalla.
+    private val _detalle = MediatorLiveData<DetalleReasignacion?>().also { datos ->
+        datos.addSource(repositorio.visitas) { armarDetalle() }
+        datos.addSource(jardinRepositorio.jardines) { armarDetalle() }
+        datos.addSource(usuarioRepositorio.jardineros) { armarDetalle() }
+    }
+    val detalle: LiveData<DetalleReasignacion?> get() = _detalle
+
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(_detalle) { detalle -> datos.value = if (detalle == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasVisita: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
+    // Firestore guarda primero en el teléfono: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
-
-    private val _detalle = MutableLiveData<DetalleReasignacion?>(null)
-    val detalle: LiveData<DetalleReasignacion?> get() = _detalle
 
     val fechaHora: LiveData<String> = _detalle.map { d ->
         d?.let { formatearFechaHora(it.visita.fecha, it.visita.hora) }.orEmpty()
@@ -72,16 +82,25 @@ class ReasignarVisitaViewModel : ViewModel() {
     fun mostrarVisita(id: Int) {
         if (id == visitaId) return
         visitaId = id
+        armarDetalle()
+    }
 
-        val visita = repositorio.buscarVisita(id)
+    private fun armarDetalle() {
+        if (visitaId == 0 || detalleArmado) return
+        // Todavía no llegan de Firestore.
+        val visitas = repositorio.visitas.value ?: return
+        val jardines = jardinRepositorio.jardines.value ?: return
+        val jardineros = usuarioRepositorio.jardineros.value ?: return
+        detalleArmado = true
+
+        val visita = visitas.find { it.id == visitaId }
         // Solo se reasignan visitas programadas.
         if (visita == null || visita.estado != EstadoVisita.PROGRAMADA) {
-            estado.value = Estado.ERROR
+            _detalle.value = null
             return
         }
 
-        val jardineros = usuarioRepositorio.jardineros.value.orEmpty()
-        val jardin = jardinRepositorio.buscarJardin(visita.jardinId)
+        val jardin = jardines.find { it.id == visita.jardinId }
         val zona = jardin?.zona.orEmpty()
         val otros = jardineros.filter { it.id != visita.jardineroId }
         val deLaZona = otros.filter { mismaZona(it.zona, zona) }
@@ -93,7 +112,6 @@ class ReasignarVisitaViewModel : ViewModel() {
             opciones = deLaZona.ifEmpty { otros },
             soloZona = deLaZona.isNotEmpty()
         )
-        estado.value = Estado.CON_DATOS
     }
 
     fun onJardineroSeleccionado(jardinero: Jardinero) {

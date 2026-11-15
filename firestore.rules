@@ -1,0 +1,196 @@
+rules_version = '2';
+
+// Reglas de Firestore de Garden Studio (tareas 91, 92 y 93).
+// Solo leen y escriben los usuarios de la app con sesión de Firebase Authentication; además se revisa
+// la forma de cada documento. Solo el Administrador crea usuarios, salvo la cuenta de Cliente que una
+// persona se crea en el Login (tarea 93).
+// Se publican copiando este archivo en la consola de Firebase: Firestore Database → Reglas → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Tiene sesión y es usuario de la app: su documento "usuarios/<uid>" existe.
+    // (Cualquiera puede crearse una cuenta en Authentication, pero no su documento.)
+    function conSesion() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+
+    function esAdministrador() {
+      return conSesion()
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol == 'ADMINISTRADOR';
+    }
+
+    // Cualquier cuenta de Authentication, también la que se está registrando en el Login.
+    function conCuenta() {
+      return request.auth != null;
+    }
+
+    function documentoDeUsuario() {
+      return /databases/$(database)/documents/usuarios/$(request.auth.uid);
+    }
+
+    // Registro en el Login: la cuenta todavía no tiene usuario y, en el mismo lote, crea uno ligado
+    // a este cliente.
+    function registraSuCliente() {
+      return conCuenta() && !exists(documentoDeUsuario())
+        && getAfter(documentoDeUsuario()).data.clienteId == datos().id;
+    }
+
+    // Registro en el Login: su propio usuario, rol Cliente, con el nombre de usuario de su correo y
+    // ligado a un cliente que no existía y que se crea en el mismo lote.
+    function seRegistraComoCliente(uid) {
+      return conCuenta() && request.auth.uid == uid
+        && datos().rol == 'CLIENTE' && datos().zona == null && datos().clienteId is int
+        && request.auth.token.email == datos().nombreUsuario + '@gardenstudio.app'
+        && !exists(/databases/$(database)/documents/clientes/$(string(datos().clienteId)))
+        && existsAfter(/databases/$(database)/documents/clientes/$(string(datos().clienteId)));
+    }
+
+    // Lo que se quiere guardar.
+    function datos() {
+      return request.resource.data;
+    }
+
+    // El documento se llama como su id, que es un número entero.
+    function idCorrecto(docId) {
+      return datos().id is int && string(datos().id) == docId;
+    }
+
+    // Solo los campos que escribe la app.
+    function soloCampos(campos) {
+      return datos().keys().hasOnly(campos);
+    }
+
+    // Campo opcional: vacío o número entero.
+    function enteroOVacio(valor) {
+      return valor == null || valor is int;
+    }
+
+    // Quien se registra también los lee: necesita los ids nuevos.
+    match /clientes/{docId} {
+      allow read: if conCuenta();
+      allow create: if (conSesion() || registraSuCliente()) && idCorrecto(docId)
+        && soloCampos(['id', 'nombre', 'apellidoPaterno', 'apellidoMaterno', 'curp', 'rfc', 'fechaNacimiento',
+                       'sexo', 'direccion', 'codigoPostal', 'correos', 'telefonos'])
+        && datos().nombre is string && datos().apellidoPaterno is string && datos().direccion is string
+        && datos().correos is list && datos().telefonos is list;
+    }
+
+    // El documento se llama como la cuenta de Authentication (uid); el id entero va dentro.
+    // La contraseña no está aquí: la guarda Authentication.
+    match /usuarios/{uid} {
+      allow read: if conCuenta();
+      allow create: if (esAdministrador() || seRegistraComoCliente(uid))
+        && soloCampos(['id', 'nombre', 'apellidoPaterno', 'apellidoMaterno', 'curp', 'rfc', 'fechaNacimiento',
+                       'sexo', 'direccion', 'codigoPostal', 'correos', 'telefonos', 'nombreUsuario',
+                       'rol', 'clienteId', 'zona'])
+        && datos().id is int && datos().nombre is string && datos().apellidoPaterno is string
+        && datos().nombreUsuario is string
+        && datos().rol in ['ADMINISTRADOR', 'JARDINERO', 'VENDEDOR', 'CLIENTE']
+        && enteroOVacio(datos().clienteId);
+    }
+
+    match /jardines/{docId} {
+      allow read: if conSesion();
+      allow create: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'clienteId', 'nombre', 'direccion', 'zona', 'superficieCentesimasM2', 'descripcion'])
+        && datos().clienteId is int && datos().nombre is string && datos().direccion is string
+        && datos().zona is string && enteroOVacio(datos().superficieCentesimasM2);
+    }
+
+    match /plantas/{docId} {
+      allow read: if conSesion();
+      allow create: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'nombre', 'precioCentavos', 'temporada', 'cuidados', 'riego', 'poda', 'fertilizacion',
+                       'fotoUri'])
+        && datos().nombre is string && datos().precioCentavos is int && datos().temporada is string;
+    }
+
+    // La existencia cambia con entradas, ajustes, consumos y ventas.
+    match /insumos/{docId} {
+      allow read: if conSesion();
+      allow create, update: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'nombre', 'tipo', 'unidad', 'existencia', 'minimo', 'plantaId'])
+        && datos().nombre is string && datos().tipo is string && datos().unidad is string
+        && datos().existencia is int && datos().existencia >= 0 && datos().minimo is int
+        && enteroOVacio(datos().plantaId);
+    }
+
+    // Historial del inventario: no se cambia.
+    match /movimientos/{docId} {
+      allow read: if conSesion();
+      allow create: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'insumoId', 'tipo', 'cantidad', 'fechaHora', 'usuarioId', 'visitaId', 'pedidoId'])
+        && datos().insumoId is int && datos().tipo is string && datos().cantidad is int
+        && datos().fechaHora is string && enteroOVacio(datos().usuarioId)
+        && enteroOVacio(datos().visitaId) && enteroOVacio(datos().pedidoId);
+    }
+
+    // Se reasignan, se cancelan y se marcan como realizadas.
+    match /visitas/{docId} {
+      allow read: if conSesion();
+      allow create, update: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'jardinId', 'jardineroId', 'fecha', 'hora', 'estado'])
+        && datos().jardinId is int && datos().jardineroId is int && datos().fecha is string
+        && datos().hora is string && datos().estado in ['PROGRAMADA', 'REALIZADA', 'CANCELADA'];
+    }
+
+    match /registros/{docId} {
+      allow read: if conSesion();
+      allow create: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'visitaId', 'tipoServicio', 'actividades', 'observaciones', 'fotoAntesUri',
+                       'fotoDespuesUri', 'fechaHora', 'insumos'])
+        && datos().visitaId is int && datos().tipoServicio is string && datos().actividades is list
+        && datos().fechaHora is string && datos().insumos is list;
+    }
+
+    // Avanzan de estado o se cancelan.
+    match /pedidos/{docId} {
+      allow read: if conSesion();
+      allow create, update: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'clienteId', 'fecha', 'detalle', 'estado'])
+        && datos().clienteId is int && datos().fecha is string && datos().detalle is list
+        && datos().estado in ['PENDIENTE', 'DESPACHADO', 'ENTREGADO', 'CANCELADO'];
+    }
+
+    // Al registrar el pago se guarda su fecha.
+    match /pagos/{docId} {
+      allow read: if conSesion();
+      allow create, update: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'clienteId', 'tipo', 'montoCentavos', 'fechaLimite', 'fechaPago', 'concepto',
+                       'contratoId', 'pedidoId'])
+        && datos().clienteId is int && datos().tipo is string && datos().montoCentavos is int
+        && datos().fechaLimite is string && enteroOVacio(datos().contratoId) && enteroOVacio(datos().pedidoId);
+    }
+
+    match /contratos/{docId} {
+      allow read: if conSesion();
+      allow create: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'clienteId', 'jardinId', 'tipoServicio', 'visitasPorMes', 'fechaInicio', 'fechaFin',
+                       'mensualidadCentavos'])
+        && datos().clienteId is int && datos().jardinId is int && datos().tipoServicio is string
+        && datos().visitasPorMes is int && datos().visitasPorMes >= 1 && datos().visitasPorMes <= 31
+        && datos().fechaInicio is string && datos().fechaFin is string && datos().mensualidadCentavos is int;
+    }
+
+    // Una por visita y no se edita.
+    match /calificaciones/{docId} {
+      allow read: if conSesion();
+      allow create: if conSesion() && idCorrecto(docId)
+        && soloCampos(['id', 'visitaId', 'jardineroId', 'estrellas', 'comentario', 'fechaHora', 'usuarioId'])
+        && datos().visitaId is int && datos().jardineroId is int && datos().estrellas is int
+        && datos().estrellas >= 1 && datos().estrellas <= 5 && datos().fechaHora is string
+        && enteroOVacio(datos().usuarioId);
+    }
+
+    // El documento se llama como el registro destacado; quitar el destacado lo borra.
+    match /destacados/{docId} {
+      allow read: if conSesion();
+      allow create: if conSesion() && soloCampos(['registroId'])
+        && datos().registroId is int && string(datos().registroId) == docId;
+      allow delete: if conSesion();
+    }
+
+    // Cualquier otra colección queda cerrada (no hay regla que la permita).
+  }
+}

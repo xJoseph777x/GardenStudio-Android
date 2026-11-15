@@ -1,6 +1,7 @@
 package com.example.triplejardines7.vistamodelo.registro
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
@@ -16,6 +17,7 @@ import com.example.triplejardines7.modelo.registro.InsumoUtilizado
 import com.example.triplejardines7.modelo.registro.TipoServicio
 import com.example.triplejardines7.modelo.registro.actividades
 import com.example.triplejardines7.modelo.registro.unidos
+import com.example.triplejardines7.modelo.visita.Visita
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 import com.example.triplejardines7.vistamodelo.visita.formatearFechaHora
@@ -61,22 +63,35 @@ class RegistroVisitaViewModel : ViewModel() {
     private val clienteRepositorio = AppModule.provideClienteRepository()
     private val insumoRepositorio = AppModule.provideInsumoRepository()
     private var visitaId = 0
+    private var visitaElegida = false
 
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    // La visita se elige una sola vez, cuando ya llegaron las visitas, los jardines y los clientes.
+    // Si se volviera a elegir después de finalizar, la visita ya estaría Realizada y se vería el error.
+    private val visita = MediatorLiveData<Visita?>().also { datos ->
+        datos.addSource(visitaRepositorio.visitas) { elegirVisita() }
+        datos.addSource(jardinRepositorio.jardines) { elegirVisita() }
+        datos.addSource(clienteRepositorio.clientes) { elegirVisita() }
+    }
+
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(visita) { elegida -> datos.value = if (elegida == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasVisita: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
+    // Firestore guarda primero en el teléfono: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     // Tarjeta de la visita.
-    private val _fechaHora = MutableLiveData("")
-    val fechaHora: LiveData<String> get() = _fechaHora
-    private val _nombreJardin = MutableLiveData("")
-    val nombreJardin: LiveData<String> get() = _nombreJardin
-    private val _nombreCliente = MutableLiveData("")
-    val nombreCliente: LiveData<String> get() = _nombreCliente
+    val fechaHora: LiveData<String> = visita.map { v -> v?.let { formatearFechaHora(it.fecha, it.hora) }.orEmpty() }
+    val nombreJardin: LiveData<String> = visita.map { v ->
+        v?.let { jardinRepositorio.buscarJardin(it.jardinId) }?.nombre.orEmpty()
+    }
+    val nombreCliente: LiveData<String> = visita.map { v ->
+        val jardin = v?.let { jardinRepositorio.buscarJardin(it.jardinId) }
+        jardin?.let { clienteRepositorio.buscarCliente(it.clienteId) }?.nombres?.nombreCompleto.orEmpty()
+    }
 
     // Servicio y checklist.
     private val _tipo = MutableLiveData<TipoServicio?>(null)
@@ -132,19 +147,16 @@ class RegistroVisitaViewModel : ViewModel() {
     fun mostrarVisita(id: Int) {
         if (id == visitaId) return
         visitaId = id
+        elegirVisita()
+    }
 
-        val visita = visitaRepositorio.buscarVisita(id)
-        if (visita == null || !visita.sePuedeRegistrar(LocalDate.now())) {
-            estado.value = Estado.ERROR
-            return
-        }
-
-        val jardin = jardinRepositorio.buscarJardin(visita.jardinId)
-        val cliente = jardin?.let { clienteRepositorio.buscarCliente(it.clienteId) }
-        _fechaHora.value = formatearFechaHora(visita.fecha, visita.hora)
-        _nombreJardin.value = jardin?.nombre.orEmpty()
-        _nombreCliente.value = cliente?.nombres?.nombreCompleto.orEmpty()
-        estado.value = Estado.CON_DATOS
+    private fun elegirVisita() {
+        if (visitaId == 0 || visitaElegida) return
+        // Todavía no llegan de Firestore.
+        val visitas = visitaRepositorio.visitas.value ?: return
+        if (jardinRepositorio.jardines.value == null || clienteRepositorio.clientes.value == null) return
+        visitaElegida = true
+        visita.value = visitas.find { it.id == visitaId }?.takeIf { it.sePuedeRegistrar(LocalDate.now()) }
     }
 
     // Al cambiar de tipo se quitan las actividades del anterior.

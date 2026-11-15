@@ -2,7 +2,6 @@ package com.example.triplejardines7.vistamodelo.calificacion
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import com.example.triplejardines7.modelo.AppModule
@@ -19,6 +18,14 @@ data class FilaCalificacionJardinero(
     val nombreJardin: String
 )
 
+// Datos del historial de un jardinero; promedio null si no tiene calificaciones.
+data class HistorialJardinero(
+    val nombreJardinero: String,
+    val promedioCentesimas: Int?,
+    val visitasRealizadas: Int,
+    val filas: List<FilaCalificacionJardinero>
+)
+
 // Historial de un jardinero: promedio, cantidad de calificaciones, visitas realizadas y sus
 // calificaciones por fecha de la visita, de la más reciente a la más antigua.
 class HistorialJardineroViewModel : ViewModel() {
@@ -29,54 +36,59 @@ class HistorialJardineroViewModel : ViewModel() {
     private val usuarioRepositorio = AppModule.provideUsuarioRepository()
     private var jardineroId = 0
 
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    // Null si el jardinero no existe. Se vuelve a armar cuando cambia cualquiera de sus fuentes
+    // (por ejemplo, una calificación nueva).
+    private val historial = MediatorLiveData<HistorialJardinero?>().also { datos ->
+        datos.addSource(calificacionRepositorio.calificaciones) { armarHistorial() }
+        datos.addSource(visitaRepositorio.visitas) { armarHistorial() }
+        datos.addSource(jardinRepositorio.jardines) { armarHistorial() }
+        datos.addSource(usuarioRepositorio.jardineros) { armarHistorial() }
+    }
+
+    // Empieza cargando hasta que Firestore entrega las calificaciones, las visitas, los jardines y los jardineros.
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(historial) { suyo -> datos.value = if (suyo == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasJardinero: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
     // Resumen.
-    private val _nombreJardinero = MutableLiveData("")
-    val nombreJardinero: LiveData<String> get() = _nombreJardinero
-    private val _promedio = MutableLiveData<Int?>(null)
-    val tienePromedio: LiveData<Boolean> = _promedio.map { it != null }
-    val promedioTexto: LiveData<String> = _promedio.map { it?.let { promedio -> formatearPromedio(promedio) }.orEmpty() }
-    val promedioEstrellas: LiveData<Float> = _promedio.map { (it ?: 0) / 100f }
-    private val _cantidad = MutableLiveData(0)
-    val cantidad: LiveData<Int> get() = _cantidad
-    private val _visitasRealizadas = MutableLiveData(0)
-    val visitasRealizadas: LiveData<Int> get() = _visitasRealizadas
-
-    // Se vuelve a armar cuando cambia cualquiera de sus fuentes (por ejemplo, una calificación nueva).
-    private val _filas = MediatorLiveData<List<FilaCalificacionJardinero>>().also { filas ->
-        filas.addSource(calificacionRepositorio.calificaciones) { armarHistorial() }
-        filas.addSource(visitaRepositorio.visitas) { armarHistorial() }
-        filas.addSource(jardinRepositorio.jardines) { armarHistorial() }
+    val nombreJardinero: LiveData<String> = historial.map { it?.nombreJardinero.orEmpty() }
+    val tienePromedio: LiveData<Boolean> = historial.map { it?.promedioCentesimas != null }
+    val promedioTexto: LiveData<String> = historial.map { h ->
+        h?.promedioCentesimas?.let { formatearPromedio(it) }.orEmpty()
     }
-    val filas: LiveData<List<FilaCalificacionJardinero>> get() = _filas
+    val promedioEstrellas: LiveData<Float> = historial.map { (it?.promedioCentesimas ?: 0) / 100f }
+    val cantidad: LiveData<Int> = historial.map { it?.filas?.size ?: 0 }
+    val visitasRealizadas: LiveData<Int> = historial.map { it?.visitasRealizadas ?: 0 }
+
+    val filas: LiveData<List<FilaCalificacionJardinero>> = historial.map { it?.filas.orEmpty() }
     val sinCalificaciones: LiveData<Boolean> = filas.map { it.isEmpty() }
 
     fun mostrarJardinero(id: Int) {
         if (id == jardineroId) return
         jardineroId = id
-
-        val jardinero = usuarioRepositorio.buscarJardinero(id)
-        if (jardinero == null) {
-            estado.value = Estado.ERROR
-            return
-        }
-        _nombreJardinero.value = jardinero.nombre
-        estado.value = Estado.CON_DATOS
         armarHistorial()
     }
 
     private fun armarHistorial() {
         if (jardineroId == 0) return
+        // Todavía no llegan de Firestore.
         val calificaciones = calificacionRepositorio.calificaciones.value ?: return
         val visitas = visitaRepositorio.visitas.value ?: return
+        val jardines = jardinRepositorio.jardines.value ?: return
+        val jardineros = usuarioRepositorio.jardineros.value ?: return
+
+        val jardinero = jardineros.find { it.id == jardineroId }
+        if (jardinero == null) {
+            historial.value = null
+            return
+        }
 
         val suyas = calificaciones.filter { it.jardineroId == jardineroId }
         val visitaPorId = visitas.associateBy { it.id }
-        val jardinPorId = jardinRepositorio.jardines.value.orEmpty().associateBy { it.id }
+        val jardinPorId = jardines.associateBy { it.id }
 
         val filas = suyas
             .map { calificacion ->
@@ -92,9 +104,11 @@ class HistorialJardineroViewModel : ViewModel() {
                     .thenByDescending { it.calificacion.fechaHora }
             )
 
-        _promedio.value = suyas.promedioCentesimas()
-        _cantidad.value = filas.size
-        _visitasRealizadas.value = visitas.count { it.jardineroId == jardineroId && it.estado == EstadoVisita.REALIZADA }
-        _filas.value = filas
+        historial.value = HistorialJardinero(
+            nombreJardinero = jardinero.nombre,
+            promedioCentesimas = suyas.promedioCentesimas(),
+            visitasRealizadas = visitas.count { it.jardineroId == jardineroId && it.estado == EstadoVisita.REALIZADA },
+            filas = filas
+        )
     }
 }

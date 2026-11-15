@@ -5,6 +5,7 @@ import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
+import androidx.lifecycle.switchMap
 import com.example.triplejardines7.modelo.AppModule
 import com.example.triplejardines7.modelo.jardin.Jardin
 import com.example.triplejardines7.modelo.registro.RegistroVisita
@@ -27,13 +28,22 @@ class JardinDetalleViewModel : ViewModel() {
     private val usuarioRepositorio = AppModule.provideUsuarioRepository()
     private var jardinId = 0
 
-    private val jardin = MutableLiveData<Jardin?>()
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    // El jardín se busca en la lista cada vez que cambia: así aparece aunque Firestore tarde en entregarla.
+    private val idElegido = MutableLiveData<Int>()
+    private val jardin: LiveData<Jardin?> =
+        idElegido.switchMap { id -> repositorio.jardines.map { lista -> lista.find { it.id == id } } }
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(jardin) { encontrado -> datos.value = if (encontrado == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasJardin: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    private val _nombreCliente = MutableLiveData("")
+    // El nombre del cliente se vuelve a buscar cuando cambia el jardín o llegan los clientes.
+    private val _nombreCliente = MediatorLiveData("").also { nombre ->
+        nombre.addSource(jardin) { nombre.value = buscarNombreCliente() }
+        nombre.addSource(clienteRepositorio.clientes) { nombre.value = buscarNombreCliente() }
+    }
     val nombreCliente: LiveData<String> get() = _nombreCliente
 
     val nombre: LiveData<String> = jardin.map { it?.nombre.orEmpty() }
@@ -62,12 +72,7 @@ class JardinDetalleViewModel : ViewModel() {
     fun mostrarJardin(id: Int) {
         if (id == jardinId) return
         jardinId = id
-
-        val encontrado = repositorio.buscarJardin(id)
-        jardin.value = encontrado
-        _nombreCliente.value = encontrado?.let { clienteRepositorio.buscarCliente(it.clienteId) }
-            ?.nombres?.nombreCompleto.orEmpty()
-        estado.value = if (encontrado == null) Estado.ERROR else Estado.CON_DATOS
+        idElegido.value = id
         armarHistorial()
     }
 
@@ -86,6 +91,11 @@ class JardinDetalleViewModel : ViewModel() {
                 ?.takeIf { it.jardinId == jardinId }
                 ?.let { FilaHistorialJardin(registro, jardineroPorId[it.jardineroId]?.nombre.orEmpty()) }
         }.sortedByDescending { it.registro.fechaHora }
+    }
+
+    private fun buscarNombreCliente(): String {
+        val clienteId = jardin.value?.clienteId ?: return ""
+        return clienteRepositorio.buscarCliente(clienteId)?.nombres?.nombreCompleto.orEmpty()
     }
 
     // 25000 centésimas se muestran como "250" y 8050 como "80.5".

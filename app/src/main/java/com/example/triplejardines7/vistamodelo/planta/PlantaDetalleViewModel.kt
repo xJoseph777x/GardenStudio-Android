@@ -1,6 +1,7 @@
 package com.example.triplejardines7.vistamodelo.planta
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
@@ -16,10 +17,14 @@ class PlantaDetalleViewModel : ViewModel() {
     private val repositorio = AppModule.providePlantaRepository()
     private var plantaId = 0
 
-    private val _planta = MutableLiveData<Planta?>()
-    val planta: LiveData<Planta?> get() = _planta
+    // La planta se busca en la lista cada vez que cambia: así aparece aunque Firestore tarde en entregarla.
+    private val plantaActual = MutableLiveData<Int>()
+    val planta: LiveData<Planta?> =
+        plantaActual.switchMap { id -> repositorio.plantas.map { lista -> lista.find { it.id == id } } }
 
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(planta) { encontrada -> datos.value = if (encontrada == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasPlanta: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
@@ -40,7 +45,6 @@ class PlantaDetalleViewModel : ViewModel() {
         p != null && listOf(p.cuidados, p.riego, p.poda, p.fertilizacion).any { !it.isNullOrEmpty() }
     }
 
-    private val plantaActual = MutableLiveData<Int>()
     val disponibilidad: LiveData<Disponibilidad> = plantaActual.switchMap { id ->
         AppModule.provideInsumoRepository().existenciaPorPlanta.map { Disponibilidad.de(it[id] ?: 0) }
     }
@@ -49,10 +53,6 @@ class PlantaDetalleViewModel : ViewModel() {
     fun mostrarPlanta(id: Int) {
         if (id == plantaId) return
         plantaId = id
-
-        val encontrada = repositorio.buscarPlanta(id)
-        _planta.value = encontrada
-        estado.value = if (encontrada == null) Estado.ERROR else Estado.CON_DATOS
         plantaActual.value = id
     }
 }

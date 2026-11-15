@@ -1,6 +1,7 @@
 package com.example.triplejardines7.vistamodelo.insumo
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
@@ -15,7 +16,11 @@ class InsumoViewModel : ViewModel() {
 
     val insumos: LiveData<List<Insumo>> = repositorio.insumos
 
-    private val estado: LiveData<Estado> = insumos.map { if (it.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
+    // Empieza cargando hasta que Firestore entrega los insumos.
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(insumos) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
+        datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasEmpty: LiveData<Boolean> = estado.map { it == Estado.VACIO }

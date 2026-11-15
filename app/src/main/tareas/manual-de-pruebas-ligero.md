@@ -2,7 +2,7 @@
 
 Sirve para comprobar, pantalla por pantalla, que la versión **ligera** hace lo mismo que la versión **base**. Cada punto tiene una casilla `[ ]`: márcala cuando la ligera se vea y se comporte como dice el texto **y** como la base.
 
-> La usuaria probó la rama `ligero` en el emulador y funciona (14/11/2026). Este manual sirve para repetir la prueba después de cada cambio.
+> La usuaria probó la rama `ligero` en el emulador y funciona (14/11/2026). Desde la tarea 91 los datos se guardan en Cloud Firestore. Este manual sirve para repetir la prueba después de cada cambio.
 
 ---
 
@@ -22,7 +22,9 @@ git worktree remove ../TripleJardines7-base
 ```
 
 ### 0.2 Cómo probar
-- Los datos viven en memoria: **al cerrar la app (deslizarla de recientes) vuelven los datos de ejemplo**. Empieza cada vuelta completa con la app recién abierta.
+- Los datos se guardan en **Cloud Firestore** (tareas 86 a 92): **al cerrar la app los datos siguen** y todos los teléfonos ven los mismos. La **sesión también se recuerda** (Firebase Authentication): al abrir la app entra directo con el último usuario; para cambiar de usuario usa **Cerrar sesión**.
+- **Para empezar con los datos de ejemplo:** en la consola de Firebase (Firestore Database → Datos) borra las colecciones de datos (`clientes`, `jardines`, `plantas`, `insumos`, `movimientos`, `visitas`, `registros`, `pedidos`, `pagos`, `contratos`, `calificaciones`, `destacados`) y en el emulador borra los datos de la app (Ajustes → Apps → Garden Studio → Almacenamiento → Borrar datos). **No borres `usuarios` ni las cuentas de Authentication**: la app ya no crea los usuarios de ejemplo (si se borran, ver `tareas/92-cuentas-ejemplo.js`). Al entrar con internet, cada colección escribe sus datos de ejemplo con las fechas de ese día. Las reglas no dejan borrar desde la app ni desde fuera; la consola sí puede.
+- La primera vez que se abre una pantalla se ve el indicador de carga mientras llegan sus datos.
 - Sigue el orden de este manual: algunos pasos dependen de los anteriores (por ejemplo, el inventario baja al despachar un pedido). **Excepción:** la sección 15 (Dashboard) se hace con la app recién abierta, antes de cambiar datos; sus cifras iniciales dejan de valer después.
 - Haz el recorrido completo en la base y luego en la ligera, el **mismo día** (las fechas de ejemplo dependen de hoy).
 - Para el Portafolio necesitas una foto en la galería del emulador: arrastra una imagen `.jpg` a la ventana del emulador.
@@ -64,6 +66,10 @@ git worktree remove ../TripleJardines7-base
 - [ ] **L7** `maria` / `CONTRASEÑA_EJEMPLO` **no** abre el menú: abre **Mi perfil** (el cliente entra directo a su perfil).
 - [ ] **L8** En el menú, **Cerrar sesión** regresa al Login y el botón Atrás ya no regresa al menú.
 - [ ] **L9** Con la sesión cerrada, volver a entrar con otro usuario funciona.
+- [ ] **L10** *(Solo en la ligera, tarea 93)* Debajo de "¿Olvidaste tu contraseña?" está **¿No tienes cuenta? Crear cuenta**; abre **Crear cuenta** con Nombre, Apellido paterno, Apellido materno, Teléfono, Dirección, Usuario y Contraseña.
+- [ ] **L11** **Crear cuenta** con todo vacío: `Campo obligatorio` en los campos con `*` (no en Apellido materno). Con teléfono `123`, usuario `Ro` y contraseña `abc`: `El teléfono debe tener 10 dígitos`, el mensaje del formato de usuario y `Mínimo 6 caracteres`.
+- [ ] **L12** Con datos válidos y el usuario `carlos`: `Ese usuario ya existe` en el campo Usuario.
+- [ ] **L13** Con datos válidos y un usuario nuevo: `Cuenta creada` y abre **Mi perfil** con ese nombre. El `admin` lo ve en **Clientes** y en **Usuarios** con el rol Cliente. Al cerrar sesión, entrar con ese usuario y contraseña funciona. (Para quitarlo después: consola de Firebase → Authentication, y sus documentos en `usuarios` y `clientes`.)
 
 ## 2. Menú por rol
 Entra con cada usuario y revisa **exactamente** estas tarjetas.
@@ -246,15 +252,21 @@ Sigue con `admin`. Abre **Registrar** en la visita de **hoy** (Jardín Central).
 - [ ] **G1** **Rotar el teléfono** en un formulario con datos escritos (Nuevo cliente, Nuevo pedido, Registrar visita) no pierde lo escrito ni las opciones elegidas.
 - [ ] **G2** El botón **Atrás** regresa a la pantalla anterior en todos los flujos (ninguno cierra la app por error ni se queda en blanco).
 - [ ] **G3** Un dato creado en una pantalla se ve en las demás (cliente nuevo en Pedidos, Pagos y Contratos; jardín nuevo en Nueva visita; jardinero nuevo en Reasignar).
-- [ ] **G4** Cerrar la app por completo y abrirla devuelve **solo** los datos de ejemplo y la sesión cerrada.
+- [ ] **G4** Cerrar la app por completo y abrirla conserva **todo** lo que se creó o cambió, y entra directo con el mismo usuario (sin pasar por el Login).
 - [ ] **G5** Los listados vacíos muestran su mensaje (por ejemplo, filtro sin resultados) y no una pantalla en blanco.
 - [ ] **G6** Ninguna pantalla se cierra sola ni muestra un error técnico.
+- [ ] **G7** **Sin internet** (modo avión), con la sesión ya iniciada antes: la app abre con ese usuario, se ven los datos y un cambio (por ejemplo, cancelar una visita) se guarda y sigue al cerrar la app. Al volver la red, el cambio llega a Firestore. (Iniciar sesión con otro usuario sí pide internet.)
+- [ ] **G8** **Dos teléfonos** (o el emulador y la consola de Firebase): lo que se crea en uno aparece en el otro en la pantalla abierta, sin reiniciar la app.
 
 ---
 
 ## 19. Diferencias que **sí** se esperan (no son fallas)
 La rama ligera cambió el código, no las pantallas. Estas diferencias son por diseño:
-- **Sin "cargando"**: los datos están en memoria y aparecen al instante, así que el indicador de carga ya no se alcanza a ver (tampoco en el Login).
+- **Los datos se guardan**: en la base se pierden al cerrar la app; en la ligera siguen (Cloud Firestore) y se comparten entre teléfonos. Los datos de ejemplo se escriben una sola vez.
+- **"Cargando"**: la primera vez que se abre una pantalla se ve el indicador mientras llegan los datos de Firestore. En el Login se ve mientras Firebase revisa la contraseña, y en Nuevo usuario mientras se crea la cuenta.
+- **Sesión recordada**: en la base, cerrar la app cierra la sesión; en la ligera, la app vuelve a abrir con el último usuario hasta que se pulse **Cerrar sesión**.
+- **Sin internet no se puede iniciar sesión** con otro usuario (Firebase revisa la contraseña en el servidor); el mensaje es el mismo `Usuario o contraseña incorrectos`.
+- **Crear cuenta en el Login** (tarea 93): la base no lo tiene. En la ligera una persona se crea su cuenta, siempre de **Cliente**; las del personal las sigue creando el Administrador en Usuarios.
 - **Límite de dinero**: los importes se guardan en `Int`. El máximo es **$21,474,836.47**; un monto mayor se rechaza.
 - **Decimales**: la superficie y los promedios se guardan como enteros (centésimas), pero se muestran igual (`80.5 m²`, `4.5` estrellas).
 - Todo lo demás (campos, textos, mensajes, orden, navegación, datos de ejemplo) debe ser **igual** que en la base. Si ves otra diferencia, es una falla.
@@ -275,7 +287,7 @@ Con el punto, el rol y lo que pasa en cada versión puedo ubicar la causa en el 
 ## 21. Hoja de resultados
 | Sección | Puntos | OK | Fallas | Notas |
 |---|---|---|---|---|
-| 1 Login | 9 | | | |
+| 1 Login | 13 | | | |
 | 2 Menú por rol | 6 | | | |
 | 3 Clientes | 10 | | | |
 | 4 Jardines | 7 | | | |
@@ -292,5 +304,5 @@ Con el punto, el rol y lo que pasa en cada versión puedo ubicar la causa en el 
 | 15 Dashboard | 8 | | | |
 | 16 Usuarios | 10 | | | |
 | 17 Perfil del cliente | 4 | | | |
-| 18 General | 6 | | | |
-| **Total** | **152** | | | |
+| 18 General | 8 | | | |
+| **Total** | **158** | | | |

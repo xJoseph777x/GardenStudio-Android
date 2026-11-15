@@ -29,14 +29,17 @@ class PerfilClienteViewModel : ViewModel() {
     val sinSesionEvent: LiveData<Event<Unit>> get() = _sinSesion
 
     // Muestra el cliente ligado a la sesión; sin sesión manda al Login.
+    // También escucha la lista, porque Firestore puede entregar los clientes después del Login.
     private val cliente = MediatorLiveData<Cliente?>().also { datos ->
         datos.addSource(authRepositorio.sesion) { usuario ->
-            if (usuario == null) _sinSesion.value = Event(Unit) else mostrarCliente(usuario.clienteId)
+            if (usuario == null) _sinSesion.value = Event(Unit) else mostrarCliente()
         }
+        datos.addSource(clienteRepositorio.clientes) { mostrarCliente() }
     }
     // El estado sale del cliente: así la pantalla lo recibe en la misma suscripción que el cliente.
-    private val estado: LiveData<Estado> =
-        cliente.map { if (it == null) Estado.ERROR else Estado.CON_DATOS }
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(cliente) { encontrado -> datos.value = if (encontrado == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasCliente: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
@@ -61,7 +64,9 @@ class PerfilClienteViewModel : ViewModel() {
         authRepositorio.cerrarSesion()
     }
 
-    private fun mostrarCliente(clienteId: Int?) {
-        cliente.value = clienteId?.let { clienteRepositorio.buscarCliente(it) }
+    private fun mostrarCliente() {
+        val usuario = authRepositorio.sesion.value ?: return
+        val lista = clienteRepositorio.clientes.value ?: return // todavía no llegan de Firestore
+        cliente.value = lista.find { it.id == usuario.clienteId }
     }
 }

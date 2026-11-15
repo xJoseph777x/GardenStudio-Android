@@ -10,6 +10,13 @@ import com.example.triplejardines7.modelo.jardin.Jardin
 import com.example.triplejardines7.modelo.portafolio.TrabajoPortafolio
 import com.example.triplejardines7.vistamodelo.Estado
 
+// Lo que muestra "Mi jardín": los jardines del cliente, el elegido (null si no tiene) y sus trabajos.
+data class PortafolioDelCliente(
+    val jardines: List<Jardin>,
+    val jardin: Jardin?,
+    val trabajos: List<TrabajoPortafolio>
+)
+
 // Portafolio del cliente, "Mi jardín": los trabajos de uno de sus jardines, por fecha.
 // Se abre desde el detalle del cliente y desde el perfil del cliente con sesión.
 class PortafolioClienteViewModel : ViewModel() {
@@ -19,42 +26,43 @@ class PortafolioClienteViewModel : ViewModel() {
     private val clienteRepositorio = AppModule.provideClienteRepository()
     private var clienteId = 0
 
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    // Jardín elegido en el menú; null al abrir (se toma el primero).
+    private val jardinElegido = MutableLiveData<Int?>(null)
+
+    // Null si el cliente no existe. Se vuelve a armar cuando cambia cualquiera de sus fuentes.
+    private val portafolio = MediatorLiveData<PortafolioDelCliente?>().also { datos ->
+        datos.addSource(repositorio.trabajos) { armarPortafolio() }
+        datos.addSource(jardinRepositorio.jardines) { armarPortafolio() }
+        datos.addSource(clienteRepositorio.clientes) { armarPortafolio() }
+        datos.addSource(jardinElegido) { armarPortafolio() }
+    }
+
+    // Empieza cargando hasta que Firestore entrega los trabajos, los jardines y los clientes.
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(portafolio) { suyo ->
+            datos.value = when {
+                suyo == null -> Estado.ERROR
+                suyo.jardin == null -> Estado.VACIO
+                else -> Estado.CON_DATOS
+            }
+        }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val sinJardines: LiveData<Boolean> = estado.map { it == Estado.VACIO }
     val hasJardin: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // Jardín elegido en el menú; null al abrir (se toma el primero).
-    private val jardinElegido = MutableLiveData<Int?>(null)
+    val jardines: LiveData<List<Jardin>> = portafolio.map { it?.jardines.orEmpty() }
+    val jardinSeleccionado: LiveData<Jardin?> = portafolio.map { it?.jardin }
+    val nombreJardin: LiveData<String> = jardinSeleccionado.map { it?.nombre.orEmpty() }
+    val direccion: LiveData<String> = jardinSeleccionado.map { it?.direccion.orEmpty() }
 
-    private val _jardines = MutableLiveData<List<Jardin>>(emptyList())
-    val jardines: LiveData<List<Jardin>> get() = _jardines
-
-    private val _jardinSeleccionado = MutableLiveData<Jardin?>(null)
-    val jardinSeleccionado: LiveData<Jardin?> get() = _jardinSeleccionado
-    val nombreJardin: LiveData<String> = _jardinSeleccionado.map { it?.nombre.orEmpty() }
-    val direccion: LiveData<String> = _jardinSeleccionado.map { it?.direccion.orEmpty() }
-
-    private val _sinTrabajos = MutableLiveData(false)
-    val sinTrabajos: LiveData<Boolean> get() = _sinTrabajos
-
-    // Se vuelve a armar cuando cambia cualquiera de sus fuentes.
-    private val _trabajos = MediatorLiveData<List<TrabajoPortafolio>>().also { trabajos ->
-        trabajos.addSource(repositorio.trabajos) { armarPortafolio() }
-        trabajos.addSource(jardinRepositorio.jardines) { armarPortafolio() }
-        trabajos.addSource(jardinElegido) { armarPortafolio() }
-    }
-    val trabajos: LiveData<List<TrabajoPortafolio>> get() = _trabajos
+    val trabajos: LiveData<List<TrabajoPortafolio>> = portafolio.map { it?.trabajos.orEmpty() }
+    val sinTrabajos: LiveData<Boolean> = portafolio.map { it != null && it.jardin != null && it.trabajos.isEmpty() }
 
     fun mostrarPortafolio(id: Int) {
         if (id == clienteId) return
         clienteId = id
-
-        if (clienteRepositorio.buscarCliente(id) == null) {
-            estado.value = Estado.ERROR
-            return
-        }
         armarPortafolio()
     }
 
@@ -63,26 +71,22 @@ class PortafolioClienteViewModel : ViewModel() {
     }
 
     private fun armarPortafolio() {
-        if (clienteId == 0 || estado.value == Estado.ERROR) return
-        val delCliente = jardinRepositorio.jardines.value.orEmpty().filter { it.clienteId == clienteId }
-        // Al abrir se elige el primer jardín; si el elegido ya no está, también.
-        val jardin = delCliente.find { it.id == jardinElegido.value } ?: delCliente.firstOrNull()
+        if (clienteId == 0) return
+        // Todavía no llegan de Firestore.
+        val trabajos = repositorio.trabajos.value ?: return
+        val jardines = jardinRepositorio.jardines.value ?: return
+        val clientes = clienteRepositorio.clientes.value ?: return
 
-        _jardines.value = delCliente
-        _jardinSeleccionado.value = jardin
-        if (jardin == null) {
-            estado.value = Estado.VACIO
-            _sinTrabajos.value = false
-            _trabajos.value = emptyList()
+        if (clientes.none { it.id == clienteId }) {
+            portafolio.value = null
             return
         }
 
+        val delCliente = jardines.filter { it.clienteId == clienteId }
+        // Al abrir se elige el primer jardín; si el elegido ya no está, también.
+        val jardin = delCliente.find { it.id == jardinElegido.value } ?: delCliente.firstOrNull()
         // Por fecha, sin poner primero los destacados.
-        val delJardin = repositorio.trabajos.value.orEmpty()
-            .filter { it.jardinId == jardin.id }
-            .sortedByDescending { it.fecha }
-        estado.value = Estado.CON_DATOS
-        _sinTrabajos.value = delJardin.isEmpty()
-        _trabajos.value = delJardin
+        val delJardin = trabajos.filter { it.jardinId == jardin?.id }.sortedByDescending { it.fecha }
+        portafolio.value = PortafolioDelCliente(delCliente, jardin, delJardin)
     }
 }

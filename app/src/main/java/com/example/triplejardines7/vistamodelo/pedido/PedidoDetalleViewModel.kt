@@ -50,7 +50,10 @@ class PedidoDetalleViewModel : ViewModel() {
         datos.addSource(plantaRepositorio.plantas) { armarPedido() }
     }
 
-    private val pantalla: LiveData<Estado> = completo.map { if (it == null) Estado.ERROR else Estado.CON_DATOS }
+    // Empieza cargando hasta que Firestore entrega los pedidos, los clientes y las plantas.
+    private val pantalla = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(completo) { pedido -> datos.value = if (pedido == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = pantalla.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = pantalla.map { it == Estado.ERROR }
     val hasPedido: LiveData<Boolean> = pantalla.map { it == Estado.CON_DATOS }
@@ -117,14 +120,19 @@ class PedidoDetalleViewModel : ViewModel() {
 
     private fun armarPedido() {
         if (pedidoId == 0) return
-        val pedido = repositorio.buscarPedido(pedidoId)
+        // Todavía no llegan de Firestore.
+        val pedidos = repositorio.pedidos.value ?: return
+        val clientes = clienteRepositorio.clientes.value ?: return
+        val plantas = plantaRepositorio.plantas.value ?: return
+
+        val pedido = pedidos.find { it.id == pedidoId }
         if (pedido == null) {
             completo.value = null
             return
         }
 
-        val cliente = clienteRepositorio.buscarCliente(pedido.clienteId)
-        val plantaPorId = plantaRepositorio.plantas.value.orEmpty().associateBy { it.id }
+        val cliente = clientes.find { it.id == pedido.clienteId }
+        val plantaPorId = plantas.associateBy { it.id }
         completo.value = PedidoCompleto(
             pedido = pedido,
             nombreCliente = cliente?.nombres?.nombreCompleto.orEmpty(),

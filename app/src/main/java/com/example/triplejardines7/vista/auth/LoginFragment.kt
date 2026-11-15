@@ -34,6 +34,10 @@ class LoginFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
+        binding.btnCrearCuenta.setOnClickListener {
+            findNavController().navigate(R.id.action_login_to_crear_cuenta)
+        }
+
         // El ViewModel no puede traducir el error sin Context: el texto se resuelve aquí.
         viewModel.error.observe(viewLifecycleOwner) { error ->
             if (error != null) binding.tvError.text = getString(error.toMessageRes())

@@ -1,6 +1,5 @@
 package com.example.triplejardines7.modelo.usuario
 
-import com.example.triplejardines7.modelo.comun.Contrasena
 import com.example.triplejardines7.modelo.comun.Correo
 import com.example.triplejardines7.modelo.comun.Nombres
 import com.example.triplejardines7.modelo.comun.Persona
@@ -18,8 +17,8 @@ enum class Rol {
 }
 
 // Usuario de la app (módulo 1). Es una Persona; no es un Cliente (decisión del 23/10/2026).
-// La contraseña nunca se guarda: solo su hash con sal (Contrasena). clienteId solo en el rol Cliente
-// (cuenta ligada); zona solo en el rol Jardinero (la Agenda propone los jardineros de la zona).
+// La contraseña la guarda Firebase Authentication (tarea 92), no la app. clienteId solo en el rol
+// Cliente (cuenta ligada); zona solo en el rol Jardinero (la Agenda propone los jardineros de la zona).
 data class Usuario(
     override val id: Int = 0,
     override val nombres: Nombres,
@@ -32,17 +31,17 @@ data class Usuario(
     override val correos: List<Correo> = emptyList(),
     override val telefonos: List<Telefono> = emptyList(),
     val nombreUsuario: String,
-    val contrasenaHash: String,
-    val sal: String,
     val rol: Rol,
     val clienteId: Int? = null,
     val zona: String? = null
 ) : Persona {
     override val tipoPersona: TipoPersona
         get() = TipoPersona.USUARIO
-
-    fun contrasenaCorrecta(contrasena: String): Boolean = Contrasena.coincide(contrasena, sal, contrasenaHash)
 }
+
+// Firebase Authentication pide un correo: se arma con el nombre de usuario y nadie lo ve.
+fun correoDeUsuario(nombreUsuario: String): String =
+    DatosUsuario.normalizarNombreUsuario(nombreUsuario) + "@gardenstudio.app"
 
 // Otro usuario ya tiene ese nombre de usuario.
 class NombreUsuarioRepetidoException(nombreUsuario: String) :

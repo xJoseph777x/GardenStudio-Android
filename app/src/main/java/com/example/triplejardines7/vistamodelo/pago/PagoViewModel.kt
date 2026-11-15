@@ -45,7 +45,11 @@ class PagoViewModel : ViewModel() {
     }
     val filas: LiveData<List<FilaPago>> get() = _filas
 
-    private val estado: LiveData<Estado> = filas.map { if (it.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
+    // Empieza cargando hasta que Firestore entrega los datos.
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
+        datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasEmpty: LiveData<Boolean> = estado.map { it == Estado.VACIO }

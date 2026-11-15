@@ -1,9 +1,11 @@
 package com.example.triplejardines7.vistamodelo.insumo
 
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
+import androidx.lifecycle.switchMap
 import com.example.triplejardines7.modelo.AppModule
 import com.example.triplejardines7.modelo.comun.ErrorCampo
 import com.example.triplejardines7.modelo.insumo.DatosMovimiento
@@ -19,18 +21,22 @@ class MovimientoInsumoViewModel : ViewModel() {
     private val repositorio = AppModule.provideInsumoRepository()
     private var insumoId = 0
 
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    // El insumo se busca en la lista cada vez que cambia: así aparece aunque Firestore tarde en entregarla.
+    // El Fragment muestra su existencia con la unidad.
+    private val idElegido = MutableLiveData<Int>()
+    val insumo: LiveData<Insumo?> =
+        idElegido.switchMap { id -> repositorio.insumos.map { lista -> lista.find { it.id == id } } }
+    val nombre: LiveData<String> = insumo.map { it?.nombre.orEmpty() }
+
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(insumo) { encontrado -> datos.value = if (encontrado == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasInsumo: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
+    // Firestore guarda primero en el teléfono: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
-
-    // Insumo tal como estaba al abrir la ventana; el Fragment muestra su existencia con la unidad.
-    private val _insumo = MutableLiveData<Insumo?>(null)
-    val insumo: LiveData<Insumo?> get() = _insumo
-    val nombre: LiveData<String> = _insumo.map { it?.nombre.orEmpty() }
 
     private val _tipo = MutableLiveData(TipoMovimiento.ENTRADA)
     val tipo: LiveData<TipoMovimiento> get() = _tipo
@@ -51,10 +57,7 @@ class MovimientoInsumoViewModel : ViewModel() {
     fun mostrarInsumo(id: Int) {
         if (id == insumoId) return
         insumoId = id
-
-        val encontrado = repositorio.buscarInsumo(id)
-        _insumo.value = encontrado
-        estado.value = if (encontrado == null) Estado.ERROR else Estado.CON_DATOS
+        idElegido.value = id
     }
 
     fun onTipoSeleccionado(tipo: TipoMovimiento) {
@@ -65,7 +68,7 @@ class MovimientoInsumoViewModel : ViewModel() {
     }
 
     fun guardar() {
-        val actual = _insumo.value ?: return
+        val actual = insumo.value ?: return
         val tipo = _tipo.value ?: TipoMovimiento.ENTRADA
         val texto = cantidad.value.orEmpty()
 

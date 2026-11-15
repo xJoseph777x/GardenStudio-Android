@@ -26,10 +26,15 @@ class PlantaViewModel : ViewModel() {
 
     val plantas: LiveData<List<FilaPlanta>> = MediatorLiveData<List<FilaPlanta>>().apply {
         addSource(repositorio.plantas) { value = armarFilas(it, existencias.value.orEmpty()) }
-        addSource(existencias) { value = armarFilas(repositorio.plantas.value.orEmpty(), it) }
+        // Sin plantas todavía no se arma: se vería "vacío" mientras llegan de Firestore.
+        addSource(existencias) { mapa -> repositorio.plantas.value?.let { value = armarFilas(it, mapa) } }
     }
 
-    private val estado: LiveData<Estado> = plantas.map { if (it.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
+    // Empieza cargando hasta que Firestore entrega las plantas.
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(plantas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
+        datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasEmpty: LiveData<Boolean> = estado.map { it == Estado.VACIO }

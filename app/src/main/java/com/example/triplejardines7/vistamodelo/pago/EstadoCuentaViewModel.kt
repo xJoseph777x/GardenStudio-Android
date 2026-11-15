@@ -45,7 +45,10 @@ class EstadoCuentaViewModel : ViewModel() {
         datos.addSource(contratoRepositorio.contratos) { armarCuenta() }
     }
 
-    private val pantalla: LiveData<Estado> = cuenta.map { if (it == null) Estado.ERROR else Estado.CON_DATOS }
+    // Empieza cargando hasta que Firestore entrega todos sus datos.
+    private val pantalla = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(cuenta) { estado -> datos.value = if (estado == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = pantalla.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = pantalla.map { it == Estado.ERROR }
     val hasCuenta: LiveData<Boolean> = pantalla.map { it == Estado.CON_DATOS }
@@ -83,18 +86,24 @@ class EstadoCuentaViewModel : ViewModel() {
 
     private fun armarCuenta() {
         if (clienteId == 0) return
-        val cliente = clienteRepositorio.buscarCliente(clienteId)
+        // Todavía no llegan de Firestore.
+        val clientes = clienteRepositorio.clientes.value ?: return
+        val pagos = repositorio.pagos.value ?: return
+        val jardines = jardinRepositorio.jardines.value ?: return
+        val contratos = contratoRepositorio.contratos.value ?: return
+
+        val cliente = clientes.find { it.id == clienteId }
         if (cliente == null) {
             cuenta.value = null
             return
         }
 
         val hoy = LocalDate.now()
-        val jardinPorId = jardinRepositorio.jardines.value.orEmpty().associateBy { it.id }
-        val exigibles = repositorio.pagos.value.orEmpty().filter { it.clienteId == clienteId && it.esExigible(hoy) }
+        val jardinPorId = jardines.associateBy { it.id }
+        val exigibles = pagos.filter { it.clienteId == clienteId && it.esExigible(hoy) }
         cuenta.value = EstadoCuenta(
             nombreCliente = cliente.nombres.nombreCompleto,
-            contratos = contratoRepositorio.contratos.value.orEmpty()
+            contratos = contratos
                 .filter { it.clienteId == clienteId && it.estado(hoy) != EstadoContrato.VENCIDO }
                 .map { ContratoActivo(it.tipoServicio, jardinPorId[it.jardinId]?.nombre.orEmpty()) },
             cargadoCentavos = exigibles.sumOf { it.montoCentavos },

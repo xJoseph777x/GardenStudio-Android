@@ -9,6 +9,12 @@
     <string name="login_titulo">Garden Studio</string>
     <string name="login_subtitulo">Bienvenido a Garden Studio</string>
     <string name="forgot_password">¿Olvidaste tu contraseña?</string>
+    <string name="login_crear_cuenta">¿No tienes cuenta? Crear cuenta</string>
+    <string name="crear_cuenta_titulo">Crear cuenta</string>
+    <string name="crear_cuenta_subtitulo">Tu cuenta será de cliente. Las cuentas del personal las crea el Administrador.</string>
+    <string name="crear_cuenta_guardar">Crear cuenta</string>
+    <string name="crear_cuenta_creada">Cuenta creada</string>
+    <string name="crear_cuenta_error">No se pudo crear la cuenta. Revisa tu conexión</string>
     <string name="dashboard_titulo">Resumen del día</string>
     <string name="dashboard_visitas_hoy">Visitas de hoy</string>
     <string name="dashboard_pagos_vencidos">Pagos vencidos</string>

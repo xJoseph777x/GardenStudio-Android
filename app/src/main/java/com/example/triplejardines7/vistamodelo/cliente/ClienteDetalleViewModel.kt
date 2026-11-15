@@ -5,6 +5,7 @@ import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
+import androidx.lifecycle.switchMap
 import com.example.triplejardines7.modelo.AppModule
 import com.example.triplejardines7.modelo.cliente.Cliente
 import com.example.triplejardines7.modelo.comun.Dinero
@@ -23,8 +24,13 @@ class ClienteDetalleViewModel : ViewModel() {
     private val jardinRepositorio = AppModule.provideJardinRepository()
     private var clienteId = 0
 
-    private val cliente = MutableLiveData<Cliente?>()
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    // El cliente se busca en la lista cada vez que cambia: así aparece aunque Firestore tarde en entregarla.
+    private val idElegido = MutableLiveData<Int>()
+    private val cliente: LiveData<Cliente?> =
+        idElegido.switchMap { id -> repositorio.clientes.map { lista -> lista.find { it.id == id } } }
+    private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
+        datos.addSource(cliente) { encontrado -> datos.value = if (encontrado == null) Estado.ERROR else Estado.CON_DATOS }
+    }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasCliente: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
@@ -68,10 +74,7 @@ class ClienteDetalleViewModel : ViewModel() {
     fun mostrarCliente(id: Int) {
         if (id == clienteId) return
         clienteId = id
-
-        val encontrado = repositorio.buscarCliente(id)
-        cliente.value = encontrado
-        estado.value = if (encontrado == null) Estado.ERROR else Estado.CON_DATOS
+        idElegido.value = id
         armarContratosYAdeudo()
     }
 

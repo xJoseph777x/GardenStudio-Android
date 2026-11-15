@@ -6,9 +6,9 @@ Punto de entrega para quien siga el proyecto. Las reglas completas están en `ap
 
 ### Dónde estamos
 - **App:** Garden Studio. Misma app que `base-v1`, con el Kotlin reescrito para principiantes en `vista/`, `vistamodelo/` y `modelo/` (más `MainActivity.kt`). Los XML no cambian.
-- **Etapa:** reescritura terminada (tareas 65 a 85). Datos en memoria: se pierden al cerrar la app. Sin Room ni KSP (tarea 66).
+- **Etapa:** persistencia con Firebase (tareas 86 a 92), terminada. Clientes (tarea 86), Jardines, Catálogo e Inventario (tarea 87), Agenda, Registro de visitas, Pedidos, Pagos y Contratos (tarea 88), Valoración y Portafolio (tarea 89) y Usuarios (tarea 90) se guardan en Cloud Firestore; las cuentas y la sesión, en Firebase Authentication (tarea 92), y las reglas de seguridad están publicadas. Después, la tarea 93 agregó crear cuenta de Cliente desde el Login. Ya no queda nada en memoria. Sin Room ni KSP (tarea 66).
 - **Prueba:** la usuaria probó la rama en el emulador y funciona (14/11/2026). La tarea 84 (Perfil del cliente) también se probó en el emulador con `maria`.
-- **Git:** las tareas 65 a 83 están en el commit `f118a89` (05/11/2026) y las 84 y 85 en `c6a8b3c` (14/11/2026). Todo está publicado en `origin/ligero`.
+- **Git:** las tareas 65 a 83 están en el commit `f118a89` (05/11/2026) y las 84 y 85 en `c6a8b3c` (14/11/2026). Eso está publicado en `origin/ligero`; las tareas 86 a 93 no tienen commit.
 - **Cómo hacer un módulo:** ver "Patrón de pantalla" en `CLAUDE.md`; el ejemplo es `cliente/` en las tres carpetas.
 
 ### Verificación actual
@@ -25,7 +25,7 @@ Punto de entrega para quien siga el proyecto. Las reglas completas están en `ap
 ### Lo que falta (en orden)
 1. ~~Probar la tarea 84 en el emulador~~: hecho, Mi perfil se ve completo con `maria`.
 2. ~~Commit y push de `ligero`~~: hecho (`c6a8b3c`, 14/11/2026).
-3. **Siguiente etapa: persistencia.** Se define en su propia tarea (qué se guarda y con qué, porque Room se quitó en la tarea 66).
+3. **Persistencia con Firebase:** tareas 86 (base y Clientes), 87 (Jardines, Catálogo e Inventario), 88 (Agenda, Registro, Pedidos, Pagos y Contratos), 89 (Valoración y Portafolio), 90 (Usuarios y Login), 91 (cierre) y 92 (Firebase Authentication y reglas) hechas. La etapa de persistencia está terminada.
 
 ## Resumen de la rama base (23/10/2026, histórico)
 
@@ -1837,3 +1837,281 @@ La documentación ya cuenta el estado real: se quitó el límite de líneas por 
 - **Fecha de la prueba:** se anota el 14/11/2026, el día en que la usuaria la reportó.
 - **Notas de la rama base (tareas 64 y anteriores):** también dicen "No se hizo commit" aunque sí lo tienen. No se corrigen porque son historia de la base.
 - **Casillas del manual:** no se marcaron; el manual queda para repetir la prueba.
+
+# Estado de la tarea 86: Persistencia con Firebase, base y piloto Clientes (rama `ligero`)
+
+## Resultado
+Firebase está en Gradle y los clientes se guardan en Cloud Firestore (proyecto `garden-studio-347d6`). Compila (`:app:assembleDebug`) y se probó en el emulador (Pixel_6a): los datos siguen después de cerrar la app, el alta funciona sin internet y se sube al volver la conexión. Los demás módulos siguen en memoria hasta sus tareas (87 a 90). No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew :app:assembleDebug`, código de salida 0 |
+| `google-services.json` del paquete correcto | OK | `app/google-services.json`: `package_name` = `com.example.triplejardines7` |
+| Sin `Long` ni `Double` (ni `getLong`/`getDouble`) | OK | grep del `CLAUDE.md` en `.kt` y `.xml`: 0 |
+| Firebase solo en `modelo/` | OK | grep `com.google.firebase` fuera de `modelo/`: 0 |
+| Sin `suspend`, `Flow` ni `await` en `modelo/` y `vistamodelo/` | OK | grep: 0 |
+| Capas | OK | grep de `import ...vista.` en `vistamodelo/` y `modelo/`: 0 |
+| XML sin cambios | OK | no se tocó ningún XML |
+| Datos de ejemplo la primera vez | OK | Firestore (REST) antes: `{}`; después de abrir Clientes: documentos `1`, `2` y `3`, con `id` entero, textos y listas de correos y teléfonos dentro |
+| Lista de clientes | OK | emulador: Ana Gómez Ruiz, Juan Pérez y María López Hernández, en orden alfabético |
+| Alta de cliente | OK | emulador: Pedro Ramos aparece en su lugar alfabético; Firestore: documento `4` con teléfono id 4 y correo id 2 |
+| Los datos siguen al cerrar la app | OK | emulador: `am force-stop`, abrir, entrar como `admin` → Clientes sigue mostrando a Pedro Ramos |
+| Detalle del cliente | OK | emulador: nombre, teléfono, correo, dirección, "Sin contratos activos" y adeudo $0.00 |
+| Alta sin internet | OK | modo avión: Rosa Diaz aparece al instante y Firestore responde 404 para el documento `5`; sin modo avión, el documento `5` llega en unos segundos |
+| Perfil del cliente | OK | emulador: `maria` → Mi perfil completo; también abriendo la app desde cero y entrando enseguida |
+| Sin cierres de la app | OK | `adb logcat -b crash`: nada de `com.example.triplejardines7` |
+
+## Archivos
+- **Creados:** `modelo/comun/LecturaFirestore.kt` (`entero()` y `listaDeMapas()`), `tareas/86-persistencia-firebase.md`. **Agregado por la usuaria:** `app/google-services.json`.
+- **Modificados:** `gradle/libs.versions.toml` (Firebase BoM 35.2.0, `firebase-firestore`, plugin `com.google.gms.google-services` 4.6.0), `build.gradle.kts`, `app/build.gradle.kts`, `modelo/cliente/ClienteRepository.kt` (Firestore), `vistamodelo/cliente/ClienteViewModel.kt`, `ClienteDetalleViewModel.kt` y `PerfilClienteViewModel.kt` (carga asíncrona), `CLAUDE.md`, `tareas/estados.md`.
+
+## Desviaciones / notas
+- **`ClienteViewModel` sí se tocó:** sin el cambio, la lista no mostraba nada mientras llegaban los datos. Ahora empieza en "cargando" y pasa a "error" si Firestore no deja leer.
+- **Detalle y perfil:** buscan el cliente dentro de la lista (`switchMap` y `addSource`), así aparecen aunque Firestore entregue los datos después de abrir la pantalla. El indicador de carga del XML ahora se ve mientras esperan.
+- **Versiones:** BoM 35.2.0 y plugin 4.6.0 son los más recientes según las notas de versión de Firebase (BoM del 11/11/2026); compilan con AGP 9.2.1.
+- **Datos de prueba borrados:** Pedro Ramos (4) y Rosa Diaz (5) se borraron de Firestore al terminar; quedan solo los 3 clientes de ejemplo.
+- **Emulador:** en la primera vuelta Android mostró "Process system isn't responding" (el emulador llevaba más de 5 horas encendido). Después de reiniciarlo, todo funcionó; el aviso no venía de la app.
+- **Pendiente para las tareas 87 a 90:** `EstadoCuentaViewModel`, `PortafolioClienteViewModel`, `JardinDetalleViewModel`, `PagoFormViewModel`, `PedidoDetalleViewModel` y `RegistroVisitaViewModel` buscan el cliente una sola vez. Funcionan porque se llega a ellos después de que los clientes cargaron; se pasan a la búsqueda dentro de la lista cuando se pase su módulo.
+
+# Estado de la tarea 87: Firebase en Jardines, Catálogo e Inventario (rama `ligero`)
+
+## Resultado
+Jardines, plantas, insumos y movimientos se guardan en Cloud Firestore con el patrón de la tarea 86. Compila (`:app:assembleDebug`) y se probó en el emulador (Pixel_6a): datos de ejemplo, listas, detalles, altas, entrada y ajuste funcionan, y lo nuevo sigue después de cerrar la app. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew :app:assembleDebug`, código de salida 0; sin avisos de Kotlin en los archivos tocados |
+| Sin `Long` ni `Double` | OK | grep del `CLAUDE.md` en `.kt` y `.xml`: 0 |
+| Firebase solo en `modelo/`; sin `suspend`, `Flow` ni `await` | OK | grep: 0 |
+| Capas | OK | grep de `import ...vista.` en `vistamodelo/` y `modelo/`: 0 |
+| XML sin cambios | OK | `git status app/src/main/res`: sin cambios |
+| Datos de ejemplo la primera vez | OK | Firestore (REST) antes: 0 en las cuatro colecciones; después: `jardines` 3, `plantas` 4, `insumos` 8, `movimientos` 11 |
+| Catálogo | OK | emulador: Bugambilia, Crisantemo (Agotada), Helecho y Lavanda con precio, temporada y disponibilidad; detalle de Bugambilia con la guía completa |
+| Inventario | OK | emulador: 8 insumos; "Stock bajo" en Crisantemo (0), Lavanda (3) y Tierra preparada (6) |
+| Entrada | OK | Lavanda +5 → existencia 8, sin "Stock bajo"; historial: "+5 piezas · Entrada · Laura Castillo" |
+| Ajuste | OK | Tierra preparada contada 4 → existencia 4; Firestore: `insumos/6` existencia 4 y `movimientos/13` AJUSTE −2 con `usuarioId` 5 |
+| Alta de insumo | OK | "Pala redonda" (Herramienta, Pieza, 3, mínimo 1) aparece en la lista; Firestore: 9 insumos y 14 movimientos (su entrada inicial) |
+| Jardines y detalle | OK | emulador: María → Jardín Central y Jardín Norte con su zona; detalle con "Cliente: María López Hernández", 250 m² y descripción |
+| Alta de jardín | OK | "Jardin Prueba" (zona Oriente, 120.5 m²) aparece en la lista; Firestore: `jardines/4` con `superficieCentesimasM2` 12050 |
+| Alta de planta | OK | "Rosal" ($150.00) aparece como "Agotada" (sin insumo ligado); Firestore: 5 plantas |
+| Los datos siguen al cerrar la app | OK | `am force-stop` y volver: Lavanda en 8 y Rosal en el catálogo |
+| Sin cierres ni errores de lectura | OK | `adb logcat -b crash`: nada de la app; `E ...Repository`: 0 |
+
+## Archivos
+- **Creado:** `tareas/87-firebase-jardines-catalogo-inventario.md`.
+- **Modificados:** `modelo/jardin/JardinRepository.kt`, `modelo/planta/PlantaRepository.kt`, `modelo/insumo/InsumoRepository.kt` (Firestore); `vistamodelo/jardin/JardinViewModel.kt`, `JardinDetalleViewModel.kt`, `vistamodelo/planta/PlantaViewModel.kt`, `PlantaDetalleViewModel.kt`, `vistamodelo/insumo/InsumoViewModel.kt`, `HistorialInsumoViewModel.kt`, `MovimientoInsumoViewModel.kt` (carga asíncrona); `CLAUDE.md` (plan), `tareas/estados.md`.
+
+## Desviaciones / notas
+- **Datos de ejemplo del inventario:** se escriben con ids fijos (insumos 1 a 8, movimientos 1 a 11) en dos listas, en vez de la función `cargarEjemplo`; mismas existencias, mínimos y fechas que antes.
+- **Ventana de movimiento:** el insumo ya no queda "como estaba al abrir la ventana": se busca en la lista viva, así que la existencia mostrada siempre es la actual.
+- **Fecha de los movimientos:** se guarda con segundos (`"2026-11-14T22:48:33.610935"`), como la da `LocalDateTime.now()`; se ordena bien como texto.
+- **Datos de prueba borrados:** al terminar se borraron las cuatro colecciones y los datos de la app en el emulador (`pm clear`); la próxima vez que se abra la app escribe los datos de ejemplo con las fechas de ese día. Clientes no se tocó.
+- **Aviso al borrar desde fuera:** si alguien vacía una colección en la consola de Firebase con la app abierta, la app vuelve a escribir sus datos de ejemplo (pasó durante la limpieza). Es lo esperado por la decisión 7; se quita junto con los datos de ejemplo antes de publicar.
+- **Pendiente para las tareas 88 y 89:** `CalificarVisitaViewModel`, `PedidoFormViewModel`, `RegistroVisitaViewModel`, `ReasignarVisitaViewModel` y `VisitaFormViewModel` buscan jardines, plantas o insumos una sola vez. El "todo o nada" de consumir insumos con su visita y de vender plantas con su pedido se completa en la tarea 88.
+
+# Estado de la tarea 88: Firebase en Agenda, Registro de visitas, Pedidos, Pagos y Contratos (rama `ligero`)
+
+## Resultado
+Visitas, registros de visita, pedidos, pagos y contratos se guardan en Cloud Firestore. Las operaciones de varios módulos (finalizar un registro, despachar un pedido, crear un contrato) se guardan en un solo `WriteBatch`. Compila (`:app:assembleDebug`) y se probó en el emulador (Pixel_6a): todas las operaciones llegan a Firestore y siguen después de cerrar la app. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew :app:assembleDebug`, BUILD SUCCESSFUL; `compileDebugKotlin --rerun` sin avisos |
+| Sin `Long` ni `Double` | OK | grep del `CLAUDE.md` en `.kt` y `.xml`: 0 |
+| Firebase solo en `modelo/`; sin `suspend`, `Flow` ni `await` | OK | grep: 0 |
+| Capas | OK | grep de `import ...vista.` en `vistamodelo/` y `modelo/`: 0 |
+| XML sin cambios | OK | `git status app/src/main/res`: sin cambios |
+| Sin estado asignado a mano en Reasignar y Registro | OK | grep `estado.value =` en los dos ViewModels: 0 |
+| Datos de ejemplo | OK | Firestore antes: 0 en las cinco colecciones; después: `visitas` 6, `registros` 1, `pedidos` 3, `pagos` 38, `contratos` 3 |
+| Resumen del día con los datos de ejemplo | OK | Visitas de hoy 1, Jardines pendientes 1, Pagos vencidos 4, Insumos bajos 3, Servicios próximos 3, Actividades pendientes 2 |
+| Agenda | OK | atrasada "Vie 13 nov · 11:00" marcada; cliente, jardinero y zona en cada visita |
+| Reasignar | OK | Jardín Central de hoy: se propone Sofía Herrera (zona Centro); `visitas/1` con `jardineroId` 4 |
+| Registrar visita con insumo | OK | Fertilización, Fertilizante triple 17 × 2: se abre "Calificar servicio"; Firestore: `visitas/1` REALIZADA, `registros/2`, `insumos/7` existencia 13 y `movimientos/12` CONSUMO −2 con `visitaId` 1 |
+| Despachar pedido | OK | pedido #0002: Despachado; `insumos/4` (Helecho) 6, `movimientos/13` VENTA −2 con `pedidoId` 2 y `pagos/39` COMPRA_PLANTAS $240.00 a 7 días |
+| Registrar pago | OK | estado de cuenta de Juan → cargo del pedido #0002 → Guardar: "Pagado el Sáb 14 nov 2026", adeudo de $1,840.00 a $1,600.00; `pagos/39` con `fechaPago` |
+| Crear contrato | OK | Juan, Jardín Sur, Poda, 14 nov 2026 a 14 ene 2027, $500: "Se generarán 3 mensualidades"; Firestore: `contratos/4` y `pagos/40` a `42` con `contratoId` 4 |
+| Cancelar visita | OK | atrasada → confirmación → sale de la agenda; `visitas/6` CANCELADA |
+| Programar visita | OK | Jardín Norte, 15 dic 2026, 09:00, Ana Torres: `visitas/7` PROGRAMADA |
+| Los datos siguen al cerrar la app | OK | `am force-stop` y volver: Resumen del día con 0 visitas de hoy, 0 jardines pendientes y "Pedidos por despachar: 1 · Por calificar: 1"; la visita del 15 dic en la agenda |
+| Sin cierres ni errores de lectura | OK | `adb logcat -b crash`: nada de la app; `E ...Repository`: 0 |
+
+## Archivos
+- **Creado:** `tareas/88-firebase-agenda-registro-pedidos-pagos-contratos.md`.
+- **Modificados:** `modelo/visita/VisitaRepository.kt`, `modelo/registro/RegistroVisitaRepository.kt`, `modelo/pedido/PedidoRepository.kt`, `modelo/pago/PagoRepository.kt`, `modelo/contrato/ContratoRepository.kt` (Firestore); `modelo/insumo/InsumoRepository.kt` (lote en `gastarInsumos` y `venderPlantas`); `vistamodelo/visita/VisitaViewModel.kt`, `ReasignarVisitaViewModel.kt`, `vistamodelo/registro/RegistroVisitaViewModel.kt`, `vistamodelo/pedido/PedidoViewModel.kt`, `PedidoDetalleViewModel.kt`, `vistamodelo/pago/PagoViewModel.kt`, `EstadoCuentaViewModel.kt`, `vistamodelo/contrato/ContratoViewModel.kt`; `CLAUDE.md` (plan y patrón), `tareas/estados.md`.
+
+## Desviaciones / notas
+- **Pagos vencidos 4 (antes 3):** no es un cambio de lógica. Con la fecha de hoy (14/11) ya venció también la mensualidad del contrato 2 del día 5; la tarea 83 se probó antes de esa fecha.
+- **Lote entre repositorios:** cada repositorio actualiza su lista en cuanto anota en el lote, como en las tareas 86 y 87. El orden deja primero lo que puede fallar (existencias de insumos y plantas), igual que en memoria.
+- **`crearCargos` tiene dos formas:** con lote (contratos y pedidos) y sin lote (servicio adicional del formulario de pagos).
+- **Datos de prueba borrados:** al terminar se borraron las nueve colecciones de las tareas 87 y 88 y los datos de la app en el emulador (`pm clear`), con la app detenida. La próxima vez que se abra la app escribe los datos de ejemplo con las fechas de ese día. Clientes no se tocó.
+- **Formularios sin cambios:** `VisitaFormViewModel`, `PedidoFormViewModel`, `PagoFormViewModel` y `ContratoFormViewModel` ya arman sus opciones con los `LiveData` de los repositorios. El jardín, el cliente o el cargo con que se abren se buscan una vez; solo se abren desde pantallas que ya cargaron esos datos.
+- **Pendiente para la tarea 89:** `CalificarVisitaViewModel` busca el jardín una sola vez; la Valoración y el Portafolio siguen en memoria.
+
+# Estado de la tarea 89: Firebase en Valoración y Portafolio (rama `ligero`)
+
+## Resultado
+Las calificaciones (colección `calificaciones`) y los trabajos destacados del portafolio (colección `destacados`) se guardan en Cloud Firestore. Las pantallas de Valoración y Portafolio empiezan en "cargando" y esperan sus datos. Compila (`:app:assembleDebug`) y se probó en el emulador (Pixel_6a): todo llega a Firestore y sigue después de cerrar la app. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew :app:assembleDebug`, sin avisos |
+| Sin `Long` ni `Double` | OK | grep del `CLAUDE.md`: solo el binario `res/drawable/logo.jpg`, como antes |
+| Firebase solo en `modelo/` | OK | grep `google.firebase` fuera de `modelo/`: 0 |
+| XML y Fragments sin cambios | OK | `git status app/src/main/res`: sin cambios; ningún archivo de `vista/` tocado |
+| Sin estado asignado a mano en Valoración y Portafolio | OK | grep `estado.value =` y `MutableLiveData(Estado` en `vistamodelo/calificacion` y `vistamodelo/portafolio`: 0 |
+| Dato de ejemplo | OK | Firestore antes: `calificaciones` 0; después: 1 (visita 5, Ana Torres, 5 estrellas) |
+| Ranking | OK | Ana Torres 1.º con 5.0; los otros tres "Sin calificaciones" sin posición; "Por calificar (0)" |
+| Historial del jardinero | OK | Ana Torres: 5.0, 1 calificación, 1 visita realizada, "Mié 11 nov 2026 · Jardín Norte · Muy puntual y dejó todo limpio" |
+| Registrar visita con foto y calificar | OK | Jardín Central, Poda, foto de antes: se abre "Calificar servicio" con la visita; sin estrellas sale "Elige de 1 a 5 estrellas"; con 4 estrellas y "Buen trabajo" se cierra sin error. Firestore: `calificaciones/2` con `jardineroId` 1, `estrellas` 4, `usuarioId` 5 (admin) |
+| La calificación nueva se refleja | OK | Ranking: Carlos Ramírez 2.º con 4.0; su historial: "Sáb 14 nov 2026 · Jardín Central · Buen trabajo" |
+| Por calificar | OK | Jardín Sur registrada y "Omitir": "Por calificar (1)" y la lista muestra la visita con cliente y jardinero |
+| Portafolio y destacar | OK | El trabajo de Jardín Central con su foto; "Destacar" → "Destacado" y "Quitar destacado"; Firestore: `destacados/2`; "Solo destacados" lo muestra. "Quitar destacado" → `destacados` vacío |
+| Mi jardín (cliente `maria`) | OK | Jardín Central con el trabajo de Poda; Jardín Norte: "Este jardín todavía no tiene trabajos con fotos"; "Calificar servicios": "No hay visitas por calificar" |
+| Los datos siguen al cerrar la app | OK | `am force-stop` y volver: el trabajo sigue destacado; Ranking con 5.0 y 4.0 y "Por calificar (1)" |
+| Sin cierres ni errores de lectura | OK | `logcat`: sin `FATAL EXCEPTION` ni `E ...Repository` |
+
+## Archivos
+- **Creado:** `tareas/89-firebase-valoracion-portafolio.md`.
+- **Modificados:** `modelo/calificacion/CalificacionRepository.kt`, `modelo/portafolio/PortafolioRepository.kt` (Firestore); `vistamodelo/calificacion/CalificacionViewModel.kt`, `PorCalificarViewModel.kt`, `vistamodelo/portafolio/PortafolioViewModel.kt` (estado que empieza en `CARGANDO`); `vistamodelo/calificacion/HistorialJardineroViewModel.kt`, `vistamodelo/portafolio/PortafolioClienteViewModel.kt` (un solo resultado en un `MediatorLiveData` y el estado sale de él); `vistamodelo/calificacion/CalificarVisitaViewModel.kt` (se arma una sola vez); `CLAUDE.md` (plan y patrón), `tareas/estados.md`.
+
+## Desviaciones / notas
+- **Destacados vacíos:** no tienen datos de ejemplo y lo normal es que no haya ninguno, así que la lista vacía se acepta también desde la caché. Si en el servidor hubiera destacados que el teléfono aún no tiene, aparecen un momento después.
+- **Error de lectura del portafolio:** `PortafolioRepository.errorAlCargar` avisa si no se pueden leer los destacados. Los registros y las visitas avisan en sus propias pantallas.
+- **Clases nuevas:** `HistorialJardinero` y `PortafolioDelCliente` (en sus ViewModels), como `EstadoCuenta`, para sacar el estado de un solo resultado.
+- **Usuarios y jardineros** siguen en memoria (tarea 90). El Dashboard ya esperaba a las calificaciones y no se tocó.
+- **Prueba:** el espacio de "Buen trabajo" se ve en la app; la consulta REST lo quitó al limpiar los espacios de la salida.
+- **Datos de prueba borrados:** al terminar se vaciaron en Firestore todas las colecciones menos `clientes` y se borraron los datos de la app en el emulador (`pm clear`), con la app detenida. También se borró la imagen de prueba de la galería. La próxima vez que se abra la app escribe los datos de ejemplo con las fechas de ese día.
+
+# Estado de la tarea 90: Firebase en Usuarios y Login (rama `ligero`)
+
+## Resultado
+Los usuarios se guardan en Cloud Firestore (colección `usuarios`), solo con el hash y la sal de su contraseña. El Login muestra el indicador y desactiva "Iniciar Sesión" hasta que llegan los usuarios. La sesión sigue en memoria. Compila (`:app:assembleDebug`) y se probó en el emulador (Pixel_6a). No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew :app:assembleDebug`, sin avisos |
+| Sin `Long` ni `Double` | OK | grep del `CLAUDE.md`: solo el binario `res/drawable/logo.jpg`, como antes |
+| Firebase solo en `modelo/` | OK | grep `google.firebase` fuera de `modelo/`: 0 |
+| XML y Fragments sin cambios | OK | `git status` de `res/` y `vista/`: sin cambios |
+| Solo la sesión en memoria | OK | el único repositorio sin `FirebaseFirestore` es `modelo/auth/AuthRepository.kt` |
+| Datos de ejemplo sin contraseñas | OK | Firestore antes: `usuarios` 0; después: 7. `usuarios/5` (admin): `contrasenaHash` de 64 caracteres hexadecimales, `sal` en Base64, `rol` ADMINISTRADOR; ningún campo con la contraseña |
+| Login por rol | OK | `admin` → Menú principal "Administrador"; `carlos` → Menú "Jardinero" con sus tarjetas; `maria` → Mi perfil |
+| Contraseña mala | OK | `admin` / `malamala`: "Usuario o contraseña incorrectos" |
+| Login esperando a los usuarios | OK | `pm clear` y sin red: indicador visible y "Iniciar Sesión" desactivado; al encender la red el indicador se va y el botón se activa solo |
+| Lista de usuarios | OK | los 7 usuarios por nombre, con rol, zona o cliente ligado |
+| Crear usuario | OK | Pedro Salas, `pedro`, Jardinero, zona Norte: aparece en la lista; Firestore: `usuarios/8` sin el texto `pedro123` |
+| Jardinero nuevo en otras pantallas | OK | Ranking: "Pedro Salas", sin calificaciones |
+| Los datos siguen al cerrar la app | OK | `am force-stop` y entrar con `pedro` / `pedro123`: "Hola, Pedro Salas · Jardinero" |
+| Sin cierres ni errores de lectura | OK | `logcat`: sin `FATAL EXCEPTION` ni `E ...Repository` |
+
+## Archivos
+- **Creado:** `tareas/90-firebase-usuarios-login.md`.
+- **Modificados:** `modelo/usuario/UsuarioRepository.kt` (Firestore), `modelo/auth/AuthRepository.kt` (comentario), `vistamodelo/auth/LoginViewModel.kt` (`isLoading` mientras llegan los usuarios), `vistamodelo/usuario/UsuarioViewModel.kt` (estado que empieza en `CARGANDO`); `CLAUDE.md` (plan y patrón), `tareas/estados.md`.
+
+## Desviaciones / notas
+- **Las demás pantallas no se tocaron:** todas se abren después del Login, que ya esperó a los usuarios. El repositorio es único y sigue escuchando su colección.
+- **Si Firestore no deja leer los usuarios**, el Login quita el indicador y cualquier intento da "Usuario o contraseña incorrectos". No hay un texto propio para ese caso; agregarlo pediría tocar `strings.xml`.
+- **Primera vez sin internet:** con la caché vacía el Login espera a la red, igual que las demás colecciones.
+- **Seguridad:** con las reglas en modo de prueba, quien tenga la clave del proyecto puede leer los hash y las sales. Se cierra en la tarea 91.
+- **Datos de prueba borrados:** al terminar se vaciaron en Firestore todas las colecciones menos `clientes` (también `usuarios`) y se borraron los datos de la app en el emulador, con la app detenida. La próxima vez que se abra, la app escribe los usuarios de ejemplo con sales nuevas y las mismas contraseñas.
+
+# Estado de la tarea 91: Cierre de la persistencia con Firebase (rama `ligero`)
+
+## Resultado
+Se probó la app con los datos guardados: siguen al cerrar la app, funcionan sin internet y un cambio hecho desde "otro teléfono" aparece solo. El manual de pruebas quedó al día. Las reglas que escribió esta tarea no se publicaron: antes de hacerlo, la usuaria decidió usar Firebase Authentication y las reglas publicadas son las de la tarea 92. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila; sin cambios de Kotlin ni de XML en esta tarea | OK | `./gradlew :app:assembleDebug`; solo `firestore.rules` y documentos |
+| Otro teléfono | OK | `clientes/4` escrito por REST con la lista de Clientes abierta: "Pedro Otro Telefono" apareció sin reiniciar |
+| Sin internet: entrar | OK | wifi y datos apagados, `am force-stop` y `admin` / `CONTRASEÑA_EJEMPLO`: Menú principal (usuarios de la caché; con las reglas de la tarea 90) |
+| Sin internet: guardar | OK | Agenda → cancelar la visita atrasada: sale de la lista y sigue así tras cerrar la app sin red; Firestore aún `PROGRAMADA` |
+| Al volver la red | OK | `visitas/6` pasó a `CANCELADA` en menos de 5 s |
+| Sin cierres ni errores | OK | `logcat`: sin `FATAL EXCEPTION` ni `E ...Repository` |
+| Manual | OK | `tareas/manual-de-pruebas-ligero.md`: datos que siguen, cómo volver a los de ejemplo, G7 sin internet, G8 dos teléfonos, "cargando" visible; total 154 puntos |
+
+## Archivos
+- **Creados:** `tareas/91-firebase-cierre.md`, `firestore.rules` (raíz del repo; reescrito en la tarea 92).
+- **Modificados:** `tareas/manual-de-pruebas-ligero.md`, `tareas/estados.md`.
+
+## Desviaciones / notas
+- **Reglas sin publicar:** sin Firebase Authentication solo podían revisar la forma de los datos, no quién los escribe. La usuaria eligió cambiar la decisión 3 (tarea 92).
+- **Datos de prueba borrados** al terminar, con las reglas todavía abiertas.
+
+# Estado de la tarea 92: Firebase Authentication (rama `ligero`)
+
+## Resultado
+Las cuentas y la sesión están en Firebase Authentication, y las reglas de Firestore publicadas piden sesión: sin cuenta de la app no se lee ni se escribe nada, y solo el Administrador crea usuarios. La contraseña ya no está en la app ni en Firestore. La sesión se recuerda al cerrar la app. Compila y se probó en el emulador (Pixel_6a) con las reglas publicadas. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew :app:assembleDebug` |
+| Sin `Long` ni `Double` | OK | grep del `CLAUDE.md`: solo el binario `logo.jpg` |
+| Firebase solo en `modelo/`; XML y Fragments sin cambios | OK | grep `google.firebase` fuera de `modelo/`: 0; `git status` de `res/` y `vista/`: sin cambios |
+| Sin hash ni sal | OK | grep `contrasenaHash`, `.sal`, `Contrasena.` en `java/` y en `firestore.rules`: 0; `Contrasena.kt` borrado |
+| Cuentas de ejemplo | OK | 7 cuentas en Authentication y `usuarios/<uid>` con id 1 a 7, sin contraseña (acentos corregidos con Node) |
+| Contraseña mala | OK | `admin` / `malamala`: `Usuario o contraseña incorrectos` |
+| Entrar por rol | OK | `admin` → Menú "Administrador"; `carlos` → Menú "Jardinero"; `maria` → Mi perfil; `pedro` (nuevo) → Menú "Vendedor" |
+| Sesión recordada | OK | `am force-stop` y abrir: Menú "Hola, Laura Castillo" sin Login, también sin internet |
+| Crear usuario | OK | Pedro Salas, `pedro`, Vendedor: `usuarios/<uid>` con id 8; el Administrador sigue en su sesión. Probado antes y después de publicar las reglas |
+| Cerrar sesión y entrar con otro | OK | Después de cerrar sesión, Clientes y el Resumen del día cargan con el usuario nuevo (repositorios nuevos) |
+| Cerrar sesión sin errores | OK | Al principio cada repositorio viejo dejaba un `PERMISSION_DENIED`; con `escuchasAbiertas` se quitan antes: `E ...Repository` al cerrar sesión: 0 |
+| Reglas publicadas, desde fuera (13 pruebas) | OK | Negado (403): leer sin sesión (clientes y usuarios); cuenta nueva sin documento: leer o crearse como Administrador; Carlos: crear usuario, cambiar su rol, cambiar o borrar un cliente, campo de más, id que no coincide, colección desconocida, 9 estrellas. Permitido (200): Carlos lee clientes |
+| Datos de ejemplo con las reglas | OK | Con las colecciones vacías, `admin` entra y abre el Resumen del día, Contratos y Reportes: `jardines` 3, `plantas` 4, `insumos` 8, `movimientos` 11, `visitas` 6, `registros` 1, `pedidos` 3, `pagos` 38 (un solo lote), `contratos` 3, `calificaciones` 1 |
+| Cambiar un documento con las reglas | OK | Agenda → cancelar la visita atrasada: `visitas/6` `CANCELADA` |
+| Pantallas que esperan a los jardineros | OK | Reasignar muestra el jardinero actual; Historial de Ana Torres completo. Calificar no se volvió a probar en el emulador (pide registrar otra visita) |
+| Sin cierres | OK | `logcat`: sin `FATAL EXCEPTION` |
+
+## Archivos
+- **Creados:** `tareas/92-firebase-authentication.md`, `tareas/92-cuentas-ejemplo.js`.
+- **Borrado:** `modelo/comun/Contrasena.kt`.
+- **Modificados:** `gradle/libs.versions.toml`, `app/build.gradle.kts` (`firebase-auth`); `modelo/AppModule.kt` (repositorios de datos por sesión), `modelo/auth/AuthRepository.kt`, `modelo/usuario/Usuario.kt`, `UsuarioRepository.kt`, `ValidacionUsuario.kt`, `modelo/comun/LecturaFirestore.kt` y los 12 repositorios con escucha (`escuchasAbiertas`); `vistamodelo/auth/LoginViewModel.kt`, `vistamodelo/usuario/UsuarioFormViewModel.kt`, `vistamodelo/visita/ReasignarVisitaViewModel.kt`, `vistamodelo/calificacion/CalificarVisitaViewModel.kt`, `HistorialJardineroViewModel.kt`; `firestore.rules`, `CLAUDE.md`, `tareas/91-firebase-cierre.md`, `tareas/manual-de-pruebas-ligero.md`, `tareas/estados.md`.
+
+## Desviaciones / notas
+- **`firebase-auth` fijo en 24.0.1** (`strictly`): la 25.0.0 del BoM se compiló con Kotlin 2.4 y AGP 9.2 trae Kotlin 2.2. Al subir AGP se puede quitar el `strictly`.
+- **`MenuViewModel` y `PerfilClienteViewModel` no cambiaron:** `cerrarSesion()` hace lo mismo desde fuera.
+- **Sin internet no se inicia sesión** con otro usuario: Firebase revisa la contraseña en el servidor. El mensaje es el de siempre (no hay texto propio sin tocar `strings.xml`).
+- **Lo que las reglas aún permiten:** cualquier usuario con sesión, también el Cliente, lee todo y escribe en los módulos (la app oculta lo que no le toca). Endurecerlo por rol fue la opción no elegida de la pregunta C.
+- **Datos que quedaron en Firestore:** los datos de ejemplo del 15/11, la visita 6 cancelada y el usuario de prueba Pedro Salas (`pedro` / `pedro123`, Vendedor, con su cuenta). Las reglas no dejan borrarlos desde fuera; se borran en la consola.
+
+# Estado de la tarea 93: Crear cuenta desde el Login (rama `ligero`)
+
+## Resultado
+En el Login hay un botón **¿No tienes cuenta? Crear cuenta** que abre una pantalla nueva. Quien se registra siempre es Cliente: se crean su cliente nuevo y su usuario ligado en un solo lote, y entra directo a Mi perfil. Las reglas publicadas por la usuaria solo permiten eso. Compila y se probó en el emulador (Pixel_6a) con las reglas publicadas. No se hizo commit.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew :app:assembleDebug` |
+| Sin `Long` ni `Double` | OK | grep del `CLAUDE.md`: solo el binario `logo.jpg` |
+| Firebase solo en `modelo/` | OK | grep `firebase` fuera de `modelo/`: 0 |
+| Botón y pantalla | OK | Login: `btnCrearCuenta` debajo de "¿Olvidaste tu contraseña?"; abre "Crear cuenta" con sus 7 campos |
+| Campos vacíos | OK | `Campo obligatorio` en los 6 campos con `*`, no en Apellido materno |
+| Formato | OK | `123`: `El teléfono debe tener 10 dígitos`; `Ro`: formato de usuario; `abc`: `Mínimo 6 caracteres` |
+| Usuario repetido | OK | `carlos`: `Ese usuario ya existe` (lo detecta Authentication) |
+| Sin internet | OK | Modo avión: `No se pudo crear la cuenta. Revisa tu conexión`; `luis.mora` no quedó en Authentication |
+| Si falla después de crear la cuenta, se borra | OK | Con las reglas anteriores: `PERMISSION_DENIED` al leer los ids, la cuenta `rosa.diaz` se borró y no se escribió nada (3 clientes, 8 usuarios) |
+| Crear cuenta | OK | Rosa Diaz, `rosa.diaz`: abre Mi perfil con su nombre, teléfono y dirección. Firestore: `clientes/4` (teléfono id 4) y `usuarios/<uid>` con id 9, `CLIENTE`, `clienteId` 4, `zona` null |
+| Cerrar sesión y entrar con la cuenta nueva | OK | `rosa.diaz` / `nueva123` → Mi perfil "Rosa Diaz" |
+| El Administrador la ve | OK | Clientes: "Rosa Diaz"; Usuarios: "Rosa Diaz", Cliente |
+| Reglas desde fuera (10 pruebas, cuenta nueva de Authentication) | OK | Permitido: leer clientes y usuarios. Negado: leer pagos; registrarse como Administrador; ligarse al cliente 1 (María); crear un cliente sin su usuario; otro nombre de usuario que el de su correo; el documento de otra cuenta; con zona; Rosa (Cliente) crea un Vendedor. La cuenta de prueba se borró; nada escrito (4 clientes, 9 usuarios) |
+| Sin errores | OK | `logcat`: sin `FATAL EXCEPTION` ni `PERMISSION_DENIED` de repositorios al crear la cuenta, cerrar sesión y entrar |
+
+## Archivos
+- **Creados:** `tareas/93-crear-cuenta-en-login.md`, `res/layout/fragment_crear_cuenta.xml`, `vista/auth/CrearCuentaFragment.kt`, `vistamodelo/auth/CrearCuentaViewModel.kt`.
+- **Modificados:** `res/layout/fragment_login.xml` (botón), `res/navigation/nav_graph.xml` (pantalla y `action_login_to_crear_cuenta`), `res/values/strings.xml` (6 textos), `vista/auth/LoginFragment.kt`, `modelo/auth/AuthRepository.kt` (`crearCuenta`), `modelo/cliente/ClienteRepository.kt` (`clienteConIds`, `clienteADocumento`, `clienteDesdeDocumento` fuera de la clase), `modelo/usuario/UsuarioRepository.kt` (`usuarioADocumento` fuera de la clase), `firestore.rules`, `CLAUDE.md`, `tareas/manual-de-pruebas-ligero.md` (L10 a L13; total 158), `tareas/estados.md`.
+
+## Desviaciones / notas
+- **XML:** excepción aprobada con el pedido (botón y pantalla nueva); anotada en `CLAUDE.md`.
+- **Validación:** se reusan `DatosCliente` y `DatosUsuario`; del usuario solo cuentan el nombre de usuario y la contraseña (el nombre lo revisa el cliente y el cliente ligado se crea al guardar).
+- **Las pruebas de reglas negadas no tienen control positivo desde fuera** (escribiría datos que las reglas no dejan borrar). El camino permitido lo probó la app con los mismos campos.
+- **Lo que esto abre:** cualquiera con la app puede crearse una cuenta de Cliente y, por la decisión C de la tarea 92, leer todos los módulos. Leer solo lo suyo pide otra tarea.
+- **Cuenta huérfana:** si la app se cierra justo entre crear la cuenta y guardar el lote, la cuenta queda en Authentication sin documento (no entra, pero su nombre de usuario queda ocupado); se borra en la consola.
+- **Datos de prueba que quedaron:** Rosa Diaz (`rosa.diaz` / `nueva123`, `clientes/4` y su usuario). Se borran en la consola si no se quieren.

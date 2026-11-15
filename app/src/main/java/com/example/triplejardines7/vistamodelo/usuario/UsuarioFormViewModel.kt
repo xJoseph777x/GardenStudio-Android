@@ -35,8 +35,9 @@ class UsuarioFormViewModel : ViewModel() {
     val contrasena = MutableLiveData("")
     val zona = MutableLiveData("")
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
-    val isSaving: LiveData<Boolean> = MutableLiveData(false)
+    // "Guardando" mientras Firebase Authentication crea la cuenta (pide internet).
+    private val _isSaving = MutableLiveData(false)
+    val isSaving: LiveData<Boolean> get() = _isSaving
 
     private val _rol = MutableLiveData<Rol?>(null)
     val rol: LiveData<Rol?> get() = _rol
@@ -75,21 +76,22 @@ class UsuarioFormViewModel : ViewModel() {
     }
 
     fun guardar() {
+        if (_isSaving.value == true) return
         val datos = leerDatos()
         val erroresEncontrados = datos.validar()
         _errores.value = erroresEncontrados
         _errorAlGuardar.value = null
         if (erroresEncontrados.isNotEmpty()) return
 
-        try {
-            repositorio.agregarUsuario(datos.aUsuario())
-            _guardado.value = Event(Unit)
-        } catch (e: NombreUsuarioRepetidoException) {
-            _errorAlGuardar.value = ErrorAlGuardarUsuario.USUARIO_REPETIDO
-        } catch (e: ClienteConCuentaException) {
-            _errorAlGuardar.value = ErrorAlGuardarUsuario.CLIENTE_CON_CUENTA
-        } catch (e: Exception) {
-            _errorInesperado.value = Event(Unit)
+        _isSaving.value = true
+        repositorio.agregarUsuario(datos.aUsuario(), datos.contrasena) { error ->
+            _isSaving.value = false
+            when (error) {
+                null -> _guardado.value = Event(Unit)
+                is NombreUsuarioRepetidoException -> _errorAlGuardar.value = ErrorAlGuardarUsuario.USUARIO_REPETIDO
+                is ClienteConCuentaException -> _errorAlGuardar.value = ErrorAlGuardarUsuario.CLIENTE_CON_CUENTA
+                else -> _errorInesperado.value = Event(Unit)
+            }
         }
     }
 
