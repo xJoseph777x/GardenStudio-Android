@@ -8,7 +8,7 @@ Punto de entrega para quien siga el proyecto. Las reglas completas están en `ap
 - **App:** Garden Studio. Misma app que `base-v1`, con el Kotlin reescrito para principiantes en `vista/`, `vistamodelo/` y `modelo/` (más `MainActivity.kt`). Los XML no cambian.
 - **Etapa:** persistencia con Firebase (tareas 86 a 92), terminada. Clientes (tarea 86), Jardines, Catálogo e Inventario (tarea 87), Agenda, Registro de visitas, Pedidos, Pagos y Contratos (tarea 88), Valoración y Portafolio (tarea 89) y Usuarios (tarea 90) se guardan en Cloud Firestore; las cuentas y la sesión, en Firebase Authentication (tarea 92), y las reglas de seguridad están publicadas. Después, la tarea 93 agregó crear cuenta de Cliente desde el Login. Ya no queda nada en memoria. Sin Room ni KSP (tarea 66).
 - **Prueba:** la usuaria probó la rama en el emulador y funciona (14/11/2026). La tarea 84 (Perfil del cliente) también se probó en el emulador con `maria`.
-- **Git:** las tareas 65 a 83 están en el commit `f118a89` (05/11/2026) y las 84 y 85 en `c6a8b3c` (14/11/2026). Eso está publicado en `origin/ligero`; las tareas 86 a 93 no tienen commit.
+- **Git:** las tareas 65 a 83 están en el commit `f118a89` (05/11/2026) y las 84 y 85 en `c6a8b3c` (14/11/2026). Eso está publicado en `origin/ligero`; las tareas 86 a 93, en `4dcb0c7` (15/11/2026).
 - **Cómo hacer un módulo:** ver "Patrón de pantalla" en `CLAUDE.md`; el ejemplo es `cliente/` en las tres carpetas.
 
 ### Verificación actual
