@@ -34,7 +34,9 @@ class PerfilClienteViewModel : ViewModel() {
             if (usuario == null) _sinSesion.value = Event(Unit) else mostrarCliente(usuario.clienteId)
         }
     }
-    private val estado = MutableLiveData(Estado.CARGANDO)
+    // El estado sale del cliente: así la pantalla lo recibe en la misma suscripción que el cliente.
+    private val estado: LiveData<Estado> =
+        cliente.map { if (it == null) Estado.ERROR else Estado.CON_DATOS }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasCliente: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
@@ -60,8 +62,6 @@ class PerfilClienteViewModel : ViewModel() {
     }
 
     private fun mostrarCliente(clienteId: Int?) {
-        val encontrado = clienteId?.let { clienteRepositorio.buscarCliente(it) }
-        cliente.value = encontrado
-        estado.value = if (encontrado == null) Estado.ERROR else Estado.CON_DATOS
+        cliente.value = clienteId?.let { clienteRepositorio.buscarCliente(it) }
     }
 }

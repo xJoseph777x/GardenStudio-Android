@@ -2,7 +2,7 @@
 
 Sirve para comprobar, pantalla por pantalla, que la versión **ligera** hace lo mismo que la versión **base**. Cada punto tiene una casilla `[ ]`: márcala cuando la ligera se vea y se comporte como dice el texto **y** como la base.
 
-> Todo el código de la rama `ligero` está sin probar en emulador. Este manual es esa prueba.
+> La usuaria probó la rama `ligero` en el emulador y funciona (14/11/2026). Este manual sirve para repetir la prueba después de cada cambio.
 
 ---
 

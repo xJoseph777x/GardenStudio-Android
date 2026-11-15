@@ -39,7 +39,7 @@ java/com/example/triplejardines7/
 
 ## Código simple para principiantes
 - **El código se explica solo:** nombres claros en español para clases, funciones y variables. Pocos comentarios: solo uno corto cuando haga falta explicar el *por qué* de algo que el código no puede decir. Nada de bloques largos ni documentación en cada función.
-- **Funciones cortas:** una sola idea por función; si pasa de unas 20 líneas, se parte. Evitar anidar más de dos niveles de `if` o `for`.
+- **Funciones cortas:** una sola idea por función. Evitar anidar más de dos niveles de `if` o `for`. Ya no hay límite de líneas (tarea 85).
 - **Kotlin básico:** `data class`, `enum class`, `if`, `when`, `for`, `listOf`, `mutableListOf`, `map` y `filter` sencillos. Evitar lo avanzado salvo que sea imprescindible para que la pantalla se vea igual: genéricos propios, `inline`, delegados complicados, cadenas largas de lambdas, operadores de `Flow` combinados.
 - **Todas las pantallas se escriben igual:** el mismo orden en el Fragment, el mismo patrón de estado en el ViewModel y la misma forma en el repositorio. Quien entienda una, entiende todas.
 - **Menos clases:** no se crea una clase, interfaz o archivo que un prototipo no necesite. Una interfaz solo si hay dos implementaciones. No se crean ayudantes de un solo uso.
@@ -73,7 +73,8 @@ Modelo a seguir en cada módulo. Ejemplo completo: `cliente/` en las tres carpet
 3. **Operación:** Agenda, Registro de visitas, Pedidos, Pagos y Contratos.
 4. **Derivados:** Valoración, Portafolio, Reportes, Dashboard.
 5. **Usuarios y roles:** Login, sesión, menú por rol (tarea 81).
-6. **Cierre:** borrar lo viejo, `grep` de tipos prohibidos y compilar. Lo escrito (tareas 68 a 81) falta probarlo en el emulador.
+6. **Cierre:** borrar lo viejo, `grep` de tipos prohibidos y compilar (tareas 82 a 85). La usuaria lo probó en el emulador y funciona (14/11/2026).
+7. **Siguiente etapa:** persistencia (se define en su propia tarea).
 
 ## Reglas de trabajo
 - Cada cambio tiene su tarea en `app/src/main/tareas/`. Hacer solo lo que indica la tarea.
@@ -91,6 +92,8 @@ Todas aprobadas por la usuaria, igual que el mapa de carpetas:
 | Room y KSP | Quitados de Gradle en la tarea 66 |
 | Repositorios | Una clase por módulo, sin interfaz. Datos con `LiveData` y sin `Mutex`; las pantallas se actualizan al volver a ellas. La interfaz y la clase `InMemory` de cada módulo se fusionan cuando se reescribe ese módulo, no al mover los archivos |
 | Prioridad de reglas | Se cambió el punto 2 (antes "lógica v1 en memoria") por "mismo comportamiento que la rama base" |
+| Funciones cortas (14/11/2026) | Se quita el límite de unas 20 líneas: con la reducción de la reescritura se da por cumplida. Las funciones largas que quedan no se parten |
+| Prueba en el emulador (14/11/2026) | La usuaria probó la rama en el emulador y funciona. Lo que se cambie después se prueba en su tarea |
 
 ## Referencia del dominio
 Resumen de `Proyecto_Jardineria_Referencia.md`. Ante cualquier duda, ese archivo manda sobre este.
