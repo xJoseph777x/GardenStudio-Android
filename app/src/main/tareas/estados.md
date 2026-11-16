@@ -2154,3 +2154,6 @@ Con las reglas publicadas por la usuaria, un Cliente solo lee su cliente, sus ja
 - **Orden al publicar:** con la app nueva y las reglas anteriores, el personal no podía crear clientes ni usuarios (las reglas viejas no conocían `contadores`). Ya no aplica: las reglas están publicadas y los contadores, escritos.
 - **Si se vuelven a crear las cuentas de ejemplo** con `tareas/92-cuentas-ejemplo.js`, el script ya escribe `contadores/usuarios`; `contadores/clientes` lo escribe la app junto con los clientes de ejemplo.
 - **Datos de prueba que quedaron:** Luz Vega (`clientes/5`), Hugo Ruiz (`hugo.ruiz` / `nueva123`, `clientes/6`), la visita 1 registrada (Riego) y su calificación 2, además de Rosa y Pedro de antes. Se borran en la consola si no se quieren.
+
+# Caminos futuros (15/11/2026)
+- **Creado:** `tareas/caminos-futuros.md`, con las 4 opciones que quedaron después de la tarea 94 (manual de pruebas, reglas por rol para el personal, cerrar lo que el Cliente todavía lee y "¿Olvidaste tu contraseña?"). No son tareas aprobadas; no cambia código.
