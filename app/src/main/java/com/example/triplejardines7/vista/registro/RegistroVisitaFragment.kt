@@ -1,6 +1,5 @@
 package com.example.triplejardines7.vista.registro
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -27,6 +26,7 @@ import com.example.triplejardines7.modelo.registro.CampoRegistro
 import com.example.triplejardines7.modelo.registro.TipoServicio
 import com.example.triplejardines7.vista.calificacion.CalificarVisitaFragment
 import com.example.triplejardines7.vista.insumo.cantidadConUnidad
+import com.example.triplejardines7.vista.comprimirFoto
 import com.example.triplejardines7.vista.mostrarFoto
 import com.example.triplejardines7.vistamodelo.registro.ErrorAgregarInsumo
 import com.example.triplejardines7.vistamodelo.registro.ErrorFinalizar
@@ -37,6 +37,7 @@ import com.example.triplejardines7.vistamodelo.registro.RegistroVisitaViewModel
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.checkbox.MaterialCheckBox
 import com.google.android.material.snackbar.Snackbar
+import kotlinx.coroutines.launch
 
 class RegistroVisitaFragment : Fragment() {
 
@@ -50,16 +51,10 @@ class RegistroVisitaFragment : Fragment() {
 
     // Un selector por foto, para saber a cuál va la elegida aunque la pantalla gire.
     private val elegirFotoAntes = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        uri?.let {
-            conservarPermiso(it)
-            viewModel.onFotoElegida(FotoRegistro.ANTES, it.toString())
-        }
+        if (uri != null) guardarFoto(FotoRegistro.ANTES, uri)
     }
     private val elegirFotoDespues = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        uri?.let {
-            conservarPermiso(it)
-            viewModel.onFotoElegida(FotoRegistro.DESPUES, it.toString())
-        }
+        if (uri != null) guardarFoto(FotoRegistro.DESPUES, uri)
     }
 
     override fun onCreateView(
@@ -182,21 +177,18 @@ class RegistroVisitaFragment : Fragment() {
         resources.cantidadConUnidad(insumo.unidad, insumo.existencia)
     )
 
-    private fun mostrar(imageView: ImageView, uri: String?) {
-        if (uri == null) {
+    private fun mostrar(imageView: ImageView, foto: ByteArray?) {
+        if (foto == null) {
             imageView.setImageDrawable(null)
         } else {
-            imageView.mostrarFoto(uri, viewLifecycleOwner.lifecycleScope)
+            imageView.mostrarFoto(foto, viewLifecycleOwner.lifecycleScope)
         }
     }
 
-    // Permiso de lectura permanente sobre la foto (como el catálogo, tarea 53).
-    private fun conservarPermiso(uri: Uri) {
-        try {
-            requireContext().contentResolver
-                .takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } catch (e: SecurityException) {
-            // Sin permiso permanente: no impide usar la foto ahora.
+    // La foto se reduce a JPEG para guardarla en Firestore (tarea 95).
+    private fun guardarFoto(cual: FotoRegistro, uri: Uri) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            comprimirFoto(requireContext(), uri)?.let { viewModel.onFotoElegida(cual, it) }
         }
     }
 

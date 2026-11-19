@@ -48,8 +48,9 @@ data class RegistroVisita(
     val tipoServicio: TipoServicio,
     val actividades: Set<Actividad>,
     val observaciones: String? = null,
-    val fotoAntesUri: String? = null,
-    val fotoDespuesUri: String? = null,
+    // Nombres de sus documentos en "fotos" (tarea 95); null si no tiene esa foto.
+    val fotoAntes: String? = null,
+    val fotoDespues: String? = null,
     val fechaHora: LocalDateTime,
     val insumos: List<InsumoUtilizado> = emptyList()
 )

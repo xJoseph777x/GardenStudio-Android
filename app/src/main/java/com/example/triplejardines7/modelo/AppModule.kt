@@ -3,10 +3,12 @@ package com.example.triplejardines7.modelo
 import com.example.triplejardines7.modelo.auth.AuthRepository
 import com.example.triplejardines7.modelo.calificacion.CalificacionRepository
 import com.example.triplejardines7.modelo.cliente.ClienteRepository
+import com.example.triplejardines7.modelo.comun.FotoRepository
 import com.example.triplejardines7.modelo.comun.escuchasAbiertas
 import com.example.triplejardines7.modelo.contrato.ContratoRepository
 import com.example.triplejardines7.modelo.insumo.InsumoRepository
 import com.example.triplejardines7.modelo.jardin.JardinRepository
+import com.example.triplejardines7.modelo.mensaje.MensajeRepository
 import com.example.triplejardines7.modelo.pago.PagoRepository
 import com.example.triplejardines7.modelo.pedido.PedidoRepository
 import com.example.triplejardines7.modelo.planta.PlantaRepository
@@ -41,6 +43,8 @@ object AppModule {
 
     fun providePlantaRepository(): PlantaRepository = datos.plantaRepository
 
+    fun provideFotoRepository(): FotoRepository = datos.fotoRepository
+
     fun provideInsumoRepository(): InsumoRepository = datos.insumoRepository
 
     fun provideVisitaRepository(): VisitaRepository = datos.visitaRepository
@@ -57,6 +61,8 @@ object AppModule {
 
     fun provideContratoRepository(): ContratoRepository = datos.contratoRepository
 
+    fun provideMensajeRepository(): MensajeRepository = datos.mensajeRepository
+
     // Id del usuario con sesión, para los movimientos de inventario y las calificaciones.
     private fun usuarioConSesionId(): Int? = authRepository.sesion.value?.id
 
@@ -65,13 +71,14 @@ object AppModule {
         val clienteRepository: ClienteRepository by lazy { ClienteRepository() }
         val usuarioRepository: UsuarioRepository by lazy { UsuarioRepository(clienteRepository) }
         val jardinRepository: JardinRepository by lazy { JardinRepository(clienteRepository) }
-        val plantaRepository: PlantaRepository by lazy { PlantaRepository() }
+        val fotoRepository: FotoRepository by lazy { FotoRepository() }
+        val plantaRepository: PlantaRepository by lazy { PlantaRepository(fotoRepository) }
         val insumoRepository: InsumoRepository by lazy {
             InsumoRepository(plantaRepository) { usuarioConSesionId() }
         }
         val visitaRepository: VisitaRepository by lazy { VisitaRepository(jardinRepository, usuarioRepository) }
         val registroVisitaRepository: RegistroVisitaRepository by lazy {
-            RegistroVisitaRepository(visitaRepository, insumoRepository)
+            RegistroVisitaRepository(visitaRepository, insumoRepository, fotoRepository)
         }
         val calificacionRepository: CalificacionRepository by lazy {
             CalificacionRepository(visitaRepository) { usuarioConSesionId() }
@@ -81,8 +88,9 @@ object AppModule {
         }
         val pagoRepository: PagoRepository by lazy { PagoRepository(clienteRepository) }
         val contratoRepository: ContratoRepository by lazy {
-            ContratoRepository(clienteRepository, jardinRepository, pagoRepository)
+            ContratoRepository(clienteRepository, jardinRepository, pagoRepository, visitaRepository)
         }
+        val mensajeRepository: MensajeRepository by lazy { MensajeRepository { authRepository.sesion.value } }
         val pedidoRepository: PedidoRepository by lazy {
             PedidoRepository(clienteRepository, plantaRepository, insumoRepository, pagoRepository)
         }

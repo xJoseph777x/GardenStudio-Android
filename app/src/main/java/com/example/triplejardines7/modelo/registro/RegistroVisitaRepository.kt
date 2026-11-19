@@ -3,6 +3,7 @@ package com.example.triplejardines7.modelo.registro
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.example.triplejardines7.modelo.comun.FotoRepository
 import com.example.triplejardines7.modelo.comun.entero
 import com.example.triplejardines7.modelo.comun.listaDeMapas
 import com.example.triplejardines7.modelo.insumo.InsumoRepository
@@ -19,7 +20,8 @@ import java.time.LocalTime
 // Los registros de visita se guardan en la colección "registros" de Firestore; cada documento se llama como su id.
 class RegistroVisitaRepository(
     private val visitaRepository: VisitaRepository,
-    private val insumoRepository: InsumoRepository
+    private val insumoRepository: InsumoRepository,
+    private val fotoRepository: FotoRepository
 ) {
 
     private val baseDeDatos = FirebaseFirestore.getInstance()
@@ -43,9 +45,10 @@ class RegistroVisitaRepository(
         }
     }
 
-    // Descuenta los insumos, marca la visita como Realizada y guarda el registro, todo en un solo lote.
-    // Si un insumo no alcanza lanza ExistenciaInsuficienteException y no cambia nada.
-    fun registrarVisita(registro: RegistroVisita): RegistroVisita {
+    // Descuenta los insumos, marca la visita como Realizada y guarda el registro con sus fotos (JPEG,
+    // opcionales), todo en un solo lote. Si un insumo no alcanza lanza ExistenciaInsuficienteException
+    // y no cambia nada.
+    fun registrarVisita(registro: RegistroVisita, fotoAntes: ByteArray?, fotoDespues: ByteArray?): RegistroVisita {
         check(registros.value.orEmpty().none { it.visitaId == registro.visitaId }) {
             "La visita ${registro.visitaId} ya tiene registro"
         }
@@ -60,7 +63,16 @@ class RegistroVisitaRepository(
         visitaRepository.marcarComoRealizada(visita.id, lote)
 
         // Id nuevo: el mayor que ya existe + 1.
-        val nuevo = registro.copy(id = (registros.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1)
+        val id = (registros.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1
+        val nuevo = registro.copy(
+            id = id,
+            fotoAntes = if (fotoAntes != null) "registro-$id-antes" else null,
+            fotoDespues = if (fotoDespues != null) "registro-$id-despues" else null
+        )
+        if (fotoAntes != null && nuevo.fotoAntes != null) fotoRepository.guardarFoto(nuevo.fotoAntes, fotoAntes, lote)
+        if (fotoDespues != null && nuevo.fotoDespues != null) {
+            fotoRepository.guardarFoto(nuevo.fotoDespues, fotoDespues, lote)
+        }
         lote.set(coleccion.document(nuevo.id.toString()), aDocumento(nuevo))
         lote.commit().addOnFailureListener { Log.e("RegistroVisitaRepository", "No se pudo guardar el registro", it) }
         // Se muestra enseguida; Firestore lo sube cuando hay internet.
@@ -83,8 +95,8 @@ class RegistroVisitaRepository(
         "tipoServicio" to registro.tipoServicio.name,
         "actividades" to registro.actividades.map { it.name },
         "observaciones" to registro.observaciones,
-        "fotoAntesUri" to registro.fotoAntesUri,
-        "fotoDespuesUri" to registro.fotoDespuesUri,
+        "fotoAntes" to registro.fotoAntes,
+        "fotoDespues" to registro.fotoDespues,
         "fechaHora" to registro.fechaHora.toString(),
         "insumos" to registro.insumos.map { mapOf("insumoId" to it.insumoId, "cantidad" to it.cantidad) }
     )
@@ -97,8 +109,9 @@ class RegistroVisitaRepository(
             tipoServicio = TipoServicio.valueOf(documento.getString("tipoServicio") ?: TipoServicio.PODA.name),
             actividades = actividades.map { Actividad.valueOf(it.toString()) }.toSet(),
             observaciones = documento.getString("observaciones"),
-            fotoAntesUri = documento.getString("fotoAntesUri"),
-            fotoDespuesUri = documento.getString("fotoDespuesUri"),
+            // Un registro de antes de la tarea 95 tiene la URI del teléfono: sigue en el portafolio, con el logo.
+            fotoAntes = documento.getString("fotoAntes") ?: documento.getString("fotoAntesUri"),
+            fotoDespues = documento.getString("fotoDespues") ?: documento.getString("fotoDespuesUri"),
             fechaHora = LocalDateTime.parse(documento.getString("fechaHora")),
             insumos = listaDeMapas(documento.get("insumos")).map {
                 InsumoUtilizado(entero(it["insumoId"]), entero(it["cantidad"]))

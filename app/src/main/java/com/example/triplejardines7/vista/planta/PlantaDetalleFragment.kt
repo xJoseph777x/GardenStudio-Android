@@ -36,9 +36,11 @@ class PlantaDetalleFragment : Fragment() {
         viewModel.mostrarPlanta(requireArguments().getInt(ARG_PLANTA_ID))
 
         // La foto y el texto de la temporada los pone la vista: necesitan Context.
+        viewModel.foto.observe(viewLifecycleOwner) { foto ->
+            binding.ivFoto.mostrarFoto(foto, viewLifecycleOwner.lifecycleScope)
+        }
         viewModel.planta.observe(viewLifecycleOwner) { planta ->
             if (planta != null) {
-                binding.ivFoto.mostrarFoto(planta.fotoUri, viewLifecycleOwner.lifecycleScope)
                 binding.tvTemporada.text = getString(
                     R.string.planta_temporada,
                     getString(planta.temporada.textoRes())

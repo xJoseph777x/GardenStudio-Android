@@ -13,12 +13,12 @@ data class TrabajoPortafolio(
     val jardinId: Int,
     val tipoServicio: TipoServicio,
     val fecha: LocalDate,
-    val fotoAntesUri: String?,
-    val fotoDespuesUri: String?,
+    val fotoAntes: String?,
+    val fotoDespues: String?,
     val destacado: Boolean
 )
 
-fun RegistroVisita.tieneFotos(): Boolean = fotoAntesUri != null || fotoDespuesUri != null
+fun RegistroVisita.tieneFotos(): Boolean = fotoAntes != null || fotoDespues != null
 
 // Destacados primero y luego del más reciente al más antiguo. Se quedan fuera los registros
 // sin fotos y los que no tienen su visita (no se sabría de qué jardín son).
@@ -39,8 +39,8 @@ fun armarPortafolio(
                 jardinId = visita.jardinId,
                 tipoServicio = registro.tipoServicio,
                 fecha = registro.fechaHora.toLocalDate(),
-                fotoAntesUri = registro.fotoAntesUri,
-                fotoDespuesUri = registro.fotoDespuesUri,
+                fotoAntes = registro.fotoAntes,
+                fotoDespues = registro.fotoDespues,
                 destacado = registro.id in destacados
             )
         }

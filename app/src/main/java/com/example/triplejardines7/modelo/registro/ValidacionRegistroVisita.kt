@@ -9,14 +9,13 @@ enum class CampoRegistro {
 }
 
 // Datos del registro de visita tal como se llenan en la pantalla.
-// Obligatorios: el tipo de servicio y al menos una actividad de ese tipo. El resto es opcional.
+// Obligatorios: el tipo de servicio y al menos una actividad de ese tipo. El resto es opcional;
+// las fotos van aparte.
 data class DatosRegistro(
     val visitaId: Int,
     val tipoServicio: TipoServicio?,
     val actividades: Set<Actividad>,
     val observaciones: String,
-    val fotoAntesUri: String?,
-    val fotoDespuesUri: String?,
     val insumos: List<InsumoUtilizado>
 ) {
 
@@ -39,8 +38,6 @@ data class DatosRegistro(
             tipoServicio = tipo,
             actividades = actividades.filter { it.tipo == tipo }.toSet(),
             observaciones = observaciones.trim().ifEmpty { null },
-            fotoAntesUri = fotoAntesUri,
-            fotoDespuesUri = fotoDespuesUri,
             fechaHora = fechaHora,
             insumos = insumos.unidos()
         )

@@ -99,7 +99,7 @@ class PlantaFragment : Fragment() {
             fun bind(fila: FilaPlanta, scope: CoroutineScope, onClick: (FilaPlanta) -> Unit) {
                 val context = itemView.context
                 val planta = fila.planta
-                ivFoto.mostrarFoto(planta.fotoUri, scope)
+                ivFoto.mostrarFoto(fila.foto, scope)
                 tvNombre.text = planta.nombre
                 tvPrecio.text = Dinero.formatear(planta.precioCentavos)
                 tvTemporada.text = context.getString(

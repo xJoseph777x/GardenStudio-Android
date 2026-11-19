@@ -73,5 +73,6 @@ class MenuFragment : Fragment() {
         MenuDestino.REPORTES -> R.id.action_menu_to_reporte
         MenuDestino.PERFIL_CLIENTE -> R.id.action_menu_to_perfil_cliente
         MenuDestino.USUARIOS -> R.id.action_menu_to_usuario
+        MenuDestino.MENSAJES -> R.id.action_menu_to_conversaciones
     }
 }

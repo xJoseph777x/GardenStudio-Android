@@ -15,6 +15,7 @@ import com.example.triplejardines7.vistamodelo.Estado
 class PlantaDetalleViewModel : ViewModel() {
 
     private val repositorio = AppModule.providePlantaRepository()
+    private val fotoRepositorio = AppModule.provideFotoRepository()
     private var plantaId = 0
 
     // La planta se busca en la lista cada vez que cambia: así aparece aunque Firestore tarde en entregarla.
@@ -28,6 +29,12 @@ class PlantaDetalleViewModel : ViewModel() {
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasPlanta: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
+
+    // null mientras llega de Firestore o si no tiene foto.
+    val foto: LiveData<ByteArray?> = MediatorLiveData<ByteArray?>().also { datos ->
+        datos.addSource(planta) { datos.value = fotoRepositorio.buscarFoto(it?.foto) }
+        datos.addSource(fotoRepositorio.fotos) { datos.value = fotoRepositorio.buscarFoto(planta.value?.foto) }
+    }
 
     val nombre: LiveData<String> = planta.map { it?.nombre.orEmpty() }
     val precio: LiveData<String> = planta.map { p -> p?.let { Dinero.formatear(it.precioCentavos) }.orEmpty() }

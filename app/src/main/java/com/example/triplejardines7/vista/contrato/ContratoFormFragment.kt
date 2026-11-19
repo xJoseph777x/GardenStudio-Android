@@ -17,13 +17,18 @@ import com.example.triplejardines7.modelo.comun.ErrorCampo
 import com.example.triplejardines7.modelo.contrato.CampoContrato
 import com.example.triplejardines7.modelo.jardin.Jardin
 import com.example.triplejardines7.modelo.registro.TipoServicio
+import com.example.triplejardines7.modelo.usuario.Jardinero
 import com.example.triplejardines7.vista.registro.textoRes
 import com.example.triplejardines7.vistamodelo.contrato.ContratoFormViewModel
+import com.example.triplejardines7.vistamodelo.contrato.ErrorVisitasContrato
 import com.example.triplejardines7.vistamodelo.contrato.FechaContrato
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import java.time.LocalDate
+import java.time.LocalTime
 import java.time.ZoneOffset
 
 class ContratoFormFragment : Fragment() {
@@ -36,6 +41,7 @@ class ContratoFormFragment : Fragment() {
     // Opciones de los menús, en el mismo orden que sus textos.
     private var clientes: List<Cliente> = emptyList()
     private var jardines: List<Jardin> = emptyList()
+    private var jardineros: List<Jardinero> = emptyList()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -62,6 +68,9 @@ class ContratoFormFragment : Fragment() {
         binding.etJardin.setOnItemClickListener { _, _, posicion, _ ->
             jardines.getOrNull(posicion)?.let { viewModel.onJardinSeleccionado(it) }
         }
+        binding.etJardinero.setOnItemClickListener { _, _, posicion, _ ->
+            jardineros.getOrNull(posicion)?.let { viewModel.onJardineroSeleccionado(it) }
+        }
         viewModel.clientes.observe(viewLifecycleOwner) { lista ->
             clientes = lista
             binding.etCliente.setSimpleItems(lista.map { it.nombres.nombreCompleto }.toTypedArray())
@@ -69,6 +78,13 @@ class ContratoFormFragment : Fragment() {
         viewModel.jardines.observe(viewLifecycleOwner) { lista ->
             jardines = lista
             binding.etJardin.setSimpleItems(lista.map { it.nombre }.toTypedArray())
+        }
+        viewModel.jardineros.observe(viewLifecycleOwner) { lista ->
+            jardineros = lista
+            binding.etJardinero.setSimpleItems(lista.map { textoJardinero(it) }.toTypedArray())
+        }
+        viewModel.jardinero.observe(viewLifecycleOwner) { jardinero ->
+            binding.etJardinero.setText(jardinero?.let { textoJardinero(it) }.orEmpty(), false)
         }
         viewModel.cliente.observe(viewLifecycleOwner) { cliente ->
             cliente?.let { binding.etCliente.setText(it.nombres.nombreCompleto, false) }
@@ -83,6 +99,15 @@ class ContratoFormFragment : Fragment() {
             binding.tvMensualidades.text =
                 resources.getQuantityString(R.plurals.contrato_form_mensualidades, numero, numero)
         }
+        viewModel.numeroVisitas.observe(viewLifecycleOwner) { numero ->
+            binding.tvVisitasProgramadas.text =
+                resources.getQuantityString(R.plurals.contrato_form_visitas_programadas, numero, numero)
+        }
+
+        viewModel.elegirHoraEvent.observe(viewLifecycleOwner) { event ->
+            event.getContentIfNotHandled()?.let { mostrarSelectorHora(it.hora) }
+        }
+        (childFragmentManager.findFragmentByTag(TAG_HORA) as? MaterialTimePicker)?.let { escucharHora(it) }
 
         viewModel.elegirFechaEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let { mostrarSelectorFecha(it.campo, it.fecha) }
@@ -93,11 +118,8 @@ class ContratoFormFragment : Fragment() {
                 ?.let { escucharFecha(campo, it) }
         }
 
-        viewModel.errores.observe(viewLifecycleOwner) { errores ->
-            CampoContrato.entries.forEach { campo ->
-                campo.toInputLayout().error = errores[campo]?.let { getString(it.toMessageRes(campo)) }
-            }
-        }
+        viewModel.errores.observe(viewLifecycleOwner) { mostrarErrores() }
+        viewModel.errorVisitas.observe(viewLifecycleOwner) { mostrarErrores() }
 
         viewModel.guardado.observe(viewLifecycleOwner) { evento ->
             evento.getContentIfNotHandled()?.let {
@@ -116,6 +138,42 @@ class ContratoFormFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    // Los errores de los campos y el de las visitas (horario ocupado en el jardinero; demasiadas en
+    // las visitas al mes).
+    private fun mostrarErrores() {
+        val errores = viewModel.errores.value.orEmpty()
+        CampoContrato.entries.forEach { campo ->
+            campo.toInputLayout().error = errores[campo]?.let { getString(it.toMessageRes(campo)) }
+        }
+        when (viewModel.errorVisitas.value) {
+            ErrorVisitasContrato.HORARIO_OCUPADO ->
+                binding.tilJardinero.error = getString(R.string.error_horario_ocupado_contrato)
+            ErrorVisitasContrato.DEMASIADAS -> binding.tilVisitas.error = getString(R.string.error_demasiadas_visitas)
+            null -> Unit
+        }
+    }
+
+    private fun textoJardinero(jardinero: Jardinero): String =
+        getString(R.string.visita_opcion, jardinero.nombre, jardinero.zona)
+
+    private fun mostrarSelectorHora(actual: LocalTime?) {
+        val hora = actual ?: LocalTime.of(9, 0)
+        val picker = MaterialTimePicker.Builder()
+            .setTimeFormat(TimeFormat.CLOCK_24H)
+            .setHour(hora.hour)
+            .setMinute(hora.minute)
+            .setTitleText(R.string.contrato_form_hora)
+            .build()
+        escucharHora(picker)
+        picker.show(childFragmentManager, TAG_HORA)
+    }
+
+    private fun escucharHora(picker: MaterialTimePicker) {
+        picker.addOnPositiveButtonClickListener {
+            viewModel.onHoraElegida(LocalTime.of(picker.hour, picker.minute))
+        }
     }
 
     // MaterialDatePicker trabaja con milisegundos en UTC; se convierten sin zona horaria.
@@ -141,6 +199,8 @@ class ContratoFormFragment : Fragment() {
         CampoContrato.JARDIN -> binding.tilJardin
         CampoContrato.SERVICIO -> binding.tilServicio
         CampoContrato.VISITAS -> binding.tilVisitas
+        CampoContrato.JARDINERO -> binding.tilJardinero
+        CampoContrato.HORA -> binding.tilHora
         CampoContrato.FECHA_INICIO -> binding.tilFechaInicio
         CampoContrato.FECHA_FIN -> binding.tilFechaFin
         CampoContrato.MENSUALIDAD -> binding.tilMensualidad
@@ -152,5 +212,9 @@ class ContratoFormFragment : Fragment() {
         campo == CampoContrato.VISITAS -> R.string.error_visitas
         campo == CampoContrato.FECHA_FIN -> R.string.error_fecha_fin
         else -> R.string.error_monto
+    }
+
+    companion object {
+        private const val TAG_HORA = "selectorHora"
     }
 }

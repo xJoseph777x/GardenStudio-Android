@@ -11,10 +11,11 @@ import com.example.triplejardines7.modelo.planta.Planta
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Fila del catálogo: la planta con su disponibilidad según el inventario.
+// Fila del catálogo: la planta con su disponibilidad según el inventario y su foto (null mientras llega).
 data class FilaPlanta(
     val planta: Planta,
-    val disponibilidad: Disponibilidad
+    val disponibilidad: Disponibilidad,
+    val foto: ByteArray?
 )
 
 class PlantaViewModel : ViewModel() {
@@ -23,6 +24,7 @@ class PlantaViewModel : ViewModel() {
     val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
 
     private val repositorio = AppModule.providePlantaRepository()
+    private val fotoRepositorio = AppModule.provideFotoRepository()
 
     // Existencia de cada planta (id de la planta a cantidad). Una planta sin dato cuenta como agotada.
     private val existencias: LiveData<Map<Int, Int>> = AppModule.provideInsumoRepository().existenciaPorPlanta
@@ -31,6 +33,9 @@ class PlantaViewModel : ViewModel() {
         addSource(repositorio.plantas) { value = armarFilas(it, existencias.value.orEmpty()) }
         // Sin plantas todavía no se arma: se vería "vacío" mientras llegan de Firestore.
         addSource(existencias) { mapa -> repositorio.plantas.value?.let { value = armarFilas(it, mapa) } }
+        addSource(fotoRepositorio.fotos) {
+            repositorio.plantas.value?.let { value = armarFilas(it, existencias.value.orEmpty()) }
+        }
     }
 
     // Empieza cargando hasta que Firestore entrega las plantas.
@@ -56,6 +61,7 @@ class PlantaViewModel : ViewModel() {
         _irANueva.value = Event(Unit)
     }
 
-    private fun armarFilas(plantas: List<Planta>, existencias: Map<Int, Int>) =
-        plantas.map { FilaPlanta(it, Disponibilidad.de(existencias[it.id] ?: 0)) }
+    private fun armarFilas(plantas: List<Planta>, existencias: Map<Int, Int>) = plantas.map {
+        FilaPlanta(it, Disponibilidad.de(existencias[it.id] ?: 0), fotoRepositorio.buscarFoto(it.foto))
+    }
 }

@@ -13,7 +13,7 @@ import com.google.firebase.firestore.MetadataChanges
 
 // Los trabajos salen de los registros de visita y sus visitas; aquí solo se guarda qué registros
 // están destacados, en la colección "destacados" de Firestore (un documento por registro, con su id
-// como nombre). Sin datos de ejemplo: las fotos son URIs del teléfono.
+// como nombre). Sin datos de ejemplo: sus fotos se eligen en el teléfono al registrar la visita.
 class PortafolioRepository(
     private val registroVisitaRepository: RegistroVisitaRepository,
     private val visitaRepository: VisitaRepository

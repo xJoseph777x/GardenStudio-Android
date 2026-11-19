@@ -7,14 +7,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import com.example.triplejardines7.modelo.AppModule
 import com.example.triplejardines7.modelo.jardin.Jardin
-import com.example.triplejardines7.modelo.portafolio.TrabajoPortafolio
 import com.example.triplejardines7.vistamodelo.Estado
 
 // Lo que muestra "Mi jardín": los jardines del cliente, el elegido (null si no tiene) y sus trabajos.
 data class PortafolioDelCliente(
     val jardines: List<Jardin>,
     val jardin: Jardin?,
-    val trabajos: List<TrabajoPortafolio>
+    val trabajos: List<FilaTrabajo>
 )
 
 // Portafolio del cliente, "Mi jardín": los trabajos de uno de sus jardines, por fecha.
@@ -24,6 +23,7 @@ class PortafolioClienteViewModel : ViewModel() {
     private val repositorio = AppModule.providePortafolioRepository()
     private val jardinRepositorio = AppModule.provideJardinRepository()
     private val clienteRepositorio = AppModule.provideClienteRepository()
+    private val fotoRepositorio = AppModule.provideFotoRepository()
     private var clienteId = 0
 
     // Jardín elegido en el menú; null al abrir (se toma el primero).
@@ -35,6 +35,7 @@ class PortafolioClienteViewModel : ViewModel() {
         datos.addSource(jardinRepositorio.jardines) { armarPortafolio() }
         datos.addSource(clienteRepositorio.clientes) { armarPortafolio() }
         datos.addSource(jardinElegido) { armarPortafolio() }
+        datos.addSource(fotoRepositorio.fotos) { armarPortafolio() }
     }
 
     // Empieza cargando hasta que Firestore entrega los trabajos, los jardines y los clientes.
@@ -57,7 +58,7 @@ class PortafolioClienteViewModel : ViewModel() {
     val nombreJardin: LiveData<String> = jardinSeleccionado.map { it?.nombre.orEmpty() }
     val direccion: LiveData<String> = jardinSeleccionado.map { it?.direccion.orEmpty() }
 
-    val trabajos: LiveData<List<TrabajoPortafolio>> = portafolio.map { it?.trabajos.orEmpty() }
+    val trabajos: LiveData<List<FilaTrabajo>> = portafolio.map { it?.trabajos.orEmpty() }
     val sinTrabajos: LiveData<Boolean> = portafolio.map { it != null && it.jardin != null && it.trabajos.isEmpty() }
 
     fun mostrarPortafolio(id: Int) {
@@ -86,7 +87,9 @@ class PortafolioClienteViewModel : ViewModel() {
         // Al abrir se elige el primer jardín; si el elegido ya no está, también.
         val jardin = delCliente.find { it.id == jardinElegido.value } ?: delCliente.firstOrNull()
         // Por fecha, sin poner primero los destacados.
-        val delJardin = trabajos.filter { it.jardinId == jardin?.id }.sortedByDescending { it.fecha }
+        val delJardin = trabajos.filter { it.jardinId == jardin?.id }
+            .sortedByDescending { it.fecha }
+            .map { filaTrabajo(it, jardin?.nombre.orEmpty(), fotoRepositorio) }
         portafolio.value = PortafolioDelCliente(delCliente, jardin, delJardin)
     }
 }

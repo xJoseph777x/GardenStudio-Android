@@ -16,9 +16,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentPortafolioClienteBinding
 import com.example.triplejardines7.modelo.jardin.Jardin
-import com.example.triplejardines7.modelo.portafolio.TrabajoPortafolio
 import com.example.triplejardines7.vista.mostrarFoto
 import com.example.triplejardines7.vista.registro.textoRes
+import com.example.triplejardines7.vistamodelo.portafolio.FilaTrabajo
 import com.example.triplejardines7.vistamodelo.portafolio.PortafolioClienteViewModel
 import com.example.triplejardines7.vistamodelo.visita.formatearFecha
 import kotlinx.coroutines.CoroutineScope
@@ -75,7 +75,7 @@ class PortafolioClienteFragment : Fragment() {
     // Como el del portafolio general, pero sin el botón de destacar.
     private class TrabajoClienteAdapter(
         private val scope: CoroutineScope
-    ) : ListAdapter<TrabajoPortafolio, TrabajoClienteAdapter.TrabajoViewHolder>(TrabajoDiff) {
+    ) : ListAdapter<FilaTrabajo, TrabajoClienteAdapter.TrabajoViewHolder>(TrabajoDiff) {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): TrabajoViewHolder {
             val view = LayoutInflater.from(parent.context)
@@ -95,9 +95,10 @@ class PortafolioClienteFragment : Fragment() {
             private val tvServicio: TextView = itemView.findViewById(R.id.tvServicio)
             private val tvFecha: TextView = itemView.findViewById(R.id.tvFecha)
 
-            fun bind(trabajo: TrabajoPortafolio, scope: CoroutineScope) {
-                ivAntes.mostrarFoto(trabajo.fotoAntesUri, scope)
-                ivDespues.mostrarFoto(trabajo.fotoDespuesUri, scope)
+            fun bind(fila: FilaTrabajo, scope: CoroutineScope) {
+                val trabajo = fila.trabajo
+                ivAntes.mostrarFoto(fila.fotoAntes, scope)
+                ivDespues.mostrarFoto(fila.fotoDespues, scope)
                 // El nombre del jardín ya está en la tarjeta de arriba.
                 tvJardin.text = itemView.context.getString(trabajo.tipoServicio.textoRes())
                 tvServicio.visibility = View.GONE
@@ -106,11 +107,11 @@ class PortafolioClienteFragment : Fragment() {
             }
         }
 
-        private object TrabajoDiff : DiffUtil.ItemCallback<TrabajoPortafolio>() {
-            override fun areItemsTheSame(oldItem: TrabajoPortafolio, newItem: TrabajoPortafolio): Boolean =
-                oldItem.registroId == newItem.registroId
+        private object TrabajoDiff : DiffUtil.ItemCallback<FilaTrabajo>() {
+            override fun areItemsTheSame(oldItem: FilaTrabajo, newItem: FilaTrabajo): Boolean =
+                oldItem.trabajo.registroId == newItem.trabajo.registroId
 
-            override fun areContentsTheSame(oldItem: TrabajoPortafolio, newItem: TrabajoPortafolio): Boolean =
+            override fun areContentsTheSame(oldItem: FilaTrabajo, newItem: FilaTrabajo): Boolean =
                 oldItem == newItem
         }
     }

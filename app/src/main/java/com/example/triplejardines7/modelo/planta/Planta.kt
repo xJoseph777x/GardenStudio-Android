@@ -20,5 +20,6 @@ data class Planta(
     val riego: String? = null,
     val poda: String? = null,
     val fertilizacion: String? = null,
-    val fotoUri: String? = null
+    // Nombre de su documento en "fotos" (tarea 95); null si no tiene foto.
+    val foto: String? = null
 )

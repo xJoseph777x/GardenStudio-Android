@@ -8,6 +8,7 @@ import com.example.triplejardines7.modelo.comun.entero
 import com.example.triplejardines7.modelo.jardin.JardinRepository
 import com.example.triplejardines7.modelo.pago.PagoRepository
 import com.example.triplejardines7.modelo.registro.TipoServicio
+import com.example.triplejardines7.modelo.visita.VisitaRepository
 import com.example.triplejardines7.modelo.comun.clienteConSesion
 import com.example.triplejardines7.modelo.comun.consultaDelCliente
 import com.example.triplejardines7.modelo.comun.escuchasAbiertas
@@ -16,6 +17,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
 
 // DATOS-EJEMPLO: borrar antes de publicar
 // Contratos de ejemplo, con fechas relativas a hoy: vigente, por vencer y vencido. Los usa también
@@ -48,11 +51,12 @@ internal fun contratosDeEjemplo(hoy: LocalDate): List<Contrato> {
 }
 
 // Los contratos se guardan en la colección "contratos" de Firestore; cada documento se llama como su id.
-// Al crear un contrato genera sus mensualidades en el repositorio de pagos.
+// Al crear un contrato genera sus mensualidades en el repositorio de pagos y sus visitas en la Agenda.
 class ContratoRepository(
     private val clienteRepository: ClienteRepository,
     private val jardinRepository: JardinRepository,
-    private val pagoRepository: PagoRepository
+    private val pagoRepository: PagoRepository,
+    private val visitaRepository: VisitaRepository
 ) {
 
     private val baseDeDatos = FirebaseFirestore.getInstance()
@@ -76,9 +80,11 @@ class ContratoRepository(
         }
     }
 
-    // Devuelve el contrato con su id y guarda sus mensualidades en el mismo lote. Lanza
-    // IllegalArgumentException si los datos no son válidos, si el cliente no existe o si el jardín no es de ese cliente.
-    fun agregarContrato(contrato: Contrato): Contrato {
+    // Devuelve el contrato con su id y guarda sus mensualidades y sus visitas (con ese jardinero y esa
+    // hora, tarea 96) en el mismo lote. Lanza IllegalArgumentException si los datos no son válidos, si el
+    // cliente no existe o si el jardín no es de ese cliente; DemasiadasVisitasException si no caben en el
+    // lote; HorarioOcupadoException si el jardinero ya tiene visita a esa hora en alguna de las fechas.
+    fun agregarContrato(contrato: Contrato, jardineroId: Int, hora: LocalTime): Contrato {
         require(contrato.fechaFin.isAfter(contrato.fechaInicio)) { "La vigencia no es válida" }
         require(contrato.mensualidadCentavos > 0) { "La mensualidad debe ser mayor que 0" }
         require(contrato.visitasPorMes in 1..31) { "Las visitas al mes deben ser de 1 a 31" }
@@ -91,8 +97,14 @@ class ContratoRepository(
 
         // Id nuevo: el mayor que ya existe + 1.
         val nuevo = contrato.copy(id = (contratos.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1)
+        val mensualidades = nuevo.mensualidades()
+        val visitas = nuevo.visitas(jardineroId, hora, LocalDateTime.now())
+        if (1 + mensualidades.size + visitas.size > MAXIMO_ESCRITURAS_LOTE) throw DemasiadasVisitasException()
+
+        // Primero las visitas: si el horario está ocupado no se anota nada.
         val lote = baseDeDatos.batch()
-        pagoRepository.crearCargos(nuevo.mensualidades(), lote)
+        visitaRepository.programarVisitas(visitas, lote)
+        pagoRepository.crearCargos(mensualidades, lote)
         lote.set(coleccion.document(nuevo.id.toString()), aDocumento(nuevo))
         lote.commit().addOnFailureListener { Log.e("ContratoRepository", "No se pudo guardar el contrato", it) }
         // Se muestra enseguida; Firestore lo sube cuando hay internet.

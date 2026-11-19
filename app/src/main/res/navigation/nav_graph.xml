@@ -435,6 +435,11 @@
             android:id="@+id/action_menu_to_usuario"
             app:destination="@id/usuarioFragment" />
 
+        <!-- Mensajes de los clientes (tarea 97). -->
+        <action
+            android:id="@+id/action_menu_to_conversaciones"
+            app:destination="@id/conversacionesFragment" />
+
         <!-- Cerrar sesión o sin sesión: se borra toda la pila (Atrás no regresa al menú). -->
         <action
             android:id="@+id/action_menu_to_login"
@@ -629,12 +634,42 @@
             android:id="@+id/action_perfil_cliente_to_planta"
             app:destination="@id/plantaFragment" />
 
+        <!-- Su conversación con Garden Studio (tarea 97). -->
+        <action
+            android:id="@+id/action_perfil_cliente_to_mensajes"
+            app:destination="@id/mensajesFragment" />
+
         <!-- Cerrar sesión o sin sesión: se borra toda la pila. -->
         <action
             android:id="@+id/action_perfil_cliente_to_login"
             app:destination="@id/loginFragment"
             app:popUpTo="@id/nav_graph"
             app:popUpToInclusive="true" />
+
+    </fragment>
+
+    <!-- Mensajes entre el Cliente y el personal (tarea 97). -->
+    <fragment
+        android:id="@+id/conversacionesFragment"
+        android:name="com.example.triplejardines7.vista.mensaje.ConversacionesFragment"
+        android:label="@string/conversaciones_titulo"
+        tools:layout="@layout/fragment_conversaciones">
+
+        <action
+            android:id="@+id/action_conversaciones_to_mensajes"
+            app:destination="@id/mensajesFragment" />
+
+    </fragment>
+
+    <fragment
+        android:id="@+id/mensajesFragment"
+        android:name="com.example.triplejardines7.vista.mensaje.MensajesFragment"
+        android:label="@string/mensajes_titulo"
+        tools:layout="@layout/fragment_mensajes">
+
+        <argument
+            android:name="clienteId"
+            app:argType="integer" />
 
     </fragment>
 

@@ -3,6 +3,7 @@ package com.example.triplejardines7.modelo.planta
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.example.triplejardines7.modelo.comun.FotoRepository
 import com.example.triplejardines7.modelo.comun.entero
 import com.example.triplejardines7.modelo.comun.escuchasAbiertas
 import com.google.firebase.firestore.DocumentSnapshot
@@ -11,7 +12,7 @@ import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 
 // Las plantas del catálogo se guardan en la colección "plantas" de Firestore; cada documento se llama como su id.
-class PlantaRepository {
+class PlantaRepository(private val fotoRepository: FotoRepository) {
 
     private val baseDeDatos = FirebaseFirestore.getInstance()
     private val coleccion = baseDeDatos.collection("plantas")
@@ -35,12 +36,17 @@ class PlantaRepository {
 
     fun buscarPlanta(id: Int): Planta? = plantas.value.orEmpty().find { it.id == id }
 
-    fun agregarPlanta(planta: Planta): Planta {
+    // La foto (JPEG) es opcional y se guarda junto con la planta.
+    fun agregarPlanta(planta: Planta, foto: ByteArray?): Planta {
         require(planta.nombre.isNotBlank() && planta.precioCentavos > 0) { "Faltan datos obligatorios" }
 
-        val nueva = planta.copy(id = (plantas.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1)
-        coleccion.document(nueva.id.toString()).set(aDocumento(nueva))
-            .addOnFailureListener { Log.e("PlantaRepository", "No se pudo guardar la planta", it) }
+        val id = (plantas.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1
+        val nombreFoto = if (foto != null) "planta-$id" else null
+        val nueva = planta.copy(id = id, foto = nombreFoto)
+        val lote = baseDeDatos.batch()
+        if (foto != null && nombreFoto != null) fotoRepository.guardarFoto(nombreFoto, foto, lote)
+        lote.set(coleccion.document(nueva.id.toString()), aDocumento(nueva))
+        lote.commit().addOnFailureListener { Log.e("PlantaRepository", "No se pudo guardar la planta", it) }
         listaPlantas.value = (plantas.value.orEmpty() + nueva).ordenadas()
         return nueva
     }
@@ -63,7 +69,7 @@ class PlantaRepository {
         "riego" to planta.riego,
         "poda" to planta.poda,
         "fertilizacion" to planta.fertilizacion,
-        "fotoUri" to planta.fotoUri
+        "foto" to planta.foto
     )
 
     private fun desdeDocumento(documento: DocumentSnapshot): Planta = Planta(
@@ -75,7 +81,8 @@ class PlantaRepository {
         riego = documento.getString("riego"),
         poda = documento.getString("poda"),
         fertilizacion = documento.getString("fertilizacion"),
-        fotoUri = documento.getString("fotoUri")
+        // Una "fotoUri" de antes de la tarea 95 no se lee: se ve el logo, como en los otros teléfonos.
+        foto = documento.getString("foto")
     )
 
     private fun escribirDatosDeEjemplo() {

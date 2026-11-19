@@ -11,6 +11,7 @@ import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentPerfilClienteBinding
 import com.example.triplejardines7.vista.calificacion.PorCalificarFragment
 import com.example.triplejardines7.vista.jardin.JardinFragment
+import com.example.triplejardines7.vista.mensaje.MensajesFragment
 import com.example.triplejardines7.vista.pago.EstadoCuentaFragment
 import com.example.triplejardines7.vista.pedido.PedidoFragment
 import com.example.triplejardines7.vista.portafolio.PortafolioClienteFragment
@@ -64,6 +65,10 @@ class PerfilClienteFragment : Fragment() {
                     Bundle().apply { putInt(PorCalificarFragment.ARG_CLIENTE_ID, clienteId) }
                 )
                 PerfilDestino.CATALOGO -> navController.navigate(R.id.action_perfil_cliente_to_planta)
+                PerfilDestino.MENSAJES -> navController.navigate(
+                    R.id.action_perfil_cliente_to_mensajes,
+                    Bundle().apply { putInt(MensajesFragment.ARG_CLIENTE_ID, clienteId) }
+                )
             }
         }
 

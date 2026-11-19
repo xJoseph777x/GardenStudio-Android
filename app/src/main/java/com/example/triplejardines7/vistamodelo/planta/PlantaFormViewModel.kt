@@ -25,9 +25,10 @@ class PlantaFormViewModel : ViewModel() {
     private val _temporada = MutableLiveData(Temporada.TODO_EL_ANIO)
     val temporada: LiveData<Temporada> get() = _temporada
 
-    private val _fotoUri = MutableLiveData<String?>(null)
-    val fotoUri: LiveData<String?> get() = _fotoUri
-    val tieneFoto: LiveData<Boolean> = _fotoUri.map { it != null }
+    // Foto elegida, ya reducida a JPEG por la vista.
+    private val _foto = MutableLiveData<ByteArray?>(null)
+    val foto: LiveData<ByteArray?> get() = _foto
+    val tieneFoto: LiveData<Boolean> = _foto.map { it != null }
 
     // En memoria se guarda al instante: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
@@ -53,8 +54,8 @@ class PlantaFormViewModel : ViewModel() {
         _elegirFoto.value = Event(Unit)
     }
 
-    fun onFotoElegida(uri: String) {
-        _fotoUri.value = uri
+    fun onFotoElegida(foto: ByteArray) {
+        _foto.value = foto
     }
 
     fun guardar() {
@@ -64,7 +65,7 @@ class PlantaFormViewModel : ViewModel() {
         if (erroresEncontrados.isNotEmpty()) return
 
         try {
-            repositorio.agregarPlanta(datos.aPlanta())
+            repositorio.agregarPlanta(datos.aPlanta(), _foto.value)
             _guardado.value = Event(Unit)
         } catch (e: IllegalArgumentException) {
             _errorAlGuardar.value = Event(Unit)
@@ -78,7 +79,6 @@ class PlantaFormViewModel : ViewModel() {
         cuidados = cuidados.value.orEmpty(),
         riego = riego.value.orEmpty(),
         poda = poda.value.orEmpty(),
-        fertilizacion = fertilizacion.value.orEmpty(),
-        fotoUri = _fotoUri.value
+        fertilizacion = fertilizacion.value.orEmpty()
     )
 }

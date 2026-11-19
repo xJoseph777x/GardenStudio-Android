@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Reglas de Firestore de Garden Studio (tareas 91 a 94).
+// Reglas de Firestore de Garden Studio (tareas 91 a 97).
 // Solo leen y escriben los usuarios de la app con sesión de Firebase Authentication; además se revisa
 // la forma de cada documento. El Cliente solo lee sus datos personales y de dinero, y solo escribe
 // sus calificaciones (tarea 94). Solo el Administrador crea usuarios, salvo la cuenta de Cliente que
@@ -152,7 +152,7 @@ service cloud.firestore {
       allow read: if conSesion();
       allow create: if esPersonal() && idCorrecto(docId)
         && soloCampos(['id', 'nombre', 'precioCentavos', 'temporada', 'cuidados', 'riego', 'poda', 'fertilizacion',
-                       'fotoUri'])
+                       'foto'])
         && datos().nombre is string && datos().precioCentavos is int && datos().temporada is string;
     }
 
@@ -188,8 +188,8 @@ service cloud.firestore {
     match /registros/{docId} {
       allow read: if conSesion();
       allow create: if esPersonal() && idCorrecto(docId)
-        && soloCampos(['id', 'visitaId', 'tipoServicio', 'actividades', 'observaciones', 'fotoAntesUri',
-                       'fotoDespuesUri', 'fechaHora', 'insumos'])
+        && soloCampos(['id', 'visitaId', 'tipoServicio', 'actividades', 'observaciones', 'fotoAntes',
+                       'fotoDespues', 'fechaHora', 'insumos'])
         && datos().visitaId is int && datos().tipoServicio is string && datos().actividades is list
         && datos().fechaHora is string && datos().insumos is list;
     }
@@ -231,6 +231,28 @@ service cloud.firestore {
         && datos().visitaId is int && datos().jardineroId is int && datos().estrellas is int
         && datos().estrellas >= 1 && datos().estrellas <= 5 && datos().fechaHora is string
         && enteroOVacio(datos().usuarioId);
+    }
+
+    // Fotos del catálogo y del registro de visitas, en JPEG reducido (tarea 95). Se guardan en el mismo
+    // lote que su planta o su registro y no se cambian. No tienen datos personales.
+    match /fotos/{nombre} {
+      allow read: if conSesion();
+      allow create: if esPersonal() && nombre.matches('planta-[0-9]+|registro-[0-9]+-(antes|despues)')
+        && soloCampos(['bytes']) && datos().bytes is bytes && datos().bytes.size() <= 1000000;
+    }
+
+    // Conversación de cada cliente con el personal (tarea 97). El nombre del documento lo pone
+    // Firestore. Cada quien escribe con su propio id: el Cliente en su conversación y el personal en
+    // cualquiera. No se cambian ni se borran.
+    match /mensajes/{docId} {
+      allow read: if puedeVer(resource.data.clienteId);
+      allow create: if soloCampos(['clienteId', 'texto', 'fechaHora', 'autorId', 'autorNombre', 'delCliente'])
+        && datos().clienteId is int && datos().texto is string
+        && datos().texto.size() >= 1 && datos().texto.size() <= 500
+        && datos().fechaHora is string && datos().autorNombre is string && datos().autorId is int
+        && ((datos().delCliente == true && esClienteDe(datos().clienteId))
+            || (datos().delCliente == false && esPersonal()))
+        && datos().autorId == miUsuario().id;
     }
 
     // El documento se llama como el registro destacado; quitar el destacado lo borra.

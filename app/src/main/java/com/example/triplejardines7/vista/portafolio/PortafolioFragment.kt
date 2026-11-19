@@ -129,8 +129,8 @@ class PortafolioFragment : Fragment() {
             ) {
                 val trabajo = fila.trabajo
                 // Sin una de las fotos se ve el logo (decisión del 23/10/2026).
-                ivAntes.mostrarFoto(trabajo.fotoAntesUri, scope)
-                ivDespues.mostrarFoto(trabajo.fotoDespuesUri, scope)
+                ivAntes.mostrarFoto(fila.fotoAntes, scope)
+                ivDespues.mostrarFoto(fila.fotoDespues, scope)
                 tvJardin.text = fila.nombreJardin
                 tvDestacado.visibility = if (trabajo.destacado) View.VISIBLE else View.GONE
                 tvServicio.setText(trabajo.tipoServicio.textoRes())

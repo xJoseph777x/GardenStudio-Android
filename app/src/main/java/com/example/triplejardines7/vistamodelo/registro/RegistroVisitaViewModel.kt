@@ -126,10 +126,11 @@ class RegistroVisitaViewModel : ViewModel() {
     // Observaciones (doble vía) y fotos de la galería.
     val observaciones = MutableLiveData("")
 
-    private val _fotoAntes = MutableLiveData<String?>(null)
-    val fotoAntes: LiveData<String?> get() = _fotoAntes
-    private val _fotoDespues = MutableLiveData<String?>(null)
-    val fotoDespues: LiveData<String?> get() = _fotoDespues
+    // Fotos elegidas, ya reducidas a JPEG por la vista.
+    private val _fotoAntes = MutableLiveData<ByteArray?>(null)
+    val fotoAntes: LiveData<ByteArray?> get() = _fotoAntes
+    private val _fotoDespues = MutableLiveData<ByteArray?>(null)
+    val fotoDespues: LiveData<ByteArray?> get() = _fotoDespues
 
     // El ViewModel no abre el selector de fotos: se lo pide al Fragment.
     private val _elegirFoto = MutableLiveData<Event<FotoRegistro>>()
@@ -217,10 +218,10 @@ class RegistroVisitaViewModel : ViewModel() {
         _elegirFoto.value = Event(foto)
     }
 
-    fun onFotoElegida(foto: FotoRegistro, uri: String) {
+    fun onFotoElegida(foto: FotoRegistro, bytes: ByteArray) {
         when (foto) {
-            FotoRegistro.ANTES -> _fotoAntes.value = uri
-            FotoRegistro.DESPUES -> _fotoDespues.value = uri
+            FotoRegistro.ANTES -> _fotoAntes.value = bytes
+            FotoRegistro.DESPUES -> _fotoDespues.value = bytes
         }
     }
 
@@ -232,8 +233,6 @@ class RegistroVisitaViewModel : ViewModel() {
             tipoServicio = _tipo.value,
             actividades = marcadas.toSet(),
             observaciones = observaciones.value.orEmpty(),
-            fotoAntesUri = _fotoAntes.value,
-            fotoDespuesUri = _fotoDespues.value,
             insumos = usados.toList()
         )
         val erroresEncontrados = datos.validar()
@@ -241,7 +240,8 @@ class RegistroVisitaViewModel : ViewModel() {
         if (erroresEncontrados.isNotEmpty()) return
 
         try {
-            registroRepositorio.registrarVisita(datos.aRegistro(LocalDateTime.now()))
+            val registro = datos.aRegistro(LocalDateTime.now())
+            registroRepositorio.registrarVisita(registro, _fotoAntes.value, _fotoDespues.value)
             _guardado.value = Event(Unit)
         } catch (e: ExistenciaInsuficienteException) {
             _errorAlFinalizar.value = Event(ErrorFinalizar.INVENTARIO)

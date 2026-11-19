@@ -16,7 +16,8 @@ enum class PerfilDestino {
     ESTADO_CUENTA,
     HISTORIAL,
     CALIFICAR,
-    CATALOGO
+    CATALOGO,
+    MENSAJES
 }
 
 // Perfil del cliente con sesión: muestra el Cliente ligado a su cuenta.

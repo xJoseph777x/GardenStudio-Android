@@ -25,7 +25,8 @@ enum class MenuDestino {
     PORTAFOLIO,
     REPORTES,
     PERFIL_CLIENTE,
-    USUARIOS
+    USUARIOS,
+    MENSAJES
 }
 
 // Tarjetas de cada rol (según la referencia, sección 1.3).
@@ -38,7 +39,8 @@ fun Rol.destinosMenu(): Set<MenuDestino> = when (this) {
         MenuDestino.CATALOGO,
         MenuDestino.PEDIDOS,
         MenuDestino.PAGOS,
-        MenuDestino.CONTRATOS
+        MenuDestino.CONTRATOS,
+        MenuDestino.MENSAJES
     )
     Rol.CLIENTE -> setOf(MenuDestino.PERFIL_CLIENTE, MenuDestino.CATALOGO, MenuDestino.PORTAFOLIO)
 }
@@ -76,6 +78,7 @@ class MenuViewModel : ViewModel() {
     val verReportes = visible(MenuDestino.REPORTES)
     val verPerfilCliente = visible(MenuDestino.PERFIL_CLIENTE)
     val verUsuarios = visible(MenuDestino.USUARIOS)
+    val verMensajes = visible(MenuDestino.MENSAJES)
 
     private val _navigationEvent = MutableLiveData<Event<MenuDestino>>()
     val navigationEvent: LiveData<Event<MenuDestino>> get() = _navigationEvent

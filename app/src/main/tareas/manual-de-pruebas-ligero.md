@@ -79,6 +79,7 @@ Entra con cada usuario y revisa **exactamente** estas tarjetas.
 - [ ] **M4** Cliente (`maria`): su perfil con los accesos Mi jardín, Mis pedidos, Estado de cuenta, Historial de servicios, Calificar servicios y Catálogo de plantas; y el botón **Cerrar sesión**.
 - [ ] **M5** El saludo cambia con el usuario (`Hola, Jorge Navarro`, etc.) y muestra su rol.
 - [ ] **M6** Cada tarjeta abre su pantalla; Atrás regresa al menú.
+- [ ] **M7** *(Solo en la ligera, tarea 97)* `admin` y `vendedor` tienen además la tarjeta **Mensajes**; `carlos` no. En el perfil de `maria` hay un acceso más: **Mensajes**.
 
 ## 3. Clientes (entra como `admin`)
 - [ ] **C1** La lista muestra los 3 clientes, por orden alfabético de nombre.
@@ -109,6 +110,7 @@ Entra con cada usuario y revisa **exactamente** estas tarjetas.
 - [ ] **P5** **Agregar foto** abre la galería; después el botón dice **Cambiar foto** y la foto se ve.
 - [ ] **P6** Planta válida: `Planta guardada`; en el catálogo sale **Agotada** (todavía no tiene inventario ligado).
 - [ ] **P7** El selector de temporada ofrece Primavera, Verano, Otoño, Invierno y Todo el año.
+- [ ] **P8** (tarea 95) Crea como `admin` una planta **con foto**. Cierra sesión y entra como `maria`: la planta se ve **con su foto** en el catálogo y en el detalle (no con el logo). También después de borrar los datos de la app (Ajustes → Apps → Garden Studio → Almacenamiento → Borrar datos).
 
 ## 6. Inventario
 - [ ] **I1** Se ven los 8 insumos. Con `Stock bajo`: **Lavanda, Crisantemo y Tierra preparada**. Ejemplos de texto: `Existencia: 12 piezas · Mínimo: 5`, `6 bultos`, `15 kg`.
@@ -193,13 +195,16 @@ Sigue con `admin`. Abre **Registrar** en la visita de **hoy** (Jardín Central).
 ## 12. Contratos
 - [ ] **CT1** La lista tiene 3 contratos. Ejemplo: `Mantenimiento general · 4 visitas al mes`, `Jardín: Jardín Central`, vigencia `dd/mm/aaaa al dd/mm/aaaa`, mensualidad `$1,500.00`. Estados: **Vigente**, **Por vencer** y **Vencido**.
 - [ ] **CT2** El filtro **Estado** (Todos, Vigente, Por vencer, Vencido) funciona.
-- [ ] **CT3** **Nuevo contrato** vacío: `Campo obligatorio` en Cliente, Jardín, Servicio, Visitas, Inicio, Fin y Mensualidad.
+- [ ] **CT3** **Nuevo contrato** vacío: `Campo obligatorio` en Cliente, Jardín, Servicio, Visitas, Jardinero, Hora, Inicio, Fin y Mensualidad.
 - [ ] **CT4** Al elegir el cliente, el menú de jardines ofrece **solo los de ese cliente**.
 - [ ] **CT5** Visitas al mes `0` o `32` → `Escribe un número de 1 a 31`.
 - [ ] **CT6** Fin igual o anterior al inicio → `El fin debe ser posterior al inicio`. Mensualidad `0` → error de monto.
 - [ ] **CT7** Al poner inicio y fin se lee `Se generarán N mensualidades` (una por mes de la vigencia; con una sola mensualidad dice `Se generará 1 mensualidad`).
 - [ ] **CT8** Contrato válido (María, Jardín Norte, hoy a +3 meses): `Contrato guardado`. En **Pagos** aparecen sus mensualidades (solo las exigibles) y el Adeudo total cambia igual que en la base.
 - [ ] **CT9** Un contrato que empieza en el futuro cuenta como **Vigente**.
+- [ ] **CT10** (tarea 96) Al elegir el Jardín Norte, **Jardinero de las visitas** ofrece solo a Ana Torres (Norte). Al cambiar de jardín, el jardinero se borra.
+- [ ] **CT11** (tarea 96) Con 4 visitas al mes, hoy a +3 meses y hora 10:00 se lee `Se programarán N visitas en la Agenda`. Al guardar, la **Agenda** muestra esas visitas del Jardín Norte con Ana a las 10:00, repartidas en cada mes.
+- [ ] **CT12** (tarea 96) Otro contrato con Ana a las 10:00 en las mismas fechas: `El jardinero ya tiene visitas a esa hora en alguna de las fechas` y no se guarda nada (ni contrato ni mensualidades ni visitas).
 
 ## 13. Portafolio
 - [ ] **PO1** Al inicio: `Todavía no hay trabajos con fotos` (los datos de ejemplo no tienen fotos).
@@ -209,6 +214,7 @@ Sigue con `admin`. Abre **Registrar** en la visita de **hoy** (Jardín Central).
 - [ ] **PO5** Con `maria` (Cliente) el Portafolio se ve **sin** botón de destacar.
 - [ ] **PO6** Detalle de María → **Ver portafolio** abre **Mi jardín**: selector de jardín, datos del jardín y los trabajos por fecha (sin destacados primero y sin botón de destacar).
 - [ ] **PO7** En **Mi jardín** de Ana: `Este cliente no tiene jardines`; en un jardín sin fotos: `Este jardín todavía no tiene trabajos con fotos`.
+- [ ] **PO8** (tarea 95) Las fotos del trabajo de **PO2** también se ven con otra cuenta (`maria`, en el Portafolio) y en **Mi jardín** del cliente del jardín, aunque no se eligieron en ese teléfono.
 
 ## 14. Reportes
 - [ ] **RE1** El periodo inicial es **Este mes**; hay chips Hoy, Esta semana, Este mes y Este año.
@@ -250,6 +256,18 @@ Sigue con `admin`. Abre **Registrar** en la visita de **hoy** (Jardín Central).
 - [ ] **PC5** *(Solo en la ligera, tarea 94)* Como `maria` no se ven los botones del personal: **Nuevo jardín** (Historial), **Programar visita** (detalle del jardín), **Nueva planta** (Catálogo), **Registrar pago** (Estado de cuenta), ni **Despachar/Entregar** o **Cancelar** en el detalle de un pedido. Como `admin` sí se ven.
 - [ ] **PC6** Una cuenta nueva creada en el Login (sin jardines, pedidos ni pagos) ve en cada pantalla su mensaje de vacío (`No hay pedidos para mostrar`, `Este cliente aún no tiene jardines`, adeudo `$0.00`), sin quedarse cargando.
 - [ ] **PC7** `admin` registra una visita de hoy del Jardín Central y pulsa **Omitir**; `maria` la ve en **Calificar servicios** y la califica; la visita desaparece de la lista.
+- [ ] **PC8** *(Tarea 97)* `maria` → **Mensajes**: `Todavía no hay mensajes` y la ayuda `Escribe a Garden Studio para pedir…`. **Enviar** vacío → `Campo obligatorio`. Escribe `Quiero una visita de poda el viernes` → sale a la derecha con `Tú · fecha`.
+- [ ] **PC9** *(Tarea 97)* `vendedor` → **Mensajes**: María López con su último mensaje y **Por responder**. Abre la conversación (`Con María López`): el mensaje de María sale a la izquierda. Contesta: al volver, el renglón ya no dice **Por responder**.
+- [ ] **PC10** *(Tarea 97)* `maria` ve la respuesta a la izquierda con el nombre de quien contestó (`Jorge Navarro · fecha`).
+
+## 17b. Avisos (solo en la ligera, tarea 98)
+Las notificaciones llegan con la app abierta o en segundo plano. La primera vez que un usuario entra en el teléfono no se avisa lo que ya existía.
+- [ ] **AV1** Al abrir la app por primera vez (Android 13 o más nuevo) pide permiso para notificaciones. Si se niega, la app funciona igual.
+- [ ] **AV2** Entra como `ana` y cierra sesión. Entra como `admin` y programa una visita del Jardín Norte para Ana. Cierra sesión y entra como `ana`: llega `Nueva visita en Jardín Norte` con la fecha y la hora.
+- [ ] **AV3** Un contrato con Ana de varias visitas (sección 12): al entrar `ana` llega **una sola** notificación `Tienes N avisos nuevos`.
+- [ ] **AV4** Entra como `maria` y cierra sesión. Como `admin`, registra una visita de un jardín de María (Omitir la calificación), crea un pedido de María y despáchalo (el servicio adicional se registra ya pagado y no se avisa) y contesta en sus Mensajes. Entra como `maria`: llegan `Califica tu visita en…`, `Cargo nuevo de $…` y `Mensaje de Laura Castillo`.
+- [ ] **AV5** Con `vendedor` con sesión (app en segundo plano), un mensaje de María llega como `Mensaje de María López…`. (Con un solo teléfono: entra como `vendedor`, cierra sesión, escribe como `maria` y vuelve a entrar como `vendedor`.)
+- [ ] **AV6** Reabrir la app o volver a entrar con el mismo usuario no repite lo ya avisado. Tocar una notificación abre la app.
 
 ## 18. Comportamiento general
 - [ ] **G1** **Rotar el teléfono** en un formulario con datos escritos (Nuevo cliente, Nuevo pedido, Registrar visita) no pierde lo escrito ni las opciones elegidas.
@@ -270,6 +288,10 @@ La rama ligera cambió el código, no las pantallas. Estas diferencias son por d
 - **Sesión recordada**: en la base, cerrar la app cierra la sesión; en la ligera, la app vuelve a abrir con el último usuario hasta que se pulse **Cerrar sesión**.
 - **Sin internet no se puede iniciar sesión** con otro usuario (Firebase revisa la contraseña en el servidor); el mensaje es el mismo `Usuario o contraseña incorrectos`.
 - **Crear cuenta en el Login** (tarea 93): la base no lo tiene. En la ligera una persona se crea su cuenta, siempre de **Cliente**; las del personal las sigue creando el Administrador en Usuarios.
+- **El contrato programa sus visitas** (tarea 96): en la base, Nuevo contrato no pide jardinero ni hora y no crea visitas; en la ligera los pide y programa las visitas de la vigencia en la Agenda.
+- **Avisos** (tarea 98): la base no avisa nada. En la ligera llegan notificaciones de visitas nuevas (Jardinero), cargos, visitas por calificar y respuestas (Cliente) y mensajes de clientes (Administrador y Vendedor).
+- **Mensajes** (tarea 97): la base no los tiene. En la ligera el Cliente escribe a Garden Studio desde **Mi perfil → Mensajes** y el Administrador y el Vendedor contestan desde la tarjeta **Mensajes** del menú.
+- **Las fotos se ven en todos los teléfonos** (tarea 95): en la base solo se veían en el teléfono que las eligió; en los demás salía el logo. En la ligera se guardan reducidas en Firestore. Al elegir una foto pasa un momento antes de que se vea (se está reduciendo).
 - **El Cliente no ve los botones del personal** (tarea 94): en la base, las pantallas que abre el Cliente desde Mi perfil muestran Nuevo jardín, Programar visita, Nueva planta, Registrar pago y los botones del pedido; en la ligera solo los ve el personal, y el Cliente solo puede leer sus propios datos.
 - **Límite de dinero**: los importes se guardan en `Int`. El máximo es **$21,474,836.47**; un monto mayor se rechaza.
 - **Decimales**: la superficie y los promedios se guardan como enteros (centésimas), pero se muestran igual (`80.5 m²`, `4.5` estrellas).
@@ -292,21 +314,22 @@ Con el punto, el rol y lo que pasa en cada versión puedo ubicar la causa en el 
 | Sección | Puntos | OK | Fallas | Notas |
 |---|---|---|---|---|
 | 1 Login | 13 | | | |
-| 2 Menú por rol | 6 | | | |
+| 2 Menú por rol | 7 | | | |
 | 3 Clientes | 10 | | | |
 | 4 Jardines | 7 | | | |
-| 5 Catálogo | 7 | | | |
+| 5 Catálogo | 8 | | | |
 | 6 Inventario | 8 | | | |
 | 7 Agenda | 14 | | | |
 | 8 Registro de visitas | 10 | | | |
 | 9 Valoración | 7 | | | |
 | 10 Pedidos | 12 | | | |
 | 11 Pagos | 11 | | | |
-| 12 Contratos | 9 | | | |
-| 13 Portafolio | 7 | | | |
+| 12 Contratos | 12 | | | |
+| 13 Portafolio | 8 | | | |
 | 14 Reportes | 7 | | | |
 | 15 Dashboard | 8 | | | |
 | 16 Usuarios | 10 | | | |
-| 17 Perfil del cliente | 7 | | | |
+| 17 Perfil del cliente | 10 | | | |
+| 17b Avisos | 6 | | | |
 | 18 General | 8 | | | |
-| **Total** | **161** | | | |
+| **Total** | **176** | | | |

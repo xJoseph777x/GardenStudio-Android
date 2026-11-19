@@ -1,7 +1,5 @@
 package com.example.triplejardines7.vista.planta
 
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -18,10 +16,12 @@ import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentPlantaFormBinding
 import com.example.triplejardines7.modelo.comun.ErrorCampo
 import com.example.triplejardines7.modelo.planta.CampoPlanta
+import com.example.triplejardines7.vista.comprimirFoto
 import com.example.triplejardines7.vista.mostrarFoto
 import com.example.triplejardines7.vistamodelo.planta.PlantaFormViewModel
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textfield.TextInputLayout
+import kotlinx.coroutines.launch
 
 class PlantaFormFragment : Fragment() {
 
@@ -30,11 +30,12 @@ class PlantaFormFragment : Fragment() {
 
     private val viewModel: PlantaFormViewModel by viewModels()
 
-    // Selector de fotos de Android: no necesita permisos de almacenamiento.
+    // Selector de fotos de Android: no necesita permisos de almacenamiento. La foto se reduce
+    // a JPEG para guardarla en Firestore (tarea 95).
     private val elegirFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        uri?.let {
-            conservarPermiso(it)
-            viewModel.onFotoElegida(it.toString())
+        if (uri == null) return@registerForActivityResult
+        viewLifecycleOwner.lifecycleScope.launch {
+            comprimirFoto(requireContext(), uri)?.let { viewModel.onFotoElegida(it) }
         }
     }
 
@@ -53,11 +54,11 @@ class PlantaFormFragment : Fragment() {
         binding.lifecycleOwner = viewLifecycleOwner
 
         // Sin foto elegida, la tarjeta queda vacía con su texto "Agregar foto".
-        viewModel.fotoUri.observe(viewLifecycleOwner) { uri ->
-            if (uri == null) {
+        viewModel.foto.observe(viewLifecycleOwner) { foto ->
+            if (foto == null) {
                 binding.ivFoto.setImageDrawable(null)
             } else {
-                binding.ivFoto.mostrarFoto(uri, viewLifecycleOwner.lifecycleScope)
+                binding.ivFoto.mostrarFoto(foto, viewLifecycleOwner.lifecycleScope)
             }
         }
 
@@ -90,17 +91,6 @@ class PlantaFormFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    // Permiso de lectura permanente sobre la foto. Si el sistema no lo concede,
-    // la foto se ve igual mientras la app esté abierta.
-    private fun conservarPermiso(uri: Uri) {
-        try {
-            requireContext().contentResolver
-                .takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        } catch (e: SecurityException) {
-            // Sin permiso permanente: no impide usar la foto ahora.
-        }
     }
 
     private fun CampoPlanta.toInputLayout(): TextInputLayout = when (this) {

@@ -9,7 +9,7 @@ enum class CampoPlanta {
 }
 
 // Datos del alta de planta tal como se escriben en el formulario.
-// Obligatorios: nombre y precio (mayor que 0). La guía de cuidado y la foto son opcionales.
+// Obligatorios: nombre y precio (mayor que 0). La guía de cuidado es opcional; la foto va aparte.
 data class DatosPlanta(
     val nombre: String,
     val precio: String,
@@ -17,8 +17,7 @@ data class DatosPlanta(
     val cuidados: String,
     val riego: String,
     val poda: String,
-    val fertilizacion: String,
-    val fotoUri: String?
+    val fertilizacion: String
 ) {
 
     // Errores por campo; vacío si los datos son válidos.
@@ -47,7 +46,6 @@ data class DatosPlanta(
         cuidados = cuidados.trim().ifEmpty { null },
         riego = riego.trim().ifEmpty { null },
         poda = poda.trim().ifEmpty { null },
-        fertilizacion = fertilizacion.trim().ifEmpty { null },
-        fotoUri = fotoUri
+        fertilizacion = fertilizacion.trim().ifEmpty { null }
     )
 }

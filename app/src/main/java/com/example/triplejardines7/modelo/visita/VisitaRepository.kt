@@ -64,6 +64,33 @@ class VisitaRepository(
         return nueva
     }
 
+    // Visitas de un contrato nuevo (tarea 96), anotadas en su lote para guardarse juntas. Mismos
+    // controles que el alta: si alguna choca con otra visita del jardinero, lanza
+    // HorarioOcupadoException y no anota ninguna. Devuelve las visitas con su id.
+    fun programarVisitas(nuevas: List<Visita>, lote: WriteBatch): List<Visita> {
+        val ahora = LocalDateTime.now()
+        for (visita in nuevas) {
+            require(!yaPaso(visita.fecha, visita.hora, ahora)) { "La fecha y hora ya pasaron" }
+            require(jardinRepository.buscarJardin(visita.jardinId) != null) { "No existe el jardín ${visita.jardinId}" }
+            require(usuarioRepository.buscarJardinero(visita.jardineroId) != null) {
+                "No existe el jardinero ${visita.jardineroId}"
+            }
+            if (horarioOcupado(visita.copy(id = 0))) throw HorarioOcupadoException(visita.jardineroId)
+        }
+
+        // Ids nuevos: desde el mayor que ya existe + 1.
+        val primerId = (visitas.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1
+        val programadas = nuevas.mapIndexed { i, visita ->
+            visita.copy(id = primerId + i, estado = EstadoVisita.PROGRAMADA)
+        }
+        for (visita in programadas) {
+            lote.set(coleccion.document(visita.id.toString()), aDocumento(visita))
+        }
+        // Se muestran enseguida; Firestore las sube cuando hay internet.
+        listaVisitas.value = (visitas.value.orEmpty() + programadas).ordenadas()
+        return programadas
+    }
+
     // Solo visitas programadas. Mismo control de horario que el alta.
     fun reasignarVisita(visitaId: Int, jardineroId: Int): Visita {
         val actual = buscarProgramada(visitaId)

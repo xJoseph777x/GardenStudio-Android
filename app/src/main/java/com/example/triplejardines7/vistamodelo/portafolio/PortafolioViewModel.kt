@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.map
 import com.example.triplejardines7.modelo.AppModule
+import com.example.triplejardines7.modelo.comun.FotoRepository
 import com.example.triplejardines7.modelo.jardin.Jardin
 import com.example.triplejardines7.modelo.portafolio.TrabajoPortafolio
 import com.example.triplejardines7.modelo.registro.TipoServicio
@@ -13,10 +14,12 @@ import com.example.triplejardines7.modelo.usuario.Rol
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Trabajo con el nombre de su jardín.
+// Trabajo con el nombre de su jardín y sus fotos (null si no tiene o mientras llegan).
 data class FilaTrabajo(
     val trabajo: TrabajoPortafolio,
-    val nombreJardin: String
+    val nombreJardin: String,
+    val fotoAntes: ByteArray?,
+    val fotoDespues: ByteArray?
 )
 
 // Portafolio general: registros de visita con fotos, destacados primero. Filtros por jardín, tipo de
@@ -25,6 +28,7 @@ class PortafolioViewModel : ViewModel() {
 
     private val repositorio = AppModule.providePortafolioRepository()
     private val jardinRepositorio = AppModule.provideJardinRepository()
+    private val fotoRepositorio = AppModule.provideFotoRepository()
 
     val puedeDestacar: Boolean = AppModule.provideAuthRepository().sesion.value?.rol == Rol.ADMINISTRADOR
 
@@ -52,6 +56,7 @@ class PortafolioViewModel : ViewModel() {
         filas.addSource(_filtroJardin) { armarFilas() }
         filas.addSource(_filtroServicio) { armarFilas() }
         filas.addSource(_soloDestacados) { armarFilas() }
+        filas.addSource(fotoRepositorio.fotos) { armarFilas() }
     }
     val filas: LiveData<List<FilaTrabajo>> get() = _filas
 
@@ -100,14 +105,23 @@ class PortafolioViewModel : ViewModel() {
         val conTrabajos = trabajos.map { it.jardinId }.toSet()
         _jardines.value = jardinesConNombre.filter { it.id in conTrabajos }.sortedBy { it.nombre.lowercase() }
 
+        // Solo se piden las fotos de los trabajos que se ven.
         val visibles = trabajos
-            .map { FilaTrabajo(it, jardinPorId[it.jardinId]?.nombre.orEmpty()) }
             .filter {
-                (jardinElegido == null || it.trabajo.jardinId == jardinElegido) &&
-                    (servicioElegido == null || it.trabajo.tipoServicio == servicioElegido) &&
-                    (!soloDestacados || it.trabajo.destacado)
+                (jardinElegido == null || it.jardinId == jardinElegido) &&
+                    (servicioElegido == null || it.tipoServicio == servicioElegido) &&
+                    (!soloDestacados || it.destacado)
             }
+            .map { filaTrabajo(it, jardinPorId[it.jardinId]?.nombre.orEmpty(), fotoRepositorio) }
         _vacioPorFiltro.value = visibles.isEmpty() && trabajos.isNotEmpty()
         _filas.value = visibles
     }
 }
+
+// También la usa "Mi jardín" (PortafolioClienteViewModel).
+fun filaTrabajo(trabajo: TrabajoPortafolio, nombreJardin: String, fotoRepositorio: FotoRepository) = FilaTrabajo(
+    trabajo = trabajo,
+    nombreJardin = nombreJardin,
+    fotoAntes = fotoRepositorio.buscarFoto(trabajo.fotoAntes),
+    fotoDespues = fotoRepositorio.buscarFoto(trabajo.fotoDespues)
+)

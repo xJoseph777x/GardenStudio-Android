@@ -2157,3 +2157,47 @@ Con las reglas publicadas por la usuaria, un Cliente solo lee su cliente, sus ja
 
 # Caminos futuros (15/11/2026)
 - **Creado:** `tareas/caminos-futuros.md`, con las 4 opciones que quedaron después de la tarea 94 (manual de pruebas, reglas por rol para el personal, cerrar lo que el Cliente todavía lee y "¿Olvidaste tu contraseña?"). No son tareas aprobadas; no cambia código.
+
+# Estado de las tareas 95 a 98: Uso real (rama `ligero`, 19/11/2026)
+La usuaria pidió arreglar lo que faltaba para un uso real (avisos, que el Cliente pueda pedir cosas, visitas del contrato y fotos; dejó fuera las cuentas duplicadas) y eligió: fotos en Firestore, avisos dentro de la app, jardinero y hora en el contrato, y que el Cliente pida "mediante mensajería".
+
+## Resultado
+| Tarea | Qué hace | Estado |
+|---|---|---|
+| 95 Fotos en Firestore | Las fotos se reducen a JPEG de 800 px y se guardan en `fotos/<nombre>` en el lote de su planta o registro; se ven en todos los teléfonos | Código hecho; falta probar en el emulador (pide las reglas nuevas) |
+| 96 Visitas del contrato | "Nuevo contrato" pide jardinero y hora y programa las visitas de la vigencia en el mismo lote | Código hecho; prueba en el emulador abajo |
+| 97 Mensajes | Conversación por cliente; el Cliente escribe desde Mi perfil, el Administrador y el Vendedor contestan desde la tarjeta Mensajes | Código hecho; falta probar en el emulador (pide las reglas nuevas) |
+| 98 Avisos | Notificaciones de Android con lo nuevo de cada rol, sacadas de los datos que la app ya escucha | Código hecho; prueba en el emulador abajo |
+
+**Las reglas (`firestore.rules`) cambiaron y hay que publicarlas antes de usar esta versión:** con las reglas anteriores la app nueva no puede crear plantas ni registros (el campo `foto`/`fotoAntes`/`fotoDespues` no está permitido) ni mensajes.
+
+## Verificación
+| Punto | Estado | Evidencia |
+|---|---|---|
+| Compila | OK | `./gradlew :app:assembleDebug` después de cada tarea |
+| Sin `Long` ni `Double` | OK | grep del `CLAUDE.md`: sin resultados |
+| Firebase solo en `modelo/` | OK | grep `firebase` fuera de `modelo/`: 0 |
+| Clases nuevas generadas | OK | `FragmentMensajesBinding`, `MensajesViewModel`, `ConversacionesFragment` en `app/build` |
+| Emulador: permiso de avisos (AV1) | OK | Pixel_6a: al abrir sale "Allow Garden Studio to send you notifications?" |
+| Emulador: tarjetas Mensajes (M7) | OK | Perfil de `hugo.ruiz` con **Mensajes**; menú de `admin` con **Mensajes**; menú de `ana` sin ella |
+| Emulador: contrato vacío (CT3) | OK | `Campo obligatorio` también en Jardinero de las visitas y Hora de las visitas |
+| Emulador: jardineros de la zona (CT10) | OK | Con Jardín Norte el menú solo ofrece `Ana Torres · Norte` |
+| Emulador: contrato con visitas (CT11) | OK | María, Jardín Norte, Poda, 4 al mes, 19/11/2026 a 19/02/2027, 10:00: `Se programarán 13 visitas en la Agenda`, `Se generarán 4 mensualidades`; guardado; la Agenda muestra las visitas con Ana a las 10:00 (26 nov, 4 dic, 11 dic, 3 ene, 11 ene, 19 ene, 26 ene, 11 feb, 19 feb…) |
+| Emulador: horario ocupado (CT12) | OK | Otro contrato con Ana a las 10:00 (19/11 a 19/12): `El jardinero ya tiene visitas a esa hora en alguna de las fechas`; la lista sigue con 4 contratos |
+| Emulador: avisos del jardinero (AV3) | OK | `ana` entró antes (línea base vacía); después del contrato, al entrar: una sola notificación `Tienes 13 avisos nuevos`; `shared_prefs/avisos.xml` con `visita-15-2`… |
+| Emulador: sin repetir (AV6) | OK | App cerrada y abierta de nuevo: 0 notificaciones nuevas; sin `FATAL EXCEPTION` |
+| Emulador: fotos y mensajes (tareas 95 y 97) | PENDIENTE | Piden las reglas nuevas publicadas; con las anteriores la escucha de `mensajes` da `PERMISSION_DENIED` (visto en `logcat`) |
+| Emulador: aviso suelto (AV2), cliente (AV4) y personal (AV5) | PENDIENTE | AV4 y AV5 dependen de los mensajes; quedan para la pasada del manual |
+
+## Archivos
+- **Creados:** `tareas/95-fotos-en-firestore.md`, `96-visitas-del-contrato.md`, `97-mensajes-cliente-personal.md`, `98-avisos-en-la-app.md`; `modelo/comun/FotoRepository.kt`; `modelo/mensaje/Mensaje.kt`, `MensajeRepository.kt`; `modelo/aviso/Aviso.kt`; `vistamodelo/mensaje/ConversacionesViewModel.kt`, `MensajesViewModel.kt`; `vistamodelo/aviso/AvisosViewModel.kt`; `vista/mensaje/ConversacionesFragment.kt`, `MensajesFragment.kt`; `vista/aviso/Notificaciones.kt`; `res/layout/fragment_conversaciones.xml`, `fragment_mensajes.xml`, `item_conversacion.xml`, `item_mensaje.xml`; `res/drawable/ic_aviso.xml`.
+- **Modificados:** `MainActivity.kt`, `AndroidManifest.xml`, `modelo/AppModule.kt`; planta (`Planta.kt`, `PlantaRepository.kt`, `ValidacionPlanta.kt`), registro (`RegistroVisita.kt`, `RegistroVisitaRepository.kt`, `ValidacionRegistroVisita.kt`), portafolio (`Portafolio.kt`, `PortafolioRepository.kt`), contrato (`Contrato.kt`, `ValidacionContrato.kt`, `ContratoRepository.kt`), `modelo/visita/VisitaRepository.kt`; `vista/Fotos.kt`; ViewModels y Fragments de planta, registro, portafolio, contrato (formulario), menú y perfil del cliente; `res/layout/fragment_contrato_form.xml`, `fragment_menu.xml`, `fragment_perfil_cliente.xml`, `res/navigation/nav_graph.xml`, `res/values/strings.xml`; `firestore.rules`, `CLAUDE.md`, `tareas/manual-de-pruebas-ligero.md` (176 puntos).
+
+## Desviaciones / notas
+- **Tarea 98:** la opción elegida hablaba de una colección `avisos` y de una lista de avisos en el menú. Los avisos salen de los datos que cada rol ya escucha (sin colección ni reglas nuevas, sin tocar los lotes de los demás módulos), y no hay pantalla nueva: las listas ya existen (Agenda, Estado de cuenta, Calificar servicios, Mensajes con "Por responder"). Explicado en la tarea.
+- **Tarea 97:** el nombre de cada mensaje lo pone Firestore (no "mayor + 1"), porque los dos lados escriben sin ver todos los mensajes. Una lista vacía de la caché espera al servidor (para que los avisos no tomen como nuevos los mensajes viejos).
+- **Tarea 95:** no se pudo revisar desde fuera si en Firestore hay fotos guardadas como URI (no se dio permiso para leer la base con la cuenta `admin`). El código las acepta: la planta con URI se ve con el logo y el registro con URI sigue en el portafolio con el logo.
+- **Tarea 95:** se tocó `PortafolioRepository.kt` solo para corregir un comentario que hablaba de URIs (anotado en la tarea).
+- **Manual, AV4 (corregido al preparar la prueba en dos teléfonos):** decía crear un servicio adicional para el aviso de cargo, pero ese cargo se registra ya pagado y no se avisa; ahora dice despachar un pedido de María.
+- **Datos de prueba que quedaron en Firestore:** contrato de María (Jardín Norte, Poda, 19/11/2026 a 19/02/2027, $700.00) con sus 4 mensualidades y 13 visitas programadas para Ana a las 10:00. Se borran en la consola si no se quieren.
+- No se hizo commit.
