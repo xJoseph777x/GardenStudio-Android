@@ -2200,4 +2200,4 @@ La usuaria pidió arreglar lo que faltaba para un uso real (avisos, que el Clien
 - **Tarea 95:** se tocó `PortafolioRepository.kt` solo para corregir un comentario que hablaba de URIs (anotado en la tarea).
 - **Manual, AV4 (corregido al preparar la prueba en dos teléfonos):** decía crear un servicio adicional para el aviso de cargo, pero ese cargo se registra ya pagado y no se avisa; ahora dice despachar un pedido de María.
 - **Datos de prueba que quedaron en Firestore:** contrato de María (Jardín Norte, Poda, 19/11/2026 a 19/02/2027, $700.00) con sus 4 mensualidades y 13 visitas programadas para Ana a las 10:00. Se borran en la consola si no se quieren.
-- No se hizo commit.
+- **Commit y push (19/11/2026, a pedido de la usuaria):** `ffc304b` "Tareas 95 a 98: fotos en Firestore, visitas del contrato, mensajes y avisos", subido a `origin/ligero` (junto con `0ac37e3`, que estaba sin subir). La prueba en dos teléfonos sigue pendiente: el Vendedor ve "No se pudieron cargar los mensajes"; lo más probable es que las reglas nuevas no estén publicadas.
