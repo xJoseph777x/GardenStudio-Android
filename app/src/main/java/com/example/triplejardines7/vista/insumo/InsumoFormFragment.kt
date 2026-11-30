@@ -27,7 +27,6 @@ class InsumoFormFragment : Fragment() {
 
     private val viewModel: InsumoFormViewModel by viewModels()
 
-    // Plantas que muestra el menú desplegable, en el mismo orden que sus opciones.
     private var plantas: List<Planta> = emptyList()
 
     override fun onCreateView(
@@ -44,7 +43,6 @@ class InsumoFormFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        // Opciones de los menús: los textos necesitan Context, por eso los pone la vista.
         binding.etTipo.setSimpleItems(TipoInsumo.entries.map { getString(it.textoRes()) }.toTypedArray())
         binding.etTipo.setOnItemClickListener { _, _, posicion, _ ->
             viewModel.onTipoSeleccionado(TipoInsumo.entries[posicion])
@@ -62,7 +60,6 @@ class InsumoFormFragment : Fragment() {
             binding.etPlanta.setSimpleItems(lista.map { it.nombre }.toTypedArray())
         }
 
-        // El texto elegido se vuelve a poner desde el ViewModel (por ejemplo, al girar la pantalla).
         viewModel.tipo.observe(viewLifecycleOwner) { tipo ->
             tipo?.let { binding.etTipo.setText(getString(it.textoRes()), false) }
         }

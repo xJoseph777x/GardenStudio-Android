@@ -11,6 +11,7 @@ import com.example.triplejardines7.modelo.comun.Dinero
 import com.example.triplejardines7.modelo.insumo.Disponibilidad
 import com.example.triplejardines7.modelo.planta.Planta
 import com.example.triplejardines7.vistamodelo.Estado
+import com.example.triplejardines7.vistamodelo.Event
 
 class PlantaDetalleViewModel : ViewModel() {
 
@@ -18,7 +19,6 @@ class PlantaDetalleViewModel : ViewModel() {
     private val fotoRepositorio = AppModule.provideFotoRepository()
     private var plantaId = 0
 
-    // La planta se busca en la lista cada vez que cambia: así aparece aunque Firestore tarde en entregarla.
     private val plantaActual = MutableLiveData<Int>()
     val planta: LiveData<Planta?> =
         plantaActual.switchMap { id -> repositorio.plantas.map { lista -> lista.find { it.id == id } } }
@@ -30,7 +30,6 @@ class PlantaDetalleViewModel : ViewModel() {
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasPlanta: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // null mientras llega de Firestore o si no tiene foto.
     val foto: LiveData<ByteArray?> = MediatorLiveData<ByteArray?>().also { datos ->
         datos.addSource(planta) { datos.value = fotoRepositorio.buscarFoto(it?.foto) }
         datos.addSource(fotoRepositorio.fotos) { datos.value = fotoRepositorio.buscarFoto(planta.value?.foto) }
@@ -43,7 +42,6 @@ class PlantaDetalleViewModel : ViewModel() {
     val poda: LiveData<String> = planta.map { it?.poda.orEmpty() }
     val fertilizacion: LiveData<String> = planta.map { it?.fertilizacion.orEmpty() }
 
-    // Cada dato de la guía que falta se oculta; sin ninguno, se oculta la sección.
     val tieneCuidados: LiveData<Boolean> = cuidados.map { it.isNotEmpty() }
     val tieneRiego: LiveData<Boolean> = riego.map { it.isNotEmpty() }
     val tienePoda: LiveData<Boolean> = poda.map { it.isNotEmpty() }
@@ -57,9 +55,25 @@ class PlantaDetalleViewModel : ViewModel() {
     }
     val tieneDisponibilidad: LiveData<Boolean> = disponibilidad.map { true }
 
+    val esAdministrador: Boolean = AppModule.provideAuthRepository().esAdministrador
+
+    private val _elegirFoto = MutableLiveData<Event<Unit>>()
+    val elegirFotoEvent: LiveData<Event<Unit>> get() = _elegirFoto
+
+    private val _fotoCambiada = MutableLiveData<Event<Boolean>>()
+    val fotoCambiada: LiveData<Event<Boolean>> get() = _fotoCambiada
+
     fun mostrarPlanta(id: Int) {
         if (id == plantaId) return
         plantaId = id
         plantaActual.value = id
+    }
+
+    fun onCambiarFoto() {
+        if (esAdministrador) _elegirFoto.value = Event(Unit)
+    }
+
+    fun onFotoElegida(foto: ByteArray) {
+        repositorio.cambiarFoto(plantaId, foto) { exito -> _fotoCambiada.value = Event(exito) }
     }
 }

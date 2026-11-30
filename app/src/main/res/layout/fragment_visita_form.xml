@@ -40,7 +40,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Sección: Lugar -->
             <TextView
                 android:id="@+id/tvSeccionLugar"
                 android:layout_width="match_parent"
@@ -50,7 +49,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Opciones de jardín y jardinero: las pone el Fragment (setSimpleItems). -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilJardin"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -67,7 +65,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- La zona es la del jardín elegido: solo se muestra. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilZona"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -88,7 +85,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Sección: Fecha y hora -->
             <TextView
                 android:id="@+id/tvSeccionHorario"
                 android:layout_width="match_parent"
@@ -154,7 +150,6 @@
 
             </LinearLayout>
 
-            <!-- Sección: Asignación -->
             <TextView
                 android:id="@+id/tvSeccionAsignacion"
                 android:layout_width="match_parent"

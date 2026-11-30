@@ -88,7 +88,6 @@
                                 android:textColor="?attr/colorOnSurface"
                                 tools:text="Pedido #0001" />
 
-                            <!-- Texto y color del estado: los pone el Fragment. -->
                             <TextView
                                 android:id="@+id/tvEstado"
                                 android:layout_width="wrap_content"
@@ -131,7 +130,6 @@
                     android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <!-- Líneas del pedido: las llena el ViewHolder. -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvDetalle"
                     android:layout_width="match_parent"
@@ -141,7 +139,6 @@
                     tools:itemCount="3"
                     tools:listitem="@layout/item_detalle_pedido" />
 
-                <!-- Total del pedido: lo calcula el ViewModel. -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardTotal"
                     style="@style/Widget.Material3.CardView.Filled"
@@ -178,7 +175,6 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Seguimiento del estado: siguiente paso (oculto si no hay) y cancelar (solo Pendiente). -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnCambiarEstado"
                     style="@style/Widget.Material3.Button"

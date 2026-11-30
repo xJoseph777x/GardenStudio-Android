@@ -4,7 +4,7 @@ import androidx.annotation.StringRes
 import com.example.triplejardines7.R
 import com.example.triplejardines7.modelo.planta.Temporada
 
-// Texto visible de cada temporada (los ViewModels no usan Context; lo resuelve la vista).
+// Texto visible de cada temporada (los ViewModels no usan Context
 @StringRes
 fun Temporada.textoRes(): Int = when (this) {
     Temporada.PRIMAVERA -> R.string.temporada_primavera

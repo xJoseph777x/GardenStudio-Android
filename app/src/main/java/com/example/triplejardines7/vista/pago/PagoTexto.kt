@@ -12,7 +12,7 @@ import com.example.triplejardines7.vistamodelo.visita.formatearFecha
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// Textos y colores de los cargos (los ViewModels no usan Context; los resuelve la vista).
+// Textos y colores de los cargos (los ViewModels no usan Context
 @StringRes
 fun TipoPago.textoRes(): Int = when (this) {
     TipoPago.MENSUALIDAD -> R.string.tipo_pago_mensualidad
@@ -36,7 +36,6 @@ fun EstadoPago.colorAttr(): Int = when (this) {
 
 private val FORMATO_MES: DateTimeFormatter = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-MX"))
 
-// "Mensualidad octubre 2026", "Pedido #0002" o el concepto escrito del servicio adicional.
 fun Context.conceptoPago(pago: Pago): String = when (pago.tipo) {
     TipoPago.MENSUALIDAD -> getString(R.string.pago_concepto_mensualidad, pago.fechaLimite.format(FORMATO_MES))
     TipoPago.COMPRA_PLANTAS -> pago.pedidoId
@@ -45,7 +44,7 @@ fun Context.conceptoPago(pago: Pago): String = when (pago.tipo) {
     TipoPago.SERVICIO_ADICIONAL -> pago.concepto ?: getString(R.string.tipo_pago_servicio_adicional)
 }
 
-// "Pagado el …" si ya se pagó; si no, "Vence el …".
+// "Pagado el …" si ya se pagó
 fun Context.fechaPago(pago: Pago): String = pago.fechaPago
     ?.let { getString(R.string.pago_fecha_pago, formatearFecha(it)) }
     ?: getString(R.string.pago_fecha_limite, formatearFecha(pago.fechaLimite))

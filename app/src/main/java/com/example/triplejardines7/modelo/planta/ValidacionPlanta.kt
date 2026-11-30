@@ -9,7 +9,6 @@ enum class CampoPlanta {
 }
 
 // Datos del alta de planta tal como se escriben en el formulario.
-// Obligatorios: nombre y precio (mayor que 0). La guía de cuidado es opcional; la foto va aparte.
 data class DatosPlanta(
     val nombre: String,
     val precio: String,
@@ -20,7 +19,6 @@ data class DatosPlanta(
     val fertilizacion: String
 ) {
 
-    // Errores por campo; vacío si los datos son válidos.
     fun validar(): Map<CampoPlanta, ErrorCampo> {
         val errores = mutableMapOf<CampoPlanta, ErrorCampo>()
 
@@ -38,7 +36,6 @@ data class DatosPlanta(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío).
     fun aPlanta(): Planta = Planta(
         nombre = nombre.trim(),
         precioCentavos = Dinero.leerPesos(precio) ?: 0,

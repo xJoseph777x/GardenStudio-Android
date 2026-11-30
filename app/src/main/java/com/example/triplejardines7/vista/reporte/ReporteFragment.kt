@@ -31,7 +31,6 @@ class ReporteFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        // Periodos: los textos necesitan Context, por eso las opciones las pone la vista.
         binding.etPeriodo.setSimpleItems(PeriodoReporte.entries.map { getString(it.textoRes()) }.toTypedArray())
         binding.etPeriodo.setOnItemClickListener { _, _, posicion, _ ->
             viewModel.onPeriodoSeleccionado(PeriodoReporte.entries[posicion])

@@ -23,8 +23,7 @@
             app:destination="@id/perfilClienteFragment"
             app:popUpTo="@id/loginFragment"
             app:popUpToInclusive="true" />
-
-        <!-- Registro de clientes (tarea 93). -->
+        
         <action
             android:id="@+id/action_login_to_crear_cuenta"
             app:destination="@id/crearCuentaFragment" />
@@ -43,7 +42,6 @@
         android:label="@string/dashboard"
         tools:layout="@layout/fragment_dashboard">
 
-        <!-- Accesos directos de cada tarjeta (mejora aprobada de la referencia). -->
         <action
             android:id="@+id/action_dashboard_to_visita"
             app:destination="@id/visitaFragment" />
@@ -170,7 +168,6 @@
             android:id="@+id/action_visita_to_registro_visita"
             app:destination="@id/registroVisitaFragment" />
 
-        <!-- true: solo las visitas que se pueden registrar (tarjeta "Registro de visitas" del menú). -->
         <argument
             android:name="soloPorRegistrar"
             android:defaultValue="false"
@@ -184,7 +181,6 @@
         android:label="@string/visita_form_titulo"
         tools:layout="@layout/fragment_visita_form">
 
-        <!-- -1: sin jardín elegido (desde la Agenda). Desde el detalle del jardín llega su id. -->
         <argument
             android:name="jardinId"
             android:defaultValue="-1"
@@ -202,7 +198,6 @@
             android:name="visitaId"
             app:argType="integer" />
 
-        <!-- Al finalizar el registro se pide la calificación (módulo 11); el registro sale de la pila. -->
         <action
             android:id="@+id/action_registro_visita_to_calificar_visita"
             app:destination="@id/calificarVisitaFragment"
@@ -217,7 +212,6 @@
         android:label="@string/pedido_titulo"
         tools:layout="@layout/fragment_pedido">
 
-        <!-- "Mis pedidos" del perfil del cliente; -1 = todos los pedidos. -->
         <argument
             android:name="clienteId"
             android:defaultValue="-1"
@@ -293,7 +287,6 @@
         android:label="@string/por_calificar_titulo"
         tools:layout="@layout/fragment_por_calificar">
 
-        <!-- "Calificar servicios" del perfil del cliente; -1 = todos los clientes. -->
         <argument
             android:name="clienteId"
             android:defaultValue="-1"
@@ -391,7 +384,6 @@
             android:id="@+id/action_menu_to_visita"
             app:destination="@id/visitaFragment" />
 
-        <!-- El registro necesita una visita: la tarjeta abre la Agenda con las visitas por registrar. -->
         <action
             android:id="@+id/action_menu_to_registro_visita"
             app:destination="@id/visitaFragment">
@@ -434,13 +426,11 @@
         <action
             android:id="@+id/action_menu_to_usuario"
             app:destination="@id/usuarioFragment" />
-
-        <!-- Mensajes de los clientes (tarea 97). -->
+        
         <action
             android:id="@+id/action_menu_to_conversaciones"
             app:destination="@id/conversacionesFragment" />
 
-        <!-- Cerrar sesión o sin sesión: se borra toda la pila (Atrás no regresa al menú). -->
         <action
             android:id="@+id/action_menu_to_login"
             app:destination="@id/loginFragment"
@@ -513,7 +503,6 @@
         android:label="@string/pago_form_titulo"
         tools:layout="@layout/fragment_pago_form">
 
-        <!-- -1: sin cliente ni cargo elegidos (desde la lista de pagos). -->
         <argument
             android:name="clienteId"
             android:defaultValue="-1"
@@ -633,13 +622,11 @@
         <action
             android:id="@+id/action_perfil_cliente_to_planta"
             app:destination="@id/plantaFragment" />
-
-        <!-- Su conversación con Garden Studio (tarea 97). -->
+        
         <action
-            android:id="@+id/action_perfil_cliente_to_mensajes"
-            app:destination="@id/mensajesFragment" />
+            android:id="@+id/action_perfil_cliente_to_conversaciones"
+            app:destination="@id/conversacionesFragment" />
 
-        <!-- Cerrar sesión o sin sesión: se borra toda la pila. -->
         <action
             android:id="@+id/action_perfil_cliente_to_login"
             app:destination="@id/loginFragment"
@@ -647,8 +634,7 @@
             app:popUpToInclusive="true" />
 
     </fragment>
-
-    <!-- Mensajes entre el Cliente y el personal (tarea 97). -->
+    
     <fragment
         android:id="@+id/conversacionesFragment"
         android:name="com.example.triplejardines7.vista.mensaje.ConversacionesFragment"
@@ -669,6 +655,10 @@
 
         <argument
             android:name="clienteId"
+            app:argType="integer" />
+
+        <argument
+            android:name="vendedorId"
             app:argType="integer" />
 
     </fragment>

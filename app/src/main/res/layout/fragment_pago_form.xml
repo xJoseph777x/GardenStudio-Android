@@ -42,7 +42,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Sección: Cliente -->
             <TextView
                 android:id="@+id/tvSeccionCliente"
                 android:layout_width="match_parent"
@@ -52,7 +51,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Opciones de cliente, tipo y cargo: las pone el Fragment (setSimpleItems). -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilCliente"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -69,7 +67,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Sección: Pago -->
             <TextView
                 android:id="@+id/tvSeccionPago"
                 android:layout_width="match_parent"
@@ -95,7 +92,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Mensualidad o compra de plantas: cargo sin pagar del cliente (el monto es el del cargo). -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilCargo"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -115,7 +111,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Servicio adicional: concepto y monto escritos. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilConcepto"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -135,7 +130,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Sección: Monto y fecha -->
             <TextView
                 android:id="@+id/tvSeccionMonto"
                 android:layout_width="match_parent"

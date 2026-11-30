@@ -42,7 +42,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Foto de la galería: tocar la tarjeta abre el selector de fotos. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardFoto"
                 style="@style/Widget.Material3.CardView.Outlined"
@@ -80,7 +79,6 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Sección: Datos -->
             <TextView
                 android:id="@+id/tvSeccionDatos"
                 android:layout_width="match_parent"
@@ -182,7 +180,6 @@
 
             </RadioGroup>
 
-            <!-- Sección: Guía de cuidado -->
             <TextView
                 android:id="@+id/tvSeccionCuidados"
                 android:layout_width="match_parent"

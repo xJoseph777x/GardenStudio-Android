@@ -8,7 +8,6 @@
     <string name="error_login_credenciales">Usuario o contraseña incorrectos</string>
     <string name="login_titulo">Garden Studio</string>
     <string name="login_subtitulo">Bienvenido a Garden Studio</string>
-    <string name="forgot_password">¿Olvidaste tu contraseña?</string>
     <string name="login_crear_cuenta">¿No tienes cuenta? Crear cuenta</string>
     <string name="crear_cuenta_titulo">Crear cuenta</string>
     <string name="crear_cuenta_subtitulo">Tu cuenta será de cliente. Las cuentas del personal las crea el Administrador.</string>
@@ -105,7 +104,6 @@
     <string name="unidad_kg">Kilogramo (kg)</string>
     <string name="unidad_litro">Litro</string>
     <string name="unidad_bulto">Bulto</string>
-    <!-- Cantidad con su unidad; %1$s es el número, con signo en el historial. -->
     <plurals name="cantidad_pieza">
         <item quantity="one">%1$s pieza</item>
         <item quantity="many">%1$s piezas</item>
@@ -395,9 +393,11 @@
     <string name="conversaciones_titulo">Mensajes</string>
     <string name="conversaciones_vacio">Todavía no hay mensajes de clientes</string>
     <string name="conversaciones_por_responder">Por responder</string>
+    <string name="conversaciones_sin_vendedores">Todavía no hay vendedores a quienes escribir</string>
+    <string name="conversaciones_cliente_con_vendedor">%1$s · con %2$s</string>
     <string name="mensajes_titulo">Mensajes</string>
     <string name="mensajes_con">Con %1$s</string>
-    <string name="mensajes_ayuda_cliente">Escribe a Garden Studio para pedir una visita o plantas, o para avisar que pagaste.</string>
+    <string name="mensajes_ayuda_cliente">Escribe a %1$s para pedir una visita o plantas, o para avisar que pagaste.</string>
     <string name="mensajes_vacio">Todavía no hay mensajes</string>
     <string name="mensajes_error_carga">No se pudieron cargar los mensajes</string>
     <string name="mensajes_escribir">Escribe un mensaje</string>
@@ -488,7 +488,7 @@
     <string name="usuario_form_guardado">Usuario guardado</string>
     <string name="usuario_form_error_guardar">No se pudo guardar el usuario</string>
     <string name="usuario_form_error_formato_usuario">Usa de 3 a 20 letras minúsculas, números, punto o guion bajo</string>
-    <string name="usuario_form_error_contrasena">Mínimo 6 caracteres</string>
+    <string name="usuario_form_error_contrasena">Entre 6 y 27 caracteres</string>
     <string name="usuario_form_error_repetido">Ese usuario ya existe</string>
     <string name="usuario_form_error_cliente_con_cuenta">Este cliente ya tiene cuenta</string>
     <string name="cliente_detalle_titulo">Detalle del cliente</string>
@@ -557,6 +557,9 @@
     <string name="planta_form_guardado">Planta guardada</string>
     <string name="planta_form_error_guardar">No se pudo guardar la planta</string>
     <string name="planta_detalle_error_carga">No se pudo cargar la planta</string>
+    <string name="planta_detalle_cambiar_foto">Cambiar foto</string>
+    <string name="planta_detalle_foto_cambiada">Foto actualizada</string>
+    <string name="planta_detalle_error_foto">No se pudo cambiar la foto</string>
     <string name="error_precio">El precio debe ser mayor que 0, con hasta 2 decimales</string>
     <string name="insumo_form_titulo">Nuevo insumo</string>
     <string name="insumo_form_seccion_datos">Datos</string>

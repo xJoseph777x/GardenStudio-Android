@@ -27,7 +27,6 @@ class PagoFragment : Fragment() {
 
     private val viewModel: PagoViewModel by viewModels()
 
-    // Opciones del filtro: "Todos" (null) y cada tipo.
     private val opcionesFiltro: List<TipoPago?> = listOf(null) + TipoPago.entries
 
     override fun onCreateView(

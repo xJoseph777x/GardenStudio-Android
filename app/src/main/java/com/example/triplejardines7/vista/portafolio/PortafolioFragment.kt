@@ -32,7 +32,6 @@ class PortafolioFragment : Fragment() {
 
     private val viewModel: PortafolioViewModel by viewModels()
 
-    // Opciones de los filtros: "Todos" (null) y los valores, en el mismo orden que los menús.
     private var opcionesJardin: List<Int?> = listOf(null)
     private val opcionesServicio: List<TipoServicio?> = listOf(null) + TipoServicio.entries
 
@@ -56,7 +55,6 @@ class PortafolioFragment : Fragment() {
         binding.rvTrabajos.layoutManager = LinearLayoutManager(requireContext())
         binding.rvTrabajos.adapter = adapter
 
-        // Filtro de jardín: los nombres los da el ViewModel; "Todos los jardines" necesita Context.
         binding.etJardin.setOnItemClickListener { _, _, posicion, _ ->
             viewModel.onJardinSeleccionado(opcionesJardin.getOrNull(posicion))
         }
@@ -128,14 +126,12 @@ class PortafolioFragment : Fragment() {
                 onCambiarDestacado: (FilaTrabajo) -> Unit
             ) {
                 val trabajo = fila.trabajo
-                // Sin una de las fotos se ve el logo (decisión del 23/10/2026).
                 ivAntes.mostrarFoto(fila.fotoAntes, scope)
                 ivDespues.mostrarFoto(fila.fotoDespues, scope)
                 tvJardin.text = fila.nombreJardin
                 tvDestacado.visibility = if (trabajo.destacado) View.VISIBLE else View.GONE
                 tvServicio.setText(trabajo.tipoServicio.textoRes())
                 tvFecha.text = formatearFecha(trabajo.fecha)
-                // Solo el Administrador destaca trabajos (fase 4).
                 btnDestacar.visibility = if (puedeDestacar) View.VISIBLE else View.GONE
                 btnDestacar.setText(
                     if (trabajo.destacado) R.string.portafolio_quitar_destacado else R.string.portafolio_destacar

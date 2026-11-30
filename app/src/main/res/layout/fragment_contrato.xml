@@ -27,7 +27,6 @@
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
-        <!-- Opciones del filtro ("Todos" y cada estado): las pone el Fragment. -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilEstado"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"

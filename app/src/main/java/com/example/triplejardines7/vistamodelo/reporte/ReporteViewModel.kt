@@ -14,8 +14,7 @@ import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.visita.formatearFecha
 import java.time.LocalDate
 
-// Seis indicadores del periodo de calendario elegido; al abrir, "Este mes".
-// No tiene datos propios: los calcula con los de Registro de visitas, Visitas, Pagos e Inventario.
+// Seis indicadores del periodo de calendario elegido
 class ReporteViewModel : ViewModel() {
 
     private val registroRepositorio = AppModule.provideRegistroVisitaRepository()
@@ -31,11 +30,9 @@ class ReporteViewModel : ViewModel() {
     private val _periodo = MutableLiveData(PeriodoReporte.MES)
     val periodo: LiveData<PeriodoReporte> get() = _periodo
 
-    // Fechas del periodo, para "Del ... al ...".
     val inicio: LiveData<String> = _periodo.map { formatearFecha(it.rango(LocalDate.now()).first) }
     val fin: LiveData<String> = _periodo.map { formatearFecha(it.rango(LocalDate.now()).second) }
 
-    // El reporte se calcula de nuevo con cada registro, visita, pago o movimiento de inventario.
     private val reporte = MediatorLiveData<Reporte>().also { datos ->
         datos.addSource(registroRepositorio.registros) { calcular() }
         datos.addSource(visitaRepositorio.visitas) { calcular() }

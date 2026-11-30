@@ -11,8 +11,11 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 
-// Las plantas del catálogo se guardan en la colección "plantas" de Firestore; cada documento se llama como su id.
-class PlantaRepository(private val fotoRepository: FotoRepository) {
+// Las plantas del catálogo se guardan en la colección "plantas" de Firestore
+class PlantaRepository(
+    private val fotoRepository: FotoRepository,
+    private val esAdministrador: () -> Boolean
+) {
 
     private val baseDeDatos = FirebaseFirestore.getInstance()
     private val coleccion = baseDeDatos.collection("plantas")
@@ -36,7 +39,6 @@ class PlantaRepository(private val fotoRepository: FotoRepository) {
 
     fun buscarPlanta(id: Int): Planta? = plantas.value.orEmpty().find { it.id == id }
 
-    // La foto (JPEG) es opcional y se guarda junto con la planta.
     fun agregarPlanta(planta: Planta, foto: ByteArray?): Planta {
         require(planta.nombre.isNotBlank() && planta.precioCentavos > 0) { "Faltan datos obligatorios" }
 
@@ -51,9 +53,28 @@ class PlantaRepository(private val fotoRepository: FotoRepository) {
         return nueva
     }
 
+    fun cambiarFoto(plantaId: Int, foto: ByteArray, alTerminar: (Boolean) -> Unit) {
+        val planta = buscarPlanta(plantaId)
+        if (planta == null || !esAdministrador()) {
+            alTerminar(false)
+            return
+        }
+        val version = planta.foto?.substringAfter("planta-$plantaId-", "1")?.toIntOrNull() ?: 0
+        val nombreFoto = "planta-$plantaId-${version + 1}"
+        val lote = baseDeDatos.batch()
+        fotoRepository.guardarFoto(nombreFoto, foto, lote)
+        planta.foto?.let { fotoRepository.borrarFoto(it, lote) }
+        lote.update(coleccion.document(plantaId.toString()), "foto", nombreFoto)
+        lote.commit()
+            .addOnSuccessListener { alTerminar(true) }
+            .addOnFailureListener {
+                Log.e("PlantaRepository", "No se pudo cambiar la foto", it)
+                alTerminar(false)
+            }
+    }
+
     private fun recibirPlantas(resultado: QuerySnapshot) {
         if (resultado.isEmpty) {
-            // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez.
             if (!resultado.metadata.isFromCache) escribirDatosDeEjemplo()
             return
         }
@@ -81,12 +102,10 @@ class PlantaRepository(private val fotoRepository: FotoRepository) {
         riego = documento.getString("riego"),
         poda = documento.getString("poda"),
         fertilizacion = documento.getString("fertilizacion"),
-        // Una "fotoUri" de antes de la tarea 95 no se lee: se ve el logo, como en los otros teléfonos.
         foto = documento.getString("foto")
     )
 
     private fun escribirDatosDeEjemplo() {
-        // DATOS-EJEMPLO: borrar antes de publicar
         val ejemplos = listOf(
             Planta(
                 id = 1,

@@ -9,13 +9,11 @@ enum class CampoPedido {
 }
 
 // Datos del alta de pedido tal como se eligen en el formulario.
-// Obligatorios: cliente y al menos una planta con cantidad mayor que 0.
 data class DatosPedido(
     val clienteId: Int?,
     val detalle: List<DetallePedido>
 ) {
 
-    // Errores por campo; vacío si los datos son válidos.
     fun validar(): Map<CampoPedido, ErrorCampo> {
         val errores = mutableMapOf<CampoPedido, ErrorCampo>()
         if (clienteId == null) errores[CampoPedido.CLIENTE] = ErrorCampo.OBLIGATORIO
@@ -23,7 +21,6 @@ data class DatosPedido(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío). La misma planta se junta en una línea.
     fun aPedido(fecha: LocalDate): Pedido = Pedido(
         clienteId = clienteId ?: 0,
         fecha = fecha,
@@ -31,7 +28,6 @@ data class DatosPedido(
     )
 }
 
-// Junta las líneas de la misma planta (con el primer precio) y quita las que no son mayores que 0.
 fun List<DetallePedido>.unidas(): List<DetallePedido> =
     groupBy { it.plantaId }
         .map { (_, lineas) -> lineas.first().copy(cantidad = lineas.sumOf { it.cantidad }) }

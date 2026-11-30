@@ -5,7 +5,7 @@ import androidx.annotation.StringRes
 import com.example.triplejardines7.R
 import com.example.triplejardines7.modelo.pedido.EstadoPedido
 
-// Texto y color de cada estado (los ViewModels no usan Context; lo resuelve la vista).
+// Texto y color de cada estado (los ViewModels no usan Context
 @StringRes
 fun EstadoPedido.textoRes(): Int = when (this) {
     EstadoPedido.PENDIENTE -> R.string.estado_pedido_pendiente

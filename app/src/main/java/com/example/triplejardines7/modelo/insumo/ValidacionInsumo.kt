@@ -22,8 +22,6 @@ fun leerCantidad(texto: String): Int? {
 }
 
 // Datos del alta de insumo tal como se escriben en el formulario.
-// Obligatorios: nombre, tipo y unidad; la planta, si el tipo es planta.
-// Existencia inicial y nivel mínimo vacíos cuentan como 0.
 data class DatosInsumo(
     val nombre: String,
     val tipo: TipoInsumo?,
@@ -33,7 +31,6 @@ data class DatosInsumo(
     val minimo: String
 ) {
 
-    // Errores por campo; vacío si los datos son válidos.
     fun validar(): Map<CampoInsumo, ErrorCampo> {
         val errores = mutableMapOf<CampoInsumo, ErrorCampo>()
 
@@ -53,7 +50,6 @@ data class DatosInsumo(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío).
     fun aInsumo(): Insumo = Insumo(
         nombre = nombre.trim(),
         tipo = tipo ?: TipoInsumo.OTRO,
@@ -65,15 +61,12 @@ data class DatosInsumo(
 }
 
 // Movimiento escrito en la ventana del inventario.
-// Entrada: cantidad que entra, mayor que 0.
-// Ajuste: existencia contada (0 o más), distinta de la actual; el movimiento guarda la diferencia.
 data class DatosMovimiento(
     val tipo: TipoMovimiento,
     val cantidad: String,
     val existenciaActual: Int
 ) {
 
-    // Error del campo cantidad, o null si es válido.
     fun validar(): ErrorCampo? {
         if (cantidad.isBlank()) return ErrorCampo.OBLIGATORIO
         val valor = leerCantidad(cantidad) ?: return ErrorCampo.FORMATO_INVALIDO

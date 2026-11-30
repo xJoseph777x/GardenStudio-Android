@@ -22,9 +22,6 @@ enum class CampoContrato {
 // Visitas al mes permitidas.
 private val VISITAS_POR_MES = 1..31
 
-// Datos del alta de contrato tal como se llenan en el formulario. Todos son obligatorios.
-// El jardinero y la hora no son del contrato: son los de sus visitas (tarea 96).
-// FORMATO_INVALIDO: visitas fuera de 1 a 31, fin que no es posterior al inicio o mensualidad no válida.
 data class DatosContrato(
     val clienteId: Int?,
     val jardinId: Int?,
@@ -37,7 +34,6 @@ data class DatosContrato(
     val mensualidad: String
 ) {
 
-    // Errores por campo; vacío si los datos son válidos.
     fun validar(): Map<CampoContrato, ErrorCampo> {
         val errores = mutableMapOf<CampoContrato, ErrorCampo>()
 
@@ -70,7 +66,6 @@ data class DatosContrato(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío).
     fun aContrato(): Contrato = Contrato(
         clienteId = clienteId ?: 0,
         jardinId = jardinId ?: 0,

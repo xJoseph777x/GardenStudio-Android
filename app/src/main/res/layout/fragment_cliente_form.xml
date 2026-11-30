@@ -40,7 +40,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Sección: Nombre -->
             <TextView
                 android:id="@+id/tvSeccionNombre"
                 android:layout_width="match_parent"
@@ -101,7 +100,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Sección: Identificación -->
             <TextView
                 android:id="@+id/tvSeccionIdentificacion"
                 android:layout_width="match_parent"
@@ -197,7 +195,6 @@
 
             </RadioGroup>
 
-            <!-- Sección: Contacto -->
             <TextView
                 android:id="@+id/tvSeccionContacto"
                 android:layout_width="match_parent"
@@ -241,7 +238,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Sección: Domicilio -->
             <TextView
                 android:id="@+id/tvSeccionDomicilio"
                 android:layout_width="match_parent"

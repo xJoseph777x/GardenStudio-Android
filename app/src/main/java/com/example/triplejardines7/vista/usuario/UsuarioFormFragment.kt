@@ -27,7 +27,6 @@ class UsuarioFormFragment : Fragment() {
 
     private val viewModel: UsuarioFormViewModel by viewModels()
 
-    // Clientes que muestra el menú, en el mismo orden que sus textos.
     private var clientes: List<Cliente> = emptyList()
 
     override fun onCreateView(
@@ -44,7 +43,6 @@ class UsuarioFormFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        // Rol: los textos necesitan Context, por eso las opciones las pone la vista.
         binding.etRol.setSimpleItems(Rol.entries.map { getString(it.textoRes()) }.toTypedArray())
         binding.etRol.setOnItemClickListener { _, _, posicion, _ ->
             viewModel.onRolSeleccionado(Rol.entries[posicion])
@@ -53,7 +51,6 @@ class UsuarioFormFragment : Fragment() {
             rol?.let { binding.etRol.setText(getString(it.textoRes()), false) }
         }
 
-        // Cliente ligado (solo rol Cliente): los que todavía no tienen cuenta.
         binding.etCliente.setOnItemClickListener { _, _, posicion, _ ->
             clientes.getOrNull(posicion)?.let { viewModel.onClienteSeleccionado(it) }
         }
@@ -65,7 +62,6 @@ class UsuarioFormFragment : Fragment() {
             binding.etCliente.setText(cliente?.nombres?.nombreCompleto.orEmpty(), false)
         }
 
-        // El ViewModel no puede traducir los errores sin Context: el texto se resuelve aquí.
         viewModel.errores.observe(viewLifecycleOwner) { errores ->
             CampoUsuario.entries.forEach { campo ->
                 campo.toInputLayout().error = errores[campo]?.let { getString(it.toMessageRes(campo)) }

@@ -13,7 +13,6 @@ import com.example.triplejardines7.vistamodelo.Event
 
 class JardinViewModel : ViewModel() {
 
-    // El Cliente no ve los botones del personal (tarea 94).
     val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
 
     private val repositorio = AppModule.provideJardinRepository()
@@ -22,7 +21,6 @@ class JardinViewModel : ViewModel() {
 
     val jardines: LiveData<List<Jardin>> = clienteId.switchMap { repositorio.jardinesDelCliente(it) }
 
-    // Empieza cargando hasta que Firestore entrega los jardines.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(jardines) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }

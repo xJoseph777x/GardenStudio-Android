@@ -11,7 +11,6 @@ enum class CampoJardin {
 }
 
 // Datos del alta de jardín tal como se escriben en el formulario.
-// Obligatorios: nombre, dirección y zona. Opcionales: superficie (m², mayor que 0) y descripción.
 data class DatosJardin(
     val clienteId: Int,
     val nombre: String,
@@ -21,7 +20,6 @@ data class DatosJardin(
     val descripcion: String
 ) {
 
-    // Errores por campo; vacío si los datos son válidos.
     fun validar(): Map<CampoJardin, ErrorCampo> {
         val errores = mutableMapOf<CampoJardin, ErrorCampo>()
 
@@ -39,7 +37,6 @@ data class DatosJardin(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío).
     fun aJardin(): Jardin = Jardin(
         clienteId = clienteId,
         nombre = nombre.trim(),
@@ -52,7 +49,6 @@ data class DatosJardin(
     private companion object {
         private val FORMATO_SUPERFICIE = Regex("^\\d+([.,]\\d{1,2})?$")
 
-        // Acepta punto o coma decimal: "120", "120.5" o "120,5". Devuelve centésimas de m².
         fun leerSuperficie(texto: String): Int? {
             val limpio = texto.trim()
             if (!FORMATO_SUPERFICIE.matches(limpio)) return null

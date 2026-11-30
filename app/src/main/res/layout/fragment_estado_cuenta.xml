@@ -52,7 +52,7 @@
                 android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
                 tools:visibility="gone" />
 
-            <!-- Cliente y sus contratos activos (un renglón por contrato: lo escribe el Fragment). -->
+            <!-- Cliente y sus contratos activos (un renglón por contrato -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardCliente"
                 android:visibility="@{viewModel.hasCuenta ? View.VISIBLE : View.GONE}"
@@ -88,7 +88,6 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Totales de los cargos exigibles: los calcula el ViewModel. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardResumen"
                 android:visibility="@{viewModel.hasCuenta ? View.VISIBLE : View.GONE}"
@@ -185,7 +184,6 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Sección: Cargos y pagos -->
             <TextView
                 android:id="@+id/tvSeccionMovimientos"
                 android:visibility="@{viewModel.hasCuenta ? View.VISIBLE : View.GONE}"

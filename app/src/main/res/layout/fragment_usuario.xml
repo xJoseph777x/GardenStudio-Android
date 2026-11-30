@@ -58,7 +58,6 @@
             android:visibility="@{viewModel.hasEmpty ? View.VISIBLE : View.GONE}"
             tools:visibility="visible" />
 
-        <!-- Filas: las llena el ViewHolder. -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rvUsuarios"
             android:layout_width="match_parent"

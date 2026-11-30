@@ -16,7 +16,6 @@ class InsumoViewModel : ViewModel() {
 
     val insumos: LiveData<List<Insumo>> = repositorio.insumos
 
-    // Empieza cargando hasta que Firestore entrega los insumos.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(insumos) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
@@ -34,7 +33,6 @@ class InsumoViewModel : ViewModel() {
     private val _irANuevo = MutableLiveData<Event<Unit>>()
     val irANuevo: LiveData<Event<Unit>> get() = _irANuevo
 
-    // Tocar un insumo abre la ventana para registrar una entrada o un ajuste.
     fun onInsumoSeleccionado(insumoId: Int) {
         _irAMovimiento.value = Event(insumoId)
     }

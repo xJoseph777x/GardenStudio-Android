@@ -17,9 +17,7 @@ import com.example.triplejardines7.modelo.registro.RegistroVisitaRepository
 import com.example.triplejardines7.modelo.usuario.UsuarioRepository
 import com.example.triplejardines7.modelo.visita.VisitaRepository
 
-// Una sola instancia por repositorio, para que todas las pantallas vean los mismos datos.
 object AppModule {
-    // Al cerrar sesión se quitan las escuchas de Firestore y los repositorios se crean de nuevo.
     private val authRepository: AuthRepository by lazy {
         AuthRepository {
             escuchasAbiertas.forEach { it.remove() }
@@ -28,9 +26,6 @@ object AppModule {
         }
     }
 
-    // Los repositorios de datos escuchan Firestore, que pide sesión iniciada: se crean la primera vez
-    // que una pantalla los pide (después de entrar) y de nuevo después de cerrar sesión, porque sin
-    // sesión Firestore corta sus escuchas.
     private var datos = RepositoriosDeDatos()
 
     fun provideAuthRepository(): AuthRepository = authRepository
@@ -63,16 +58,16 @@ object AppModule {
 
     fun provideMensajeRepository(): MensajeRepository = datos.mensajeRepository
 
-    // Id del usuario con sesión, para los movimientos de inventario y las calificaciones.
     private fun usuarioConSesionId(): Int? = authRepository.sesion.value?.id
 
-    // Los repositorios de datos de una sesión.
     private class RepositoriosDeDatos {
         val clienteRepository: ClienteRepository by lazy { ClienteRepository() }
         val usuarioRepository: UsuarioRepository by lazy { UsuarioRepository(clienteRepository) }
         val jardinRepository: JardinRepository by lazy { JardinRepository(clienteRepository) }
         val fotoRepository: FotoRepository by lazy { FotoRepository() }
-        val plantaRepository: PlantaRepository by lazy { PlantaRepository(fotoRepository) }
+        val plantaRepository: PlantaRepository by lazy {
+            PlantaRepository(fotoRepository) { authRepository.esAdministrador }
+        }
         val insumoRepository: InsumoRepository by lazy {
             InsumoRepository(plantaRepository) { usuarioConSesionId() }
         }

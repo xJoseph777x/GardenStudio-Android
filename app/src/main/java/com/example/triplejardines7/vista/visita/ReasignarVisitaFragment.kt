@@ -22,7 +22,6 @@ class ReasignarVisitaFragment : Fragment() {
 
     private val viewModel: ReasignarVisitaViewModel by viewModels()
 
-    // Jardineros que muestra el menú, en el mismo orden que sus textos.
     private var opciones: List<Jardinero> = emptyList()
 
     override fun onCreateView(

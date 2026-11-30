@@ -20,7 +20,7 @@ enum class PerfilDestino {
     MENSAJES
 }
 
-// Perfil del cliente con sesión: muestra el Cliente ligado a su cuenta.
+// Perfil del cliente con sesión
 class PerfilClienteViewModel : ViewModel() {
 
     private val authRepositorio = AppModule.provideAuthRepository()
@@ -29,15 +29,12 @@ class PerfilClienteViewModel : ViewModel() {
     private val _sinSesion = MutableLiveData<Event<Unit>>()
     val sinSesionEvent: LiveData<Event<Unit>> get() = _sinSesion
 
-    // Muestra el cliente ligado a la sesión; sin sesión manda al Login.
-    // También escucha la lista, porque Firestore puede entregar los clientes después del Login.
     private val cliente = MediatorLiveData<Cliente?>().also { datos ->
         datos.addSource(authRepositorio.sesion) { usuario ->
             if (usuario == null) _sinSesion.value = Event(Unit) else mostrarCliente()
         }
         datos.addSource(clienteRepositorio.clientes) { mostrarCliente() }
     }
-    // El estado sale del cliente: así la pantalla lo recibe en la misma suscripción que el cliente.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(cliente) { encontrado -> datos.value = if (encontrado == null) Estado.ERROR else Estado.CON_DATOS }
     }
@@ -67,7 +64,7 @@ class PerfilClienteViewModel : ViewModel() {
 
     private fun mostrarCliente() {
         val usuario = authRepositorio.sesion.value ?: return
-        val lista = clienteRepositorio.clientes.value ?: return // todavía no llegan de Firestore
+        val lista = clienteRepositorio.clientes.value ?: return
         cliente.value = lista.find { it.id == usuario.clienteId }
     }
 }

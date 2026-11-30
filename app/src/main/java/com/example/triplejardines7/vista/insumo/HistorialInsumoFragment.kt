@@ -28,7 +28,6 @@ class HistorialInsumoFragment : Fragment() {
 
     private val viewModel: HistorialInsumoViewModel by viewModels()
 
-    // Opciones del filtro: "Todos" (null) y cada tipo de movimiento.
     private val opcionesFiltro: List<TipoMovimiento?> = listOf(null) + TipoMovimiento.entries
 
     override fun onCreateView(
@@ -95,7 +94,6 @@ class HistorialInsumoFragment : Fragment() {
                 val movimiento = fila.movimiento
                 tvInsumo.text = fila.nombreInsumo
                 tvCantidad.text = itemView.resources.cantidadConUnidad(fila.unidad, movimiento.cantidad, conSigno = true)
-                // Verde (color primario) si suma a la existencia; rojo si resta.
                 val color = if (movimiento.cantidad > 0) {
                     com.google.android.material.R.attr.colorPrimary
                 } else {
@@ -105,7 +103,6 @@ class HistorialInsumoFragment : Fragment() {
                 tvTipo.setText(movimiento.tipo.textoRes())
                 tvUsuario.text = fila.nombreUsuario ?: context.getString(R.string.historial_insumo_sin_usuario)
 
-                // Origen del movimiento: la visita de un consumo o el pedido de una venta.
                 val origen = when {
                     fila.jardinVisita != null -> context.getString(R.string.historial_insumo_visita, fila.jardinVisita)
                     movimiento.pedidoId != null ->
@@ -128,7 +125,6 @@ class HistorialInsumoFragment : Fragment() {
     }
 
     private companion object {
-        // "20 oct 2026 · 09:30" (formato de la maqueta).
         val FORMATO_FECHA: DateTimeFormatter =
             DateTimeFormatter.ofPattern("d MMM yyyy · HH:mm", Locale.forLanguageTag("es-MX"))
     }

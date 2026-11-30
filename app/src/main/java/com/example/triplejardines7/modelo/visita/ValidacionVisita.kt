@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-// La fecha y hora ya pasaron (se compara al minuto: una visita para este mismo minuto es válida).
+// La fecha y hora ya pasaron (se compara al minuto
 fun yaPaso(fecha: LocalDate, hora: LocalTime, ahora: LocalDateTime): Boolean =
     LocalDateTime.of(fecha, hora).isBefore(ahora.withSecond(0).withNano(0))
 
@@ -17,7 +17,6 @@ enum class CampoVisita {
 }
 
 // Datos del alta de visita tal como se eligen en el formulario.
-// Obligatorios: jardín, fecha, hora y jardinero. La fecha y hora no pueden haber pasado.
 data class DatosVisita(
     val jardinId: Int?,
     val jardineroId: Int?,
@@ -25,7 +24,6 @@ data class DatosVisita(
     val hora: LocalTime?
 ) {
 
-    // Errores por campo; vacío si los datos son válidos. FORMATO_INVALIDO = fecha u hora pasadas.
     fun validar(ahora: LocalDateTime): Map<CampoVisita, ErrorCampo> {
         val errores = mutableMapOf<CampoVisita, ErrorCampo>()
 
@@ -47,7 +45,6 @@ data class DatosVisita(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío).
     fun aVisita(): Visita = Visita(
         jardinId = jardinId ?: 0,
         jardineroId = jardineroId ?: 0,

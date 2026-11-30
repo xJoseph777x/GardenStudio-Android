@@ -11,7 +11,6 @@ import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentPerfilClienteBinding
 import com.example.triplejardines7.vista.calificacion.PorCalificarFragment
 import com.example.triplejardines7.vista.jardin.JardinFragment
-import com.example.triplejardines7.vista.mensaje.MensajesFragment
 import com.example.triplejardines7.vista.pago.EstadoCuentaFragment
 import com.example.triplejardines7.vista.pedido.PedidoFragment
 import com.example.triplejardines7.vista.portafolio.PortafolioClienteFragment
@@ -55,7 +54,6 @@ class PerfilClienteFragment : Fragment() {
                     R.id.action_perfil_cliente_to_estado_cuenta,
                     Bundle().apply { putInt(EstadoCuentaFragment.ARG_CLIENTE_ID, clienteId) }
                 )
-                // Sus jardines: cada detalle tiene el historial de mantenimiento.
                 PerfilDestino.HISTORIAL -> navController.navigate(
                     R.id.action_perfil_cliente_to_jardin,
                     Bundle().apply { putInt(JardinFragment.ARG_CLIENTE_ID, clienteId) }
@@ -65,14 +63,10 @@ class PerfilClienteFragment : Fragment() {
                     Bundle().apply { putInt(PorCalificarFragment.ARG_CLIENTE_ID, clienteId) }
                 )
                 PerfilDestino.CATALOGO -> navController.navigate(R.id.action_perfil_cliente_to_planta)
-                PerfilDestino.MENSAJES -> navController.navigate(
-                    R.id.action_perfil_cliente_to_mensajes,
-                    Bundle().apply { putInt(MensajesFragment.ARG_CLIENTE_ID, clienteId) }
-                )
+                PerfilDestino.MENSAJES -> navController.navigate(R.id.action_perfil_cliente_to_conversaciones)
             }
         }
 
-        // Sin sesión o al cerrarla: al Login, sin poder regresar con Atrás.
         viewModel.sinSesionEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let {
                 findNavController().navigate(R.id.action_perfil_cliente_to_login)

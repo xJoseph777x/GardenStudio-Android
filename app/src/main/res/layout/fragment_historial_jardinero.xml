@@ -59,7 +59,6 @@
                 android:orientation="vertical"
                 android:visibility="@{viewModel.hasJardinero ? View.VISIBLE : View.GONE}">
 
-                <!-- Resumen del jardinero; los textos con plural los pone el Fragment. -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardResumen"
                     style="@style/Widget.Material3.CardView.Elevated"
@@ -134,7 +133,6 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Sección: Calificaciones recibidas -->
                 <TextView
                     android:id="@+id/tvSeccionCalificaciones"
                     android:layout_width="match_parent"

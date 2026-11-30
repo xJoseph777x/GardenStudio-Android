@@ -16,7 +16,6 @@ import com.example.triplejardines7.R
 import com.example.triplejardines7.modelo.aviso.AvisosDelUsuario
 import com.example.triplejardines7.modelo.aviso.TipoAviso
 
-// Avisos con notificaciones de Android (tarea 98).
 private const val CANAL_AVISOS = "avisos"
 private const val ARCHIVO_AVISOS = "avisos"
 private const val MAXIMO_AVISOS_SUELTOS = 3
@@ -31,8 +30,7 @@ fun crearCanalDeAvisos(context: Context) {
     context.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
 }
 
-// Avisa solo lo que no se le había avisado a este usuario en este teléfono. Las claves ya avisadas se
-// guardan en el teléfono. La primera vez, lo que ya existía se guarda sin avisar.
+// Avisa solo lo que no se le había avisado a este usuario en este teléfono.
 fun mostrarAvisosNuevos(context: Context, delUsuario: AvisosDelUsuario) {
     val guardadas = context.getSharedPreferences(ARCHIVO_AVISOS, Context.MODE_PRIVATE)
     val llave = "usuario-${delUsuario.usuarioId}"
@@ -45,7 +43,6 @@ fun mostrarAvisosNuevos(context: Context, delUsuario: AvisosDelUsuario) {
 
     val nuevos = delUsuario.avisos.filter { it.clave !in yaAvisadas }
     if (nuevos.isEmpty()) return
-    // Se suman: si un dato se va y vuelve (por ejemplo, desde la caché) no se avisa otra vez.
     guardadas.edit { putStringSet(llave, yaAvisadas + claves) }
     if (nuevos.size > MAXIMO_AVISOS_SUELTOS) {
         notificar(context, ID_RESUMEN, context.getString(R.string.avisos_resumen_titulo, nuevos.size),
@@ -58,13 +55,12 @@ fun mostrarAvisosNuevos(context: Context, delUsuario: AvisosDelUsuario) {
     }
 }
 
-// Sin permiso (Android 13 o más nuevo) no se avisa: la app funciona igual.
+// Sin permiso (Android 13 o más nuevo) no se avisa
 private fun notificar(context: Context, id: Int, titulo: String, texto: String) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
         ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
     ) return
 
-    // Al tocarla se abre la app donde estaba, como el icono.
     val abrirApp = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
     val alTocar = PendingIntent.getActivity(context, 0, abrirApp, PendingIntent.FLAG_IMMUTABLE)
     val notificacion = NotificationCompat.Builder(context, CANAL_AVISOS)

@@ -9,7 +9,7 @@ import com.example.triplejardines7.modelo.insumo.TipoMovimiento
 import com.example.triplejardines7.modelo.insumo.UnidadInsumo
 import kotlin.math.abs
 
-// Textos visibles del inventario (los ViewModels no usan Context; los resuelve la vista).
+// Textos visibles del inventario (los ViewModels no usan Context
 @StringRes
 fun TipoInsumo.textoRes(): Int = when (this) {
     TipoInsumo.PLANTA -> R.string.tipo_insumo_planta
@@ -44,7 +44,7 @@ private fun UnidadInsumo.cantidadRes(): Int = when (this) {
     UnidadInsumo.BULTO -> R.plurals.cantidad_bulto
 }
 
-// "12 piezas", "1 bulto"; con signo para el historial: "+5 kg", "-2 piezas".
+// "12 piezas", "1 bulto"
 fun Resources.cantidadConUnidad(unidad: UnidadInsumo, cantidad: Int, conSigno: Boolean = false): String {
     val numero = if (conSigno && cantidad > 0) "+$cantidad" else cantidad.toString()
     return getQuantityString(unidad.cantidadRes(), abs(cantidad), numero)

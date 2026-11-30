@@ -11,8 +11,7 @@ import com.example.triplejardines7.modelo.insumo.TipoMovimiento
 import com.example.triplejardines7.modelo.insumo.UnidadInsumo
 import com.example.triplejardines7.vistamodelo.Estado
 
-// Fila del historial: el movimiento con el nombre y la unidad de su insumo, el jardín de su
-// visita si es un consumo y el nombre de quien lo hizo (null si no tiene usuario).
+// Fila del historial
 data class FilaMovimiento(
     val movimiento: MovimientoInsumo,
     val nombreInsumo: String,
@@ -21,7 +20,6 @@ data class FilaMovimiento(
     val nombreUsuario: String? = null
 )
 
-// Historial de movimientos de todos los insumos, del más reciente al más antiguo.
 class HistorialInsumoViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideInsumoRepository()
@@ -29,11 +27,9 @@ class HistorialInsumoViewModel : ViewModel() {
     private val jardinRepositorio = AppModule.provideJardinRepository()
     private val usuarioRepositorio = AppModule.provideUsuarioRepository()
 
-    // Tipo de movimiento elegido en el filtro; null muestra todos.
     private val _filtro = MutableLiveData<TipoMovimiento?>(null)
     val filtro: LiveData<TipoMovimiento?> get() = _filtro
 
-    // La lista se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val _filas = MediatorLiveData<List<FilaMovimiento>>().also { filas ->
         filas.addSource(repositorio.movimientos) { armarFilas() }
         filas.addSource(repositorio.insumos) { armarFilas() }
@@ -44,7 +40,6 @@ class HistorialInsumoViewModel : ViewModel() {
     }
     val filas: LiveData<List<FilaMovimiento>> get() = _filas
 
-    // Empieza cargando hasta que Firestore entrega los movimientos y los insumos.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(_filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }

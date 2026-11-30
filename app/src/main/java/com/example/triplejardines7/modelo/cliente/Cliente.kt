@@ -8,7 +8,7 @@ import com.example.triplejardines7.modelo.comun.Telefono
 import com.example.triplejardines7.modelo.comun.TipoPersona
 import java.time.LocalDate
 
-// Cliente de la empresa (módulo 3). Es una Persona; no es un Usuario (decisión del 23/10/2026).
+// Cliente de la empresa.
 data class Cliente(
     override val id: Int = 0,
     override val nombres: Nombres,

@@ -94,7 +94,6 @@ class CalificacionFragment : Fragment() {
                 val promedio = fila.resumen.promedioCentesimas
                 tvPosicion.text = fila.posicion?.toString() ?: context.getString(R.string.calificacion_sin_posicion)
                 tvJardinero.text = fila.resumen.jardinero.nombre
-                // Sin calificaciones: sin promedio ni estrellas (decisión del 23/10/2026).
                 tvCantidad.text = if (promedio == null) {
                     context.getString(R.string.calificacion_sin_calificaciones)
                 } else {

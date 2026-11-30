@@ -2,7 +2,7 @@ package com.example.triplejardines7.modelo.insumo
 
 import java.time.LocalDateTime
 
-// Tipos de insumo fijos (decisión del 23/10/2026).
+// Tipos de insumo fijos.
 enum class TipoInsumo {
     PLANTA,
     MACETA,
@@ -12,7 +12,7 @@ enum class TipoInsumo {
     OTRO
 }
 
-// Unidad de cada insumo; las cantidades son enteras (decisión del 23/10/2026).
+// Unidad de cada insumo
 enum class UnidadInsumo {
     PIEZA,
     KG,
@@ -20,7 +20,7 @@ enum class UnidadInsumo {
     BULTO
 }
 
-// Insumo del inventario (módulo 6). Un insumo de tipo planta se liga a una planta del catálogo.
+// Insumo del inventario.
 data class Insumo(
     val id: Int = 0,
     val nombre: String,
@@ -30,12 +30,9 @@ data class Insumo(
     val minimo: Int = 0,
     val plantaId: Int? = null
 ) {
-    // Alerta cuando la existencia baja del nivel mínimo.
     val stockBajo: Boolean get() = existencia < minimo
 }
 
-// Entrada (compra), consumo (registro de visitas, módulo 8), ajuste (merma o corrección)
-// o venta (pedido despachado, módulo 9).
 enum class TipoMovimiento {
     ENTRADA,
     CONSUMO,
@@ -43,8 +40,7 @@ enum class TipoMovimiento {
     VENTA
 }
 
-// Movimiento del historial de inventario. La cantidad lleva signo: positiva suma, negativa resta.
-// usuarioId es quien lo hizo (vacío en los de ejemplo). visitaId solo en los consumos; pedidoId solo en las ventas.
+// Movimiento del historial de inventario.
 data class MovimientoInsumo(
     val id: Int = 0,
     val insumoId: Int,
@@ -56,7 +52,6 @@ data class MovimientoInsumo(
     val pedidoId: Int? = null
 )
 
-// Disponibilidad de una planta del catálogo según su existencia en el inventario.
 enum class Disponibilidad {
     DISPONIBLE,
     AGOTADA;

@@ -12,8 +12,7 @@ enum class Sexo {
     FEMENINO
 }
 
-// Base compartida de Cliente y Usuario (referencia, sección 1.4). Una persona es Cliente o Usuario,
-// nunca las dos. Ya no es sealed porque Cliente y Usuario viven en carpetas distintas.
+// Base compartida de Cliente y Usuario.
 interface Persona {
     val id: Int
     val tipoPersona: TipoPersona
@@ -28,10 +27,8 @@ interface Persona {
     val telefonos: List<Telefono>
 
     companion object {
-        // 4 letras, fecha AAMMDD, sexo (H/M), estado (2 letras), 3 consonantes, homoclave y dígito.
         private val FORMATO_CURP = Regex("^[A-Z]{4}\\d{6}[HM][A-Z]{2}[B-DF-HJ-NP-TV-Z]{3}[A-Z\\d]\\d$")
 
-        // Persona moral: 3 letras; persona física: 4 letras. Después, fecha AAMMDD y homoclave de 3.
         private val FORMATO_RFC = Regex("^[A-ZÑ&]{3,4}\\d{6}[A-Z\\d]{3}$")
 
         private val FORMATO_CODIGO_POSTAL = Regex("^\\d{5}$")

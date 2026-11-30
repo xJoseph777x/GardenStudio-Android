@@ -46,7 +46,6 @@ class HistorialJardineroFragment : Fragment() {
 
         viewModel.filas.observe(viewLifecycleOwner) { adapter.submitList(it) }
 
-        // Los plurales necesitan Context: el texto se resuelve aquí.
         viewModel.cantidad.observe(viewLifecycleOwner) { cantidad ->
             binding.tvCantidad.text = if (cantidad == 0) {
                 getString(R.string.calificacion_sin_calificaciones)

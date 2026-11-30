@@ -10,14 +10,13 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
-// Periodos de calendario del reporte (decisión del 23/10/2026). La semana va de lunes a domingo.
+// Periodos de calendario del reporte.
 enum class PeriodoReporte {
     HOY,
     SEMANA,
     MES,
     ANIO;
 
-    // Primer y último día del periodo que contiene a hoy.
     fun rango(hoy: LocalDate): Pair<LocalDate, LocalDate> = when (this) {
         HOY -> hoy to hoy
         SEMANA -> hoy.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)) to
@@ -27,7 +26,6 @@ enum class PeriodoReporte {
     }
 }
 
-// Indicadores consolidados del módulo 13. No tiene tabla propia: se calcula con los otros módulos.
 data class Reporte(
     val jardinesAtendidos: Int,
     val visitasRealizadas: Int,
@@ -37,10 +35,7 @@ data class Reporte(
     val serviciosPendientes: Int
 )
 
-// Definiciones de la usuaria (23/10/2026), con inicio y fin incluidos:
-// visitas realizadas = registros del periodo; jardines y jardineros = distintos de esos registros;
-// ingresos = cargos pagados en el periodo; insumos = distintos con algún consumo en el periodo
-// (las ventas de pedidos no cuentan); pendientes = visitas programadas con fecha en el periodo.
+// Definiciones de la usuaria (23/10/2026), con inicio y fin incluidos
 fun calcularReporte(
     inicio: LocalDate,
     fin: LocalDate,

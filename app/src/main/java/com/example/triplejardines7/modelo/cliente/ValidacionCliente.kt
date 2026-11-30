@@ -24,7 +24,6 @@ enum class CampoCliente {
 }
 
 // Datos del alta de cliente tal como se escriben en el formulario.
-// Obligatorios (decisión del 23/10/2026): nombre, apellido paterno, un teléfono y la dirección.
 data class DatosCliente(
     val nombre: String,
     val apellidoPaterno: String,
@@ -39,7 +38,6 @@ data class DatosCliente(
     val codigoPostal: String
 ) {
 
-    // Errores por campo; vacío si los datos son válidos.
     fun validar(hoy: LocalDate): Map<CampoCliente, ErrorCampo> {
         val errores = mutableMapOf<CampoCliente, ErrorCampo>()
 
@@ -76,7 +74,6 @@ data class DatosCliente(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío).
     fun aCliente(): Cliente = Cliente(
         nombres = Nombres(
             nombre = nombre.trim(),
@@ -96,7 +93,6 @@ data class DatosCliente(
     )
 
     companion object {
-        // dd/mm/aaaa. STRICT rechaza fechas que no existen, como 31/02.
         val FORMATO_FECHA: DateTimeFormatter =
             DateTimeFormatter.ofPattern("dd/MM/uuuu").withResolverStyle(ResolverStyle.STRICT)
 

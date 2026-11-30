@@ -30,8 +30,6 @@ class PlantaFormFragment : Fragment() {
 
     private val viewModel: PlantaFormViewModel by viewModels()
 
-    // Selector de fotos de Android: no necesita permisos de almacenamiento. La foto se reduce
-    // a JPEG para guardarla en Firestore (tarea 95).
     private val elegirFoto = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri == null) return@registerForActivityResult
         viewLifecycleOwner.lifecycleScope.launch {
@@ -53,7 +51,6 @@ class PlantaFormFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        // Sin foto elegida, la tarjeta queda vacía con su texto "Agregar foto".
         viewModel.foto.observe(viewLifecycleOwner) { foto ->
             if (foto == null) {
                 binding.ivFoto.setImageDrawable(null)

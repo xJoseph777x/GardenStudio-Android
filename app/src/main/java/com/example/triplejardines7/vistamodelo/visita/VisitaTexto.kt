@@ -5,8 +5,7 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-// Fecha y hora de las visitas para mostrar (sin Context: las usan los ViewModels y los ViewHolders).
-// Los puntos de las abreviaturas se quitan para que quede como en la maqueta: "Lun 20 oct · 09:00".
+// Fecha y hora de las visitas para mostrar (sin Context
 private val LOCALE_MX: Locale = Locale.forLanguageTag("es-MX")
 private val FORMATO_DIA: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM", LOCALE_MX)
 private val FORMATO_FECHA: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM yyyy", LOCALE_MX)

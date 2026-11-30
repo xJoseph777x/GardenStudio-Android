@@ -10,7 +10,6 @@ import com.example.triplejardines7.modelo.usuario.Rol
 import com.example.triplejardines7.modelo.usuario.Usuario
 import com.example.triplejardines7.vistamodelo.Event
 
-// Un destino por tarjeta del menú (navegarModuloX() de MainMenu en la referencia).
 enum class MenuDestino {
     DASHBOARD,
     CLIENTES,
@@ -29,7 +28,7 @@ enum class MenuDestino {
     MENSAJES
 }
 
-// Tarjetas de cada rol (según la referencia, sección 1.3).
+// Tarjetas de cada rol.
 fun Rol.destinosMenu(): Set<MenuDestino> = when (this) {
     Rol.ADMINISTRADOR -> MenuDestino.entries.toSet() - MenuDestino.PERFIL_CLIENTE
     Rol.JARDINERO -> setOf(MenuDestino.AGENDA, MenuDestino.REGISTRO_VISITA, MenuDestino.INVENTARIO, MenuDestino.CATALOGO)
@@ -46,7 +45,6 @@ fun Rol.destinosMenu(): Set<MenuDestino> = when (this) {
 }
 
 // Saludo y solo las tarjetas del rol del usuario con sesión.
-// Sin sesión (la app se reabrió aquí) o al cerrar sesión, regresa al Login.
 class MenuViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideAuthRepository()
@@ -88,7 +86,6 @@ class MenuViewModel : ViewModel() {
         _navigationEvent.value = Event(destino)
     }
 
-    // La sesión pasa a null y el menú manda al Login.
     fun cerrarSesion() {
         repositorio.cerrarSesion()
     }

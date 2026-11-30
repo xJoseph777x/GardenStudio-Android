@@ -38,7 +38,6 @@ class CrearCuentaFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        // El ViewModel no puede traducir los errores sin Context: el texto se resuelve aquí.
         viewModel.erroresCliente.observe(viewLifecycleOwner) { errores ->
             binding.tilNombre.error = errores[CampoCliente.NOMBRE]?.let { getString(R.string.error_campo_obligatorio) }
             binding.tilApellidoPaterno.error =
@@ -64,7 +63,6 @@ class CrearCuentaFragment : Fragment() {
             }
         }
 
-        // Ya hay sesión: el Login manda a la pantalla de inicio del rol Cliente.
         viewModel.creada.observe(viewLifecycleOwner) { evento ->
             evento.getContentIfNotHandled()?.let {
                 Toast.makeText(requireContext(), R.string.crear_cuenta_creada, Toast.LENGTH_SHORT).show()

@@ -12,14 +12,13 @@ import com.example.triplejardines7.modelo.visita.EstadoVisita
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Fila del ranking: posición solo para los que tienen calificaciones (null = sin posición).
+// Fila del ranking
 data class FilaRanking(
     val resumen: ResumenJardinero,
     val posicion: Int?
 )
 
-// Ranking de jardineros: mayor promedio primero. También cuenta las visitas realizadas sin calificar,
-// para el botón "Por calificar".
+// Ranking de jardineros
 class CalificacionViewModel : ViewModel() {
 
     private val calificacionRepositorio = AppModule.provideCalificacionRepository()
@@ -29,7 +28,6 @@ class CalificacionViewModel : ViewModel() {
     private val _porCalificar = MutableLiveData(0)
     val porCalificar: LiveData<Int> get() = _porCalificar
 
-    // El ranking se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val _filas = MediatorLiveData<List<FilaRanking>>().also { filas ->
         filas.addSource(calificacionRepositorio.calificaciones) { armarRanking() }
         filas.addSource(visitaRepositorio.visitas) { armarRanking() }
@@ -37,7 +35,6 @@ class CalificacionViewModel : ViewModel() {
     }
     val filas: LiveData<List<FilaRanking>> get() = _filas
 
-    // Empieza cargando hasta que Firestore entrega los datos.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(calificacionRepositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
@@ -61,7 +58,6 @@ class CalificacionViewModel : ViewModel() {
     }
 
     private fun armarRanking() {
-        // Todavía no llegan de Firestore.
         val calificaciones = calificacionRepositorio.calificaciones.value ?: return
         val visitas = visitaRepositorio.visitas.value ?: return
 

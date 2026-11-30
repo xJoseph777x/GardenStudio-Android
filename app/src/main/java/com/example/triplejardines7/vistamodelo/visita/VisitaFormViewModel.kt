@@ -23,11 +23,10 @@ data class OpcionJardin(
     val nombreCliente: String
 )
 
-// Pedidos al Fragment para abrir los selectores, con el valor actual (null si aún no se elige).
 data class SelectorFecha(val fecha: LocalDate?)
 data class SelectorHora(val hora: LocalTime?)
 
-// Alta de visita. Si se abre desde el detalle de un jardín, ese jardín ya viene elegido.
+// Alta de visita.
 class VisitaFormViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideVisitaRepository()
@@ -35,7 +34,6 @@ class VisitaFormViewModel : ViewModel() {
     private val clienteRepositorio = AppModule.provideClienteRepository()
     private var jardinInicialAplicado = false
 
-    // Opciones de los menús desplegables; el Fragment las convierte en texto.
     val jardines: LiveData<List<OpcionJardin>> = MediatorLiveData<List<OpcionJardin>>().also { opciones ->
         opciones.addSource(jardinRepositorio.jardines) { opciones.value = armarOpciones() }
         opciones.addSource(clienteRepositorio.clientes) { opciones.value = armarOpciones() }
@@ -46,13 +44,11 @@ class VisitaFormViewModel : ViewModel() {
     private val _jardin = MutableLiveData<OpcionJardin?>(null)
     val jardin: LiveData<OpcionJardin?> get() = _jardin
 
-    // La zona de la visita es la de su jardín; se muestra sin editarse.
     val zona: LiveData<String> = _jardin.map { it?.jardin?.zona.orEmpty() }
 
     private val _jardinero = MutableLiveData<Jardinero?>(null)
     val jardinero: LiveData<Jardinero?> get() = _jardinero
 
-    // Fecha y hora se eligen con los selectores de Material (los abre el Fragment).
     private val _fecha = MutableLiveData<LocalDate?>(null)
     val fechaTexto: LiveData<String> = _fecha.map { it?.let(::formatearFecha).orEmpty() }
 
@@ -65,7 +61,6 @@ class VisitaFormViewModel : ViewModel() {
     private val _elegirHora = MutableLiveData<Event<SelectorHora>>()
     val elegirHoraEvent: LiveData<Event<SelectorHora>> get() = _elegirHora
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _errores = MutableLiveData<Map<CampoVisita, ErrorCampo>>(emptyMap())
@@ -80,7 +75,6 @@ class VisitaFormViewModel : ViewModel() {
     private val _errorAlGuardar = MutableLiveData<Event<Unit>>()
     val errorAlGuardar: LiveData<Event<Unit>> get() = _errorAlGuardar
 
-    // jardinId es el jardín que viene elegido, o null si se abrió desde la Agenda.
     fun prepararAlta(jardinId: Int?) {
         if (jardinInicialAplicado) return
         jardinInicialAplicado = true

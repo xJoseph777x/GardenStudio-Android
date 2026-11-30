@@ -39,7 +39,6 @@ class PorCalificarFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
-        // Desde el perfil del cliente llega su id; desde el Ranking, nada.
         viewModel.mostrarVisitas(arguments?.getInt(ARG_CLIENTE_ID, SIN_CLIENTE)?.takeIf { it != SIN_CLIENTE })
 
         val adapter = PorCalificarAdapter { viewModel.onCalificar(it.visita.id) }
@@ -105,7 +104,6 @@ class PorCalificarFragment : Fragment() {
     }
 
     companion object {
-        // Opcional: -1 (por defecto) muestra las visitas de todos los clientes.
         const val ARG_CLIENTE_ID = "clienteId"
         private const val SIN_CLIENTE = -1
     }

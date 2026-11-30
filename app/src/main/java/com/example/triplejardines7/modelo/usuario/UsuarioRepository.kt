@@ -18,19 +18,15 @@ import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.MetadataChanges
+import com.google.firebase.firestore.Query
 import java.time.LocalDate
 
-// Los usuarios se guardan en la colección "usuarios" de Firestore. Cada documento se llama como la
-// cuenta de Firebase Authentication del usuario (su uid), así las reglas saben su rol. La contraseña
-// la guarda Authentication. Las cuentas de ejemplo se crearon una sola vez (tarea 92).
 class UsuarioRepository(private val clienteRepository: ClienteRepository) {
 
     private val baseDeDatos = FirebaseFirestore.getInstance()
     private val coleccion = baseDeDatos.collection("usuarios")
     private val contador = baseDeDatos.collection("contadores").document("usuarios")
 
-    // Segunda conexión a Firebase solo para crear cuentas: crear una cuenta inicia sesión con ella,
-    // y así el Administrador no pierde la suya.
     private val autenticacionAlta: FirebaseAuth by lazy {
         val principal = FirebaseApp.getInstance()
         val alta = FirebaseApp.getApps(principal.applicationContext).find { it.name == "alta" }
@@ -41,22 +37,39 @@ class UsuarioRepository(private val clienteRepository: ClienteRepository) {
     private val listaUsuarios = MutableLiveData<List<Usuario>>()
     val usuarios: LiveData<List<Usuario>> get() = listaUsuarios
 
-    // Los jardineros son los usuarios con rol Jardinero, con el mismo id.
     private val listaJardineros = MutableLiveData<List<Jardinero>>()
     val jardineros: LiveData<List<Jardinero>> get() = listaJardineros
 
     private val falloAlCargar = MutableLiveData(false)
     val errorAlCargar: LiveData<Boolean> get() = falloAlCargar
 
+    private val usuariosPorRol = mutableMapOf<Rol, List<Usuario>>()
+
     init {
-        // El Cliente solo puede leer a los jardineros (tarea 94); su propio usuario lo lee AuthRepository.
-        val consulta = if (clienteConSesion == null) coleccion else coleccion.whereEqualTo("rol", Rol.JARDINERO.name)
+        if (clienteConSesion == null) {
+            escuchar(coleccion) { guardarLista(it) }
+        } else {
+            escucharRolesDelCliente()
+        }
+    }
+
+    private fun escucharRolesDelCliente() {
+        val roles = listOf(Rol.JARDINERO, Rol.VENDEDOR)
+        for (rol in roles) {
+            escuchar(coleccion.whereEqualTo("rol", rol.name)) { lista ->
+                usuariosPorRol[rol] = lista
+                if (usuariosPorRol.size == roles.size) guardarLista(usuariosPorRol.values.flatten())
+            }
+        }
+    }
+
+    private fun escuchar(consulta: Query, alLlegar: (List<Usuario>) -> Unit) {
         escuchasAbiertas += consulta.addSnapshotListener(MetadataChanges.INCLUDE) { resultado, error ->
             if (resultado == null) {
                 Log.e("UsuarioRepository", "No se pudieron leer los usuarios", error)
                 falloAlCargar.value = true
             } else {
-                guardarLista(resultado.documents.map { usuarioDesdeDocumento(it) })
+                alLlegar(resultado.documents.map { usuarioDesdeDocumento(it) })
             }
         }
     }
@@ -66,11 +79,8 @@ class UsuarioRepository(private val clienteRepository: ClienteRepository) {
         return usuarios.value.orEmpty().find { it.nombreUsuario == buscado }
     }
 
-    // null si no existe o no es jardinero.
     fun buscarJardinero(id: Int): Jardinero? = jardineros.value.orEmpty().find { it.id == id }
 
-    // Crea la cuenta en Authentication y luego el documento. Al terminar llama alTerminar con null
-    // o con el error (NombreUsuarioRepetidoException, ClienteConCuentaException u otro).
     fun agregarUsuario(usuario: Usuario, contrasena: String, alTerminar: (Exception?) -> Unit) {
         val nuevo: Usuario
         try {
@@ -89,13 +99,11 @@ class UsuarioRepository(private val clienteRepository: ClienteRepository) {
                 lote.set(contador, mapOf("ultimoId" to nuevo.id))
                 lote.commit()
                     .addOnFailureListener { Log.e("UsuarioRepository", "No se pudo guardar el usuario", it) }
-                // Se muestra enseguida; Firestore lo sube cuando hay internet.
                 guardarLista(usuarios.value.orEmpty() + nuevo)
                 alTerminar(null)
             }
             .addOnFailureListener { error ->
                 Log.e("UsuarioRepository", "No se pudo crear la cuenta", error)
-                // La cuenta ya existe en Authentication: es el mismo caso que el usuario repetido.
                 if (error is FirebaseAuthUserCollisionException) {
                     alTerminar(NombreUsuarioRepetidoException(nuevo.nombreUsuario))
                 } else {
@@ -104,7 +112,6 @@ class UsuarioRepository(private val clienteRepository: ClienteRepository) {
             }
     }
 
-    // Revisa los datos con la lista ya cargada y devuelve el usuario con su id nuevo.
     private fun revisarUsuario(usuario: Usuario): Usuario {
         val nombreUsuario = DatosUsuario.normalizarNombreUsuario(usuario.nombreUsuario)
         if (buscarPorNombreUsuario(nombreUsuario) != null) throw NombreUsuarioRepetidoException(nombreUsuario)
@@ -113,7 +120,6 @@ class UsuarioRepository(private val clienteRepository: ClienteRepository) {
         if (usuario.rol == Rol.CLIENTE) revisarCliente(usuario.clienteId)
 
         return usuario.copy(
-            // Id nuevo: el mayor que ya existe + 1.
             id = (usuarios.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1,
             nombreUsuario = nombreUsuario,
             clienteId = usuario.clienteId.takeIf { usuario.rol == Rol.CLIENTE },
@@ -137,7 +143,6 @@ class UsuarioRepository(private val clienteRepository: ClienteRepository) {
     }
 }
 
-// También las usa AuthRepository: para leer al usuario que inicia sesión y para crear una cuenta (tarea 93).
 fun usuarioADocumento(usuario: Usuario): Map<String, Any?> = mapOf(
     "id" to usuario.id,
     "nombre" to usuario.nombres.nombre,

@@ -125,11 +125,11 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:inputType="textPassword"
+                    android:maxLength="27"
                     android:text="@={viewModel.contrasena}" />
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Opciones de rol: las pone el Fragment. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilRol"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -146,7 +146,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Solo para el rol Jardinero. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilZona"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
@@ -166,7 +165,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Solo para el rol Cliente: clientes sin cuenta, los pone el Fragment. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilCliente"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"

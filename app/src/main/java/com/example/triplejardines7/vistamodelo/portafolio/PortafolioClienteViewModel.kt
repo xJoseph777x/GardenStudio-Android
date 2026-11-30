@@ -9,15 +9,14 @@ import com.example.triplejardines7.modelo.AppModule
 import com.example.triplejardines7.modelo.jardin.Jardin
 import com.example.triplejardines7.vistamodelo.Estado
 
-// Lo que muestra "Mi jardín": los jardines del cliente, el elegido (null si no tiene) y sus trabajos.
+// Lo que muestra "Mi jardín"
 data class PortafolioDelCliente(
     val jardines: List<Jardin>,
     val jardin: Jardin?,
     val trabajos: List<FilaTrabajo>
 )
 
-// Portafolio del cliente, "Mi jardín": los trabajos de uno de sus jardines, por fecha.
-// Se abre desde el detalle del cliente y desde el perfil del cliente con sesión.
+// Portafolio del cliente, "Mi jardín"
 class PortafolioClienteViewModel : ViewModel() {
 
     private val repositorio = AppModule.providePortafolioRepository()
@@ -26,10 +25,8 @@ class PortafolioClienteViewModel : ViewModel() {
     private val fotoRepositorio = AppModule.provideFotoRepository()
     private var clienteId = 0
 
-    // Jardín elegido en el menú; null al abrir (se toma el primero).
     private val jardinElegido = MutableLiveData<Int?>(null)
 
-    // Null si el cliente no existe. Se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val portafolio = MediatorLiveData<PortafolioDelCliente?>().also { datos ->
         datos.addSource(repositorio.trabajos) { armarPortafolio() }
         datos.addSource(jardinRepositorio.jardines) { armarPortafolio() }
@@ -38,7 +35,6 @@ class PortafolioClienteViewModel : ViewModel() {
         datos.addSource(fotoRepositorio.fotos) { armarPortafolio() }
     }
 
-    // Empieza cargando hasta que Firestore entrega los trabajos, los jardines y los clientes.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(portafolio) { suyo ->
             datos.value = when {
@@ -73,7 +69,6 @@ class PortafolioClienteViewModel : ViewModel() {
 
     private fun armarPortafolio() {
         if (clienteId == 0) return
-        // Todavía no llegan de Firestore.
         val trabajos = repositorio.trabajos.value ?: return
         val jardines = jardinRepositorio.jardines.value ?: return
         val clientes = clienteRepositorio.clientes.value ?: return
@@ -84,9 +79,7 @@ class PortafolioClienteViewModel : ViewModel() {
         }
 
         val delCliente = jardines.filter { it.clienteId == clienteId }
-        // Al abrir se elige el primer jardín; si el elegido ya no está, también.
         val jardin = delCliente.find { it.id == jardinElegido.value } ?: delCliente.firstOrNull()
-        // Por fecha, sin poner primero los destacados.
         val delJardin = trabajos.filter { it.jardinId == jardin?.id }
             .sortedByDescending { it.fecha }
             .map { filaTrabajo(it, jardin?.nombre.orEmpty(), fotoRepositorio) }

@@ -20,9 +20,6 @@ import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
 
-// La sesión la lleva Firebase Authentication y la recuerda al cerrar la app (tarea 92): al abrirla
-// se vuelve a leer el usuario que tenía la sesión. alCerrarSesion avisa a AppModule para que los
-// repositorios se creen de nuevo en el siguiente inicio de sesión.
 class AuthRepository(private val alCerrarSesion: () -> Unit) {
 
     private val autenticacion = FirebaseAuth.getInstance()
@@ -34,10 +31,10 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
     private val usuarioConSesion = MutableLiveData<Usuario?>(null)
     val sesion: LiveData<Usuario?> get() = usuarioConSesion
 
-    // El personal (todos los roles menos Cliente) ve los botones que crean o cambian datos (tarea 94).
     val esPersonal: Boolean get() = sesion.value.let { it != null && it.rol != Rol.CLIENTE }
 
-    // true mientras Firebase revisa la contraseña o se lee el usuario.
+    val esAdministrador: Boolean get() = sesion.value?.rol == Rol.ADMINISTRADOR
+
     private val revisando = MutableLiveData(false)
     val entrando: LiveData<Boolean> get() = revisando
 
@@ -46,7 +43,6 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
         if (cuenta != null) leerUsuario(cuenta.uid) {}
     }
 
-    // Si el usuario o la contraseña no coinciden (o no hay internet), llama alFallar.
     fun iniciarSesion(nombreUsuario: String, contrasena: String, alFallar: () -> Unit) {
         revisando.value = true
         autenticacion.signInWithEmailAndPassword(correoDeUsuario(nombreUsuario), contrasena)
@@ -58,9 +54,6 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
             }
     }
 
-    // Registro desde el Login (tarea 93): crea la cuenta de Authentication y, en un solo lote, el
-    // cliente nuevo y su usuario con rol Cliente. Al terminar llama alTerminar con null (ya hay
-    // sesión) o con el error (NombreUsuarioRepetidoException u otro).
     fun crearCuenta(cliente: Cliente, usuario: Usuario, contrasena: String, alTerminar: (Exception?) -> Unit) {
         autenticacion.createUserWithEmailAndPassword(correoDeUsuario(usuario.nombreUsuario), contrasena)
             .addOnSuccessListener { resultado ->
@@ -68,7 +61,6 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
             }
             .addOnFailureListener { error ->
                 Log.e("AuthRepository", "No se pudo crear la cuenta", error)
-                // La cuenta ya existe en Authentication: el nombre de usuario está ocupado.
                 if (error is FirebaseAuthUserCollisionException) {
                     alTerminar(NombreUsuarioRepetidoException(usuario.nombreUsuario))
                 } else {
@@ -77,7 +69,6 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
             }
     }
 
-    // Primero AppModule quita las escuchas; después se cierra la sesión de Firebase.
     fun cerrarSesion() {
         alCerrarSesion()
         autenticacion.signOut()
@@ -85,13 +76,11 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
         usuarioConSesion.value = null
     }
 
-    // Antes de avisar a las pantallas se anota el cliente: sus repositorios solo pedirán lo suyo.
     private fun abrirSesion(usuario: Usuario) {
         clienteConSesion = usuario.clienteId.takeIf { usuario.rol == Rol.CLIENTE }
         usuarioConSesion.value = usuario
     }
 
-    // Una cuenta sin documento en "usuarios" no es usuario de la app: se cierra su sesión.
     private fun leerUsuario(uid: String, alFallar: () -> Unit) {
         revisando.value = true
         usuarios.document(uid).get()
@@ -111,8 +100,6 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
             }
     }
 
-    // Quien se registra no puede leer los clientes ni los usuarios de los demás: los ids nuevos
-    // (último + 1) salen de los contadores (tarea 94).
     private fun leerIdsNuevos(uid: String, cliente: Cliente, usuario: Usuario, alTerminar: (Exception?) -> Unit) {
         contadores.document("clientes").get(Source.SERVER).addOnSuccessListener { lecturaClientes ->
             contadores.document("usuarios").get(Source.SERVER).addOnSuccessListener { lecturaUsuarios ->
@@ -130,7 +117,6 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
         }.addOnFailureListener { deshacerCuenta(it, alTerminar) }
     }
 
-    // Todo o nada: el cliente, su usuario y los dos contadores se guardan juntos.
     private fun guardarCuentaNueva(
         uid: String,
         cliente: Cliente,
@@ -138,7 +124,6 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
         contadorAnterior: Map<String, Int>,
         alTerminar: (Exception?) -> Unit
     ) {
-        // Los ids del cliente nuevo son los últimos; si no tiene correo, el último correo queda igual.
         val contadorNuevo = contadorDeClientes(listOf(cliente))
             .mapValues { (campo, ultimo) -> maxOf(ultimo, contadorAnterior[campo] ?: 0) }
         val lote = baseDeDatos.batch()
@@ -154,7 +139,6 @@ class AuthRepository(private val alCerrarSesion: () -> Unit) {
             .addOnFailureListener { deshacerCuenta(it, alTerminar) }
     }
 
-    // Una cuenta de Authentication sin su documento no sirve y dejaría ocupado el nombre de usuario.
     private fun deshacerCuenta(error: Exception, alTerminar: (Exception?) -> Unit) {
         Log.e("AuthRepository", "No se pudo guardar la cuenta nueva", error)
         val cuenta = autenticacion.currentUser

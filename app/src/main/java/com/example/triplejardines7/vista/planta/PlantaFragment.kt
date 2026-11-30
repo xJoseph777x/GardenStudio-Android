@@ -44,7 +44,6 @@ class PlantaFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        // Las fotos se cargan con el ciclo de vida de la vista: se cancelan al salir de la pantalla.
         val adapter = PlantaAdapter(viewLifecycleOwner.lifecycleScope) {
             viewModel.onPlantaSeleccionada(it.planta.id)
         }

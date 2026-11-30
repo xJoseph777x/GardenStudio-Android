@@ -38,12 +38,10 @@ class LoginFragment : Fragment() {
             findNavController().navigate(R.id.action_login_to_crear_cuenta)
         }
 
-        // El ViewModel no puede traducir el error sin Context: el texto se resuelve aquí.
         viewModel.error.observe(viewLifecycleOwner) { error ->
             if (error != null) binding.tvError.text = getString(error.toMessageRes())
         }
 
-        // Pantalla de inicio por rol (fase 4): el Cliente entra a su perfil; los demás, al menú.
         viewModel.navigationEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let { rol ->
                 val accion = if (rol == Rol.CLIENTE) R.id.action_login_to_perfil_cliente else R.id.action_login_to_menu

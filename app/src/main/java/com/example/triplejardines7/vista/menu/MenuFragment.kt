@@ -34,7 +34,6 @@ class MenuFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        // El nombre del rol necesita Context: el texto se resuelve aquí.
         viewModel.rol.observe(viewLifecycleOwner) { rol ->
             binding.tvRol.text = rol?.let { getString(it.textoRes()) }.orEmpty()
         }
@@ -45,7 +44,6 @@ class MenuFragment : Fragment() {
             }
         }
 
-        // Sin sesión o al cerrarla: al Login, sin poder regresar con Atrás.
         viewModel.sinSesionEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let {
                 findNavController().navigate(R.id.action_menu_to_login)

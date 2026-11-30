@@ -34,7 +34,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
                 android:textColor="?attr/colorOnSurface" />
 
-            <!-- Usuario con sesión; el rol lo escribe el Fragment. -->
             <TextView
                 android:id="@+id/tvSaludo"
                 android:layout_width="match_parent"
@@ -53,7 +52,6 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Administrador" />
 
-            <!-- Cada tarjeta se ve solo si es del rol del usuario (fase 4, MenuViewModel.destinosMenu). -->
 
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardMenuUsuarios"
@@ -100,8 +98,7 @@
                     android:textColor="?attr/colorOnSurface" />
 
             </com.google.android.material.card.MaterialCardView>
-
-            <!-- Mensajes de los clientes (tarea 97): Administrador y Vendedor. -->
+            
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardMenuMensajes"
                 style="@style/Widget.Material3.CardView.Elevated"

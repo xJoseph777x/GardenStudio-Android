@@ -20,10 +20,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-// DATOS-EJEMPLO: borrar antes de publicar
-// Contratos de ejemplo, con fechas relativas a hoy: vigente, por vencer y vencido. Los usa también
-// PagoRepository para crear sus mensualidades de ejemplo (una sola fuente).
-// clienteId 1 = María López y 2 = Juan Pérez; jardinId 1 = Jardín Central, 2 = Jardín Norte y 3 = Jardín Sur.
+// DATOS-EJEMPLO
 internal fun contratosDeEjemplo(hoy: LocalDate): List<Contrato> {
     val inicioVigente = hoy.minusMonths(5).withDayOfMonth(1)
     val finPorVencer = hoy.plusDays(20)
@@ -50,8 +47,7 @@ internal fun contratosDeEjemplo(hoy: LocalDate): List<Contrato> {
     )
 }
 
-// Los contratos se guardan en la colección "contratos" de Firestore; cada documento se llama como su id.
-// Al crear un contrato genera sus mensualidades en el repositorio de pagos y sus visitas en la Agenda.
+// Los contratos se guardan en la colección "contratos" de Firestore
 class ContratoRepository(
     private val clienteRepository: ClienteRepository,
     private val jardinRepository: JardinRepository,
@@ -62,7 +58,6 @@ class ContratoRepository(
     private val baseDeDatos = FirebaseFirestore.getInstance()
     private val coleccion = baseDeDatos.collection("contratos")
 
-    // Del más reciente al más antiguo.
     private val listaContratos = MutableLiveData<List<Contrato>>()
     val contratos: LiveData<List<Contrato>> get() = listaContratos
 
@@ -80,10 +75,6 @@ class ContratoRepository(
         }
     }
 
-    // Devuelve el contrato con su id y guarda sus mensualidades y sus visitas (con ese jardinero y esa
-    // hora, tarea 96) en el mismo lote. Lanza IllegalArgumentException si los datos no son válidos, si el
-    // cliente no existe o si el jardín no es de ese cliente; DemasiadasVisitasException si no caben en el
-    // lote; HorarioOcupadoException si el jardinero ya tiene visita a esa hora en alguna de las fechas.
     fun agregarContrato(contrato: Contrato, jardineroId: Int, hora: LocalTime): Contrato {
         require(contrato.fechaFin.isAfter(contrato.fechaInicio)) { "La vigencia no es válida" }
         require(contrato.mensualidadCentavos > 0) { "La mensualidad debe ser mayor que 0" }
@@ -95,27 +86,21 @@ class ContratoRepository(
         requireNotNull(jardin) { "No existe el jardín ${contrato.jardinId}" }
         require(jardin.clienteId == contrato.clienteId) { "El jardín no es de ese cliente" }
 
-        // Id nuevo: el mayor que ya existe + 1.
         val nuevo = contrato.copy(id = (contratos.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1)
         val mensualidades = nuevo.mensualidades()
         val visitas = nuevo.visitas(jardineroId, hora, LocalDateTime.now())
         if (1 + mensualidades.size + visitas.size > MAXIMO_ESCRITURAS_LOTE) throw DemasiadasVisitasException()
 
-        // Primero las visitas: si el horario está ocupado no se anota nada.
         val lote = baseDeDatos.batch()
         visitaRepository.programarVisitas(visitas, lote)
         pagoRepository.crearCargos(mensualidades, lote)
         lote.set(coleccion.document(nuevo.id.toString()), aDocumento(nuevo))
         lote.commit().addOnFailureListener { Log.e("ContratoRepository", "No se pudo guardar el contrato", it) }
-        // Se muestra enseguida; Firestore lo sube cuando hay internet.
         listaContratos.value = (contratos.value.orEmpty() + nuevo).ordenados()
         return nuevo
     }
 
-    // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez.
     private fun recibirContratos(resultado: QuerySnapshot) {
-        // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez (datos de ejemplo),
-        // o el Cliente con sesión todavía no tiene (lista vacía; el Cliente nunca escribe ejemplos).
         if (resultado.isEmpty && resultado.metadata.isFromCache) return
         if (resultado.isEmpty && clienteConSesion == null) {
             escribirDatosDeEjemplo()
@@ -147,7 +132,6 @@ class ContratoRepository(
     )
 
     private fun escribirDatosDeEjemplo() {
-        // DATOS-EJEMPLO: borrar antes de publicar
         val lote = baseDeDatos.batch()
         for (contrato in contratosDeEjemplo(LocalDate.now())) {
             lote.set(coleccion.document(contrato.id.toString()), aDocumento(contrato))

@@ -18,8 +18,6 @@ import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.WriteBatch
 import java.time.LocalDateTime
 
-// Los insumos y sus movimientos se guardan en las colecciones "insumos" y "movimientos" de Firestore.
-// usuarioActual da el id del usuario con sesión, que queda en cada movimiento.
 class InsumoRepository(
     private val plantaRepository: PlantaRepository,
     private val usuarioActual: () -> Int?
@@ -32,14 +30,12 @@ class InsumoRepository(
     private val listaInsumos = MutableLiveData<List<Insumo>>()
     val insumos: LiveData<List<Insumo>> get() = listaInsumos
 
-    // Del más reciente al más antiguo.
     private val listaMovimientos = MutableLiveData<List<MovimientoInsumo>>()
     val movimientos: LiveData<List<MovimientoInsumo>> get() = listaMovimientos
 
     private val falloAlCargar = MutableLiveData(false)
     val errorAlCargar: LiveData<Boolean> get() = falloAlCargar
 
-    // Existencia de cada planta del catálogo (id de la planta a existencia).
     val existenciaPorPlanta: LiveData<Map<Int, Int>> = insumos.map { lista ->
         lista.mapNotNull { insumo -> insumo.plantaId?.let { it to insumo.existencia } }
             .groupBy({ it.first }, { it.second })
@@ -57,11 +53,9 @@ class InsumoRepository(
 
     fun buscarInsumo(id: Int): Insumo? = insumos.value.orEmpty().find { it.id == id }
 
-    // Suma de la existencia de los insumos ligados a la planta.
     fun existenciaDePlanta(plantaId: Int): Int =
         insumos.value.orEmpty().filter { it.plantaId == plantaId }.sumOf { it.existencia }
 
-    // La existencia inicial queda como entrada.
     fun agregarInsumo(insumo: Insumo): Insumo {
         require(insumo.nombre.isNotBlank() && insumo.existencia >= 0 && insumo.minimo >= 0) {
             "Datos del insumo no válidos"
@@ -83,22 +77,18 @@ class InsumoRepository(
         return nuevo
     }
 
-    // Compra: suma la cantidad.
     fun registrarEntrada(insumoId: Int, cantidad: Int): Insumo {
         require(cantidad > 0) { "La entrada debe ser mayor que 0" }
         val actual = buscarInsumoOFalla(insumoId)
         return cambiarExistencia(actual, TipoMovimiento.ENTRADA, actual.existencia + cantidad)
     }
 
-    // Merma o corrección: la existencia pasa a la contada y el movimiento guarda la diferencia.
     fun registrarAjuste(insumoId: Int, existenciaContada: Int): Insumo {
         require(existenciaContada >= 0) { "La existencia no puede ser negativa" }
         val actual = buscarInsumoOFalla(insumoId)
         return cambiarExistencia(actual, TipoMovimiento.AJUSTE, existenciaContada)
     }
 
-    // Insumos usados en una visita: todo o nada. Lanza ExistenciaInsuficienteException si alguno no alcanza.
-    // Se anota en el lote del registro de la visita, que lo guarda junto con la visita.
     fun gastarInsumos(consumos: List<InsumoUtilizado>, visitaId: Int, lote: WriteBatch) {
         val unidos = consumos.unidos()
         for (consumo in unidos) {
@@ -117,9 +107,6 @@ class InsumoRepository(
         anotar(lote, cambiados, consumosGuardados)
     }
 
-    // Plantas de un pedido despachado (planta → cantidad): se descuentan de los insumos ligados a cada
-    // planta, en orden, hasta cubrir la cantidad. Todo o nada; lanza PlantaInsuficienteException.
-    // Se anota en el lote del pedido, que lo guarda junto con el pedido y su cargo.
     fun venderPlantas(plantas: Map<Int, Int>, pedidoId: Int, lote: WriteBatch) {
         val descuentos = mutableMapOf<Int, Int>()
         for ((plantaId, cantidad) in plantas) {
@@ -156,14 +143,12 @@ class InsumoRepository(
 
     private fun recibirInsumos(resultado: QuerySnapshot) {
         if (resultado.isEmpty) {
-            // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez.
             if (!resultado.metadata.isFromCache) escribirDatosDeEjemplo()
             return
         }
         listaInsumos.value = resultado.documents.map { insumoDesdeDocumento(it) }.ordenados()
     }
 
-    // Los movimientos no tienen datos de ejemplo propios: los escribe escribirDatosDeEjemplo con los insumos.
     private fun recibirMovimientos(resultado: QuerySnapshot) {
         if (resultado.isEmpty && resultado.metadata.isFromCache) return
         listaMovimientos.value = resultado.documents.map { movimientoDesdeDocumento(it) }.masRecientesPrimero()
@@ -181,14 +166,12 @@ class InsumoRepository(
         return actualizado
     }
 
-    // Guarda juntos (todo o nada) los insumos que cambiaron y sus movimientos.
     private fun guardar(cambiados: List<Insumo>, nuevos: List<MovimientoInsumo>) {
         val lote = baseDeDatos.batch()
         anotar(lote, cambiados, nuevos)
         lote.commit().addOnFailureListener { Log.e("InsumoRepository", "No se pudo guardar el inventario", it) }
     }
 
-    // Anota en el lote los insumos que cambiaron y sus movimientos, y los muestra enseguida.
     private fun anotar(lote: WriteBatch, cambiados: List<Insumo>, nuevos: List<MovimientoInsumo>) {
         for (insumo in cambiados) {
             lote.set(coleccionInsumos.document(insumo.id.toString()), insumoADocumento(insumo))
@@ -202,7 +185,6 @@ class InsumoRepository(
         listaMovimientos.value = (movimientos.value.orEmpty() + nuevos).masRecientesPrimero()
     }
 
-    // Id nuevo: el mayor que ya existe + 1.
     private fun siguienteMovimientoId(): Int = (movimientos.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1
 
     private fun movimiento(
@@ -266,8 +248,6 @@ class InsumoRepository(
     )
 
     private fun escribirDatosDeEjemplo() {
-        // DATOS-EJEMPLO: borrar antes de publicar
-        // plantaId 1 a 4 = Bugambilia, Lavanda, Crisantemo y Helecho (datos de ejemplo de PlantaRepository).
         val hoy = LocalDateTime.now().withSecond(0).withNano(0)
         val ejemplos = listOf(
             Insumo(1, "Bugambilia", TipoInsumo.PLANTA, UnidadInsumo.PIEZA, existencia = 12, minimo = 5, plantaId = 1),
@@ -279,7 +259,6 @@ class InsumoRepository(
             Insumo(7, "Fertilizante triple 17", TipoInsumo.FERTILIZANTE, UnidadInsumo.KG, existencia = 15, minimo = 5),
             Insumo(8, "Tijeras de podar", TipoInsumo.HERRAMIENTA, UnidadInsumo.PIEZA, existencia = 4, minimo = 2)
         )
-        // La entrada inicial de cada insumo y, en tres de ellos, un ajuste (merma) un día después.
         val movimientosEjemplo = listOf(
             MovimientoInsumo(1, 1, TipoMovimiento.ENTRADA, 12, hoy.minusDays(12)),
             MovimientoInsumo(2, 2, TipoMovimiento.ENTRADA, 5, hoy.minusDays(10)),

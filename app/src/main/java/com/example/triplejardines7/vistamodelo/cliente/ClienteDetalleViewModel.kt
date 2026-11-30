@@ -24,7 +24,6 @@ class ClienteDetalleViewModel : ViewModel() {
     private val jardinRepositorio = AppModule.provideJardinRepository()
     private var clienteId = 0
 
-    // El cliente se busca en la lista cada vez que cambia: así aparece aunque Firestore tarde en entregarla.
     private val idElegido = MutableLiveData<Int>()
     private val cliente: LiveData<Cliente?> =
         idElegido.switchMap { id -> repositorio.clientes.map { lista -> lista.find { it.id == id } } }
@@ -59,7 +58,6 @@ class ClienteDetalleViewModel : ViewModel() {
     private val _verEstadoCuenta = MutableLiveData<Event<Int>>()
     val verEstadoCuentaEvent: LiveData<Event<Int>> get() = _verEstadoCuenta
 
-    // Contratos no vencidos del cliente y su adeudo; se vuelven a armar cuando cambia cualquier fuente.
     private val _adeudo = MutableLiveData(Dinero.formatear(0))
     val adeudo: LiveData<String> get() = _adeudo
 

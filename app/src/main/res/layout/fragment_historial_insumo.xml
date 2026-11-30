@@ -27,7 +27,6 @@
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
-        <!-- Opciones del filtro (todos, entrada, consumo, ajuste): las pone el Fragment. -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilTipo"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"

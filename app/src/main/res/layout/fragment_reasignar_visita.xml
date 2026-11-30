@@ -105,7 +105,6 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Sección: Jardinero actual -->
                 <TextView
                     android:id="@+id/tvSeccionActual"
                     android:layout_width="match_parent"
@@ -125,7 +124,6 @@
                     android:textColor="?attr/colorOnSurface"
                     tools:text="Carlos Ramírez" />
 
-                <!-- Sección: Nuevo jardinero -->
                 <TextView
                     android:id="@+id/tvSeccionNuevo"
                     android:layout_width="match_parent"
@@ -135,7 +133,7 @@
                     android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <!-- Jardineros de la zona de la visita (o todos si no hay): las opciones las pone el Fragment. -->
+                <!-- Jardineros de la zona de la visita (o todos si no hay) -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilJardinero"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"

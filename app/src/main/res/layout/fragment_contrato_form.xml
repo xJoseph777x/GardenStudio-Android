@@ -42,7 +42,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Sección: Cliente -->
             <TextView
                 android:id="@+id/tvSeccionCliente"
                 android:layout_width="match_parent"
@@ -52,7 +51,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Opciones de cliente, jardín y servicio: las pone el Fragment (setSimpleItems). -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilCliente"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -86,7 +84,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Sección: Servicio -->
             <TextView
                 android:id="@+id/tvSeccionServicio"
                 android:layout_width="match_parent"
@@ -129,8 +126,7 @@
                     android:text="@={viewModel.visitas}" />
 
             </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Visitas automáticas (tarea 96): las opciones de jardinero las pone el Fragment. -->
+            
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilJardinero"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -171,7 +167,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Cuántas visitas se programarán en la Agenda: el texto lo pone el Fragment. -->
             <TextView
                 android:id="@+id/tvVisitasProgramadas"
                 android:layout_width="match_parent"
@@ -182,7 +177,6 @@
                 android:visibility="@{viewModel.tieneVisitas ? View.VISIBLE : View.GONE}"
                 tools:text="Se programarán 12 visitas en la Agenda" />
 
-            <!-- Sección: Vigencia -->
             <TextView
                 android:id="@+id/tvSeccionVigencia"
                 android:layout_width="match_parent"
@@ -247,7 +241,6 @@
 
             </LinearLayout>
 
-            <!-- Pago -->
             <TextView
                 android:id="@+id/tvSeccionPago"
                 android:layout_width="match_parent"
@@ -275,7 +268,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Cuántas mensualidades genera la vigencia elegida: el texto lo pone el Fragment. -->
             <TextView
                 android:id="@+id/tvMensualidades"
                 android:layout_width="match_parent"

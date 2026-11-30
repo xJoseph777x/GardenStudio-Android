@@ -30,7 +30,6 @@ class PortafolioClienteFragment : Fragment() {
 
     private val viewModel: PortafolioClienteViewModel by viewModels()
 
-    // Jardines que muestra el menú, en el mismo orden que sus textos.
     private var jardines: List<Jardin> = emptyList()
 
     override fun onCreateView(
@@ -72,7 +71,6 @@ class PortafolioClienteFragment : Fragment() {
         _binding = null
     }
 
-    // Como el del portafolio general, pero sin el botón de destacar.
     private class TrabajoClienteAdapter(
         private val scope: CoroutineScope
     ) : ListAdapter<FilaTrabajo, TrabajoClienteAdapter.TrabajoViewHolder>(TrabajoDiff) {
@@ -99,7 +97,6 @@ class PortafolioClienteFragment : Fragment() {
                 val trabajo = fila.trabajo
                 ivAntes.mostrarFoto(fila.fotoAntes, scope)
                 ivDespues.mostrarFoto(fila.fotoDespues, scope)
-                // El nombre del jardín ya está en la tarjeta de arriba.
                 tvJardin.text = itemView.context.getString(trabajo.tipoServicio.textoRes())
                 tvServicio.visibility = View.GONE
                 tvDestacado.visibility = if (trabajo.destacado) View.VISIBLE else View.GONE

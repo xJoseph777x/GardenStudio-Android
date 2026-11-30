@@ -15,14 +15,11 @@ import com.example.triplejardines7.modelo.insumo.leerCantidad
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Ventana del inventario para registrar una entrada (compra) o un ajuste (merma o corrección).
 class MovimientoInsumoViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideInsumoRepository()
     private var insumoId = 0
 
-    // El insumo se busca en la lista cada vez que cambia: así aparece aunque Firestore tarde en entregarla.
-    // El Fragment muestra su existencia con la unidad.
     private val idElegido = MutableLiveData<Int>()
     val insumo: LiveData<Insumo?> =
         idElegido.switchMap { id -> repositorio.insumos.map { lista -> lista.find { it.id == id } } }
@@ -35,14 +32,12 @@ class MovimientoInsumoViewModel : ViewModel() {
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasInsumo: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // Firestore guarda primero en el teléfono: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _tipo = MutableLiveData(TipoMovimiento.ENTRADA)
     val tipo: LiveData<TipoMovimiento> get() = _tipo
     val esAjuste: LiveData<Boolean> = _tipo.map { it == TipoMovimiento.AJUSTE }
 
-    // Cantidad que entra o existencia contada, según el tipo.
     val cantidad = MutableLiveData("")
 
     private val _error = MutableLiveData<ErrorCampo?>(null)
@@ -63,7 +58,6 @@ class MovimientoInsumoViewModel : ViewModel() {
     fun onTipoSeleccionado(tipo: TipoMovimiento) {
         if (_tipo.value == tipo) return
         _tipo.value = tipo
-        // El error de un tipo no aplica al otro.
         _error.value = null
     }
 

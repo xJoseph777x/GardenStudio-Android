@@ -14,20 +14,17 @@ enum class LoginError {
     CREDENCIALES_INVALIDAS
 }
 
-// Usuario y contraseña con Firebase Authentication; el rol decide la pantalla de inicio.
-// Si Firebase recuerda la sesión, entra solo al abrir la app.
+// Usuario y contraseña con Firebase Authentication
 class LoginViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideAuthRepository()
 
-    // Mientras Firebase revisa la contraseña, "Iniciar Sesión" está desactivado.
     val isLoading: LiveData<Boolean> = repositorio.entrando
 
     private val _error = MutableLiveData<LoginError?>(null)
     val error: LiveData<LoginError?> get() = _error
     val hasError: LiveData<Boolean> = _error.map { it != null }
 
-    // Se navega en cuanto hay sesión: al entrar o al abrir la app con la sesión recordada.
     private val _navigationEvent = MediatorLiveData<Event<Rol>>().also { evento ->
         evento.addSource(repositorio.sesion) { usuario ->
             if (usuario != null) evento.value = Event(usuario.rol)

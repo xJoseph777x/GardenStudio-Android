@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Logo oficial en el icono adaptable: 108dp con 18dp de margen por lado (72dp de logo),
-     para que el círculo quede dentro de la zona segura de 66dp. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/logo"
     android:inset="18dp" />

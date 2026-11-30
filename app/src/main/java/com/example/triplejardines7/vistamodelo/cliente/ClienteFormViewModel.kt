@@ -28,7 +28,6 @@ class ClienteFormViewModel : ViewModel() {
     val direccion = MutableLiveData("")
     val codigoPostal = MutableLiveData("")
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _errores = MutableLiveData<Map<CampoCliente, ErrorCampo>>(emptyMap())

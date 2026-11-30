@@ -11,7 +11,7 @@ import com.example.triplejardines7.modelo.planta.Planta
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Fila del catálogo: la planta con su disponibilidad según el inventario y su foto (null mientras llega).
+// Fila del catálogo
 data class FilaPlanta(
     val planta: Planta,
     val disponibilidad: Disponibilidad,
@@ -20,25 +20,21 @@ data class FilaPlanta(
 
 class PlantaViewModel : ViewModel() {
 
-    // El Cliente no ve los botones del personal (tarea 94).
     val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
 
     private val repositorio = AppModule.providePlantaRepository()
     private val fotoRepositorio = AppModule.provideFotoRepository()
 
-    // Existencia de cada planta (id de la planta a cantidad). Una planta sin dato cuenta como agotada.
     private val existencias: LiveData<Map<Int, Int>> = AppModule.provideInsumoRepository().existenciaPorPlanta
 
     val plantas: LiveData<List<FilaPlanta>> = MediatorLiveData<List<FilaPlanta>>().apply {
         addSource(repositorio.plantas) { value = armarFilas(it, existencias.value.orEmpty()) }
-        // Sin plantas todavía no se arma: se vería "vacío" mientras llegan de Firestore.
         addSource(existencias) { mapa -> repositorio.plantas.value?.let { value = armarFilas(it, mapa) } }
         addSource(fotoRepositorio.fotos) {
             repositorio.plantas.value?.let { value = armarFilas(it, existencias.value.orEmpty()) }
         }
     }
 
-    // Empieza cargando hasta que Firestore entrega las plantas.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(plantas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }

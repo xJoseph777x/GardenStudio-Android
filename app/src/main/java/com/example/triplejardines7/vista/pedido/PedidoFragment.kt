@@ -29,7 +29,6 @@ class PedidoFragment : Fragment() {
 
     private val viewModel: PedidoViewModel by viewModels()
 
-    // Opciones del filtro: "Todos" (null) y cada estado.
     private val opcionesFiltro: List<EstadoPedido?> = listOf(null) + EstadoPedido.entries
 
     override fun onCreateView(
@@ -45,7 +44,6 @@ class PedidoFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
-        // Desde "Mis pedidos" del perfil del cliente llega su id; desde el menú, nada.
         viewModel.mostrarPedidos(arguments?.getInt(ARG_CLIENTE_ID, SIN_CLIENTE)?.takeIf { it != SIN_CLIENTE })
 
         val adapter = PedidoAdapter { viewModel.onPedidoSeleccionado(it.pedido.id) }
@@ -134,7 +132,6 @@ class PedidoFragment : Fragment() {
     }
 
     companion object {
-        // Opcional: -1 (por defecto) muestra todos los pedidos.
         const val ARG_CLIENTE_ID = "clienteId"
         private const val SIN_CLIENTE = -1
     }

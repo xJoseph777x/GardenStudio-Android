@@ -8,7 +8,6 @@ import com.example.triplejardines7.modelo.comun.Telefono
 import com.example.triplejardines7.modelo.comun.TipoPersona
 import java.time.LocalDate
 
-// Los 4 roles de la referencia (sección 1.3). No se crean roles nuevos.
 enum class Rol {
     ADMINISTRADOR,
     JARDINERO,
@@ -16,9 +15,6 @@ enum class Rol {
     CLIENTE
 }
 
-// Usuario de la app (módulo 1). Es una Persona; no es un Cliente (decisión del 23/10/2026).
-// La contraseña la guarda Firebase Authentication (tarea 92), no la app. clienteId solo en el rol
-// Cliente (cuenta ligada); zona solo en el rol Jardinero (la Agenda propone los jardineros de la zona).
 data class Usuario(
     override val id: Int = 0,
     override val nombres: Nombres,
@@ -39,7 +35,7 @@ data class Usuario(
         get() = TipoPersona.USUARIO
 }
 
-// Firebase Authentication pide un correo: se arma con el nombre de usuario y nadie lo ve.
+// Firebase Authentication pide un correo
 fun correoDeUsuario(nombreUsuario: String): String =
     DatosUsuario.normalizarNombreUsuario(nombreUsuario) + "@gardenstudio.app"
 

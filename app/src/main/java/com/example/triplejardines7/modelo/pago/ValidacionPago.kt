@@ -13,10 +13,7 @@ enum class CampoPago {
     FECHA
 }
 
-// Datos del alta de pago tal como se llenan en el formulario (decisión del 23/10/2026):
-// - Mensualidad o compra de plantas: se liquida un cargo ya existente (cargoId).
-// - Servicio adicional: se escriben concepto y monto, y se guarda como un cargo ya pagado.
-// La fecha de pago es obligatoria y no puede ser futura.
+// Datos del alta de pago tal como se llenan en el formulario
 data class DatosPago(
     val clienteId: Int?,
     val tipo: TipoPago?,
@@ -28,7 +25,6 @@ data class DatosPago(
 
     val esServicioAdicional: Boolean get() = tipo == TipoPago.SERVICIO_ADICIONAL
 
-    // Errores por campo; vacío si los datos son válidos.
     fun validar(hoy: LocalDate): Map<CampoPago, ErrorCampo> {
         val errores = mutableMapOf<CampoPago, ErrorCampo>()
 
@@ -55,7 +51,6 @@ data class DatosPago(
         return errores
     }
 
-    // Servicio adicional como cargo ya pagado. Llamar solo con datos válidos.
     fun aServicioPagado(): Pago {
         val fecha = fechaPago ?: LocalDate.MIN
         return Pago(

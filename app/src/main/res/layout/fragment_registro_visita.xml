@@ -70,7 +70,6 @@
                     android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <!-- Datos de la visita agendada -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardVisita"
                     style="@style/Widget.Material3.CardView.Filled"
@@ -116,7 +115,6 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Sección: Servicio -->
                 <TextView
                     android:id="@+id/tvSeccionServicio"
                     android:layout_width="match_parent"
@@ -126,7 +124,6 @@
                     android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                     android:textColor="?attr/colorOnSurfaceVariant" />
 
-                <!-- Opciones de tipo de servicio: las pone el Fragment (setSimpleItems). -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilTipoServicio"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -143,7 +140,6 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Sección: Actividades realizadas -->
                 <TextView
                     android:id="@+id/tvSeccionActividades"
                     android:layout_width="match_parent"
@@ -164,7 +160,6 @@
                     android:visibility="@{viewModel.hasTipo ? View.GONE : View.VISIBLE}"
                     tools:visibility="gone" />
 
-                <!-- Checklist del tipo de servicio: las casillas las llena el ViewHolder. -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvActividades"
                     android:layout_width="match_parent"
@@ -185,7 +180,6 @@
                     android:visibility="gone"
                     tools:visibility="visible" />
 
-                <!-- Sección: Insumos utilizados -->
                 <TextView
                     android:id="@+id/tvSeccionInsumos"
                     android:layout_width="match_parent"
@@ -215,7 +209,6 @@
                     tools:itemCount="2"
                     tools:listitem="@layout/item_insumo_utilizado" />
 
-                <!-- Opciones de insumo (los que tienen existencia): las pone el Fragment. -->
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/tilInsumo"
                     style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -270,7 +263,6 @@
 
                 </LinearLayout>
 
-                <!-- Sección: Observaciones -->
                 <TextView
                     android:id="@+id/tvSeccionObservaciones"
                     android:layout_width="match_parent"
@@ -299,7 +291,6 @@
 
                 </com.google.android.material.textfield.TextInputLayout>
 
-                <!-- Sección: Fotografías (galería, opcionales). Tocar una tarjeta abre el selector. -->
                 <TextView
                     android:id="@+id/tvSeccionFotos"
                     android:layout_width="match_parent"

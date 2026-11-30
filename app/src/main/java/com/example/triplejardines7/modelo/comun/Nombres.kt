@@ -1,6 +1,6 @@
 package com.example.triplejardines7.modelo.comun
 
-// Nombre de una Persona (referencia, sección 1.4). Va dentro de la Persona a la que pertenece.
+// Nombre de una Persona.
 data class Nombres(
     val nombre: String,
     val apellidoPaterno: String,

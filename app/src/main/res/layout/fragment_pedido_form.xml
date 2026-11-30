@@ -41,7 +41,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Sección: Cliente -->
             <TextView
                 android:id="@+id/tvSeccionCliente"
                 android:layout_width="match_parent"
@@ -51,7 +50,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Opciones de cliente y planta: las pone el Fragment (setSimpleItems). -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilCliente"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -68,7 +66,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Sección: Plantas -->
             <TextView
                 android:id="@+id/tvSeccionPlantas"
                 android:layout_width="match_parent"
@@ -89,7 +86,6 @@
                 android:visibility="@{viewModel.sinPlantas ? View.VISIBLE : View.GONE}"
                 tools:visibility="gone" />
 
-            <!-- Líneas del pedido: las llena el ViewHolder. -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvDetalle"
                 android:layout_width="match_parent"
@@ -164,7 +160,6 @@
 
             </LinearLayout>
 
-            <!-- Total del pedido: lo calcula el ViewModel. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardTotal"
                 style="@style/Widget.Material3.CardView.Filled"

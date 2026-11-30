@@ -27,7 +27,6 @@
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
-        <!-- Adeudo de todos los clientes: lo calcula el ViewModel. -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardAdeudo"
             style="@style/Widget.Material3.CardView.Elevated"
@@ -63,7 +62,6 @@
 
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Opciones del filtro ("Todos" y cada tipo): las pone el Fragment. -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilTipo"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"

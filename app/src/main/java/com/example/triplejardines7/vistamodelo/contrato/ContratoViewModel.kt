@@ -12,8 +12,6 @@ import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 import java.time.LocalDate
 
-// Fila de un contrato con los nombres de su cliente y jardín, y su estado con la fecha de hoy.
-// También la usa el detalle del cliente.
 data class FilaContrato(
     val contrato: Contrato,
     val nombreCliente: String,
@@ -21,18 +19,15 @@ data class FilaContrato(
     val estado: EstadoContrato
 )
 
-// Contratos de servicio, del más reciente al más antiguo, con filtro por estado.
 class ContratoViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideContratoRepository()
     private val clienteRepositorio = AppModule.provideClienteRepository()
     private val jardinRepositorio = AppModule.provideJardinRepository()
 
-    // Estado elegido en el filtro; null muestra todos.
     private val _filtro = MutableLiveData<EstadoContrato?>(null)
     val filtro: LiveData<EstadoContrato?> get() = _filtro
 
-    // La lista se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val _filas = MediatorLiveData<List<FilaContrato>>().also { filas ->
         filas.addSource(repositorio.contratos) { armarFilas() }
         filas.addSource(clienteRepositorio.clientes) { armarFilas() }
@@ -41,7 +36,6 @@ class ContratoViewModel : ViewModel() {
     }
     val filas: LiveData<List<FilaContrato>> get() = _filas
 
-    // Empieza cargando hasta que Firestore entrega los datos.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }

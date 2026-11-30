@@ -15,29 +15,24 @@ import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 import java.time.LocalDate
 
-// Fila de un cargo: con el nombre del cliente y su estado calculado con la fecha de hoy.
+// Fila de un cargo
 data class FilaPago(
     val pago: Pago,
     val nombreCliente: String,
     val estado: EstadoPago
 )
 
-// Cargos exigibles de todos los clientes (fecha límite hasta el fin de este mes), con el adeudo total
-// y filtro por tipo.
 class PagoViewModel : ViewModel() {
 
     private val repositorio = AppModule.providePagoRepository()
     private val clienteRepositorio = AppModule.provideClienteRepository()
 
-    // Tipo elegido en el filtro; null muestra todos.
     private val _filtro = MutableLiveData<TipoPago?>(null)
     val filtro: LiveData<TipoPago?> get() = _filtro
 
-    // Adeudo de todos los clientes; no depende del filtro.
     private val _adeudo = MutableLiveData(Dinero.formatear(0))
     val adeudo: LiveData<String> get() = _adeudo
 
-    // La lista se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val _filas = MediatorLiveData<List<FilaPago>>().also { filas ->
         filas.addSource(repositorio.pagos) { armarFilas() }
         filas.addSource(clienteRepositorio.clientes) { armarFilas() }
@@ -45,7 +40,6 @@ class PagoViewModel : ViewModel() {
     }
     val filas: LiveData<List<FilaPago>> get() = _filas
 
-    // Empieza cargando hasta que Firestore entrega los datos.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }

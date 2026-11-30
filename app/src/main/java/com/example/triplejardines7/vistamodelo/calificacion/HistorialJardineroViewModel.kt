@@ -18,7 +18,7 @@ data class FilaCalificacionJardinero(
     val nombreJardin: String
 )
 
-// Datos del historial de un jardinero; promedio null si no tiene calificaciones.
+// Datos del historial de un jardinero
 data class HistorialJardinero(
     val nombreJardinero: String,
     val promedioCentesimas: Int?,
@@ -26,8 +26,7 @@ data class HistorialJardinero(
     val filas: List<FilaCalificacionJardinero>
 )
 
-// Historial de un jardinero: promedio, cantidad de calificaciones, visitas realizadas y sus
-// calificaciones por fecha de la visita, de la más reciente a la más antigua.
+// Historial de un jardinero
 class HistorialJardineroViewModel : ViewModel() {
 
     private val calificacionRepositorio = AppModule.provideCalificacionRepository()
@@ -36,8 +35,6 @@ class HistorialJardineroViewModel : ViewModel() {
     private val usuarioRepositorio = AppModule.provideUsuarioRepository()
     private var jardineroId = 0
 
-    // Null si el jardinero no existe. Se vuelve a armar cuando cambia cualquiera de sus fuentes
-    // (por ejemplo, una calificación nueva).
     private val historial = MediatorLiveData<HistorialJardinero?>().also { datos ->
         datos.addSource(calificacionRepositorio.calificaciones) { armarHistorial() }
         datos.addSource(visitaRepositorio.visitas) { armarHistorial() }
@@ -45,7 +42,6 @@ class HistorialJardineroViewModel : ViewModel() {
         datos.addSource(usuarioRepositorio.jardineros) { armarHistorial() }
     }
 
-    // Empieza cargando hasta que Firestore entrega las calificaciones, las visitas, los jardines y los jardineros.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(historial) { suyo -> datos.value = if (suyo == null) Estado.ERROR else Estado.CON_DATOS }
     }
@@ -53,7 +49,6 @@ class HistorialJardineroViewModel : ViewModel() {
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasJardinero: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // Resumen.
     val nombreJardinero: LiveData<String> = historial.map { it?.nombreJardinero.orEmpty() }
     val tienePromedio: LiveData<Boolean> = historial.map { it?.promedioCentesimas != null }
     val promedioTexto: LiveData<String> = historial.map { h ->
@@ -74,7 +69,6 @@ class HistorialJardineroViewModel : ViewModel() {
 
     private fun armarHistorial() {
         if (jardineroId == 0) return
-        // Todavía no llegan de Firestore.
         val calificaciones = calificacionRepositorio.calificaciones.value ?: return
         val visitas = visitaRepositorio.visitas.value ?: return
         val jardines = jardinRepositorio.jardines.value ?: return

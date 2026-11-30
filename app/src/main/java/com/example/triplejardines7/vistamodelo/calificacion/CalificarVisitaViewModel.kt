@@ -17,7 +17,7 @@ import com.example.triplejardines7.vistamodelo.Event
 import com.example.triplejardines7.vistamodelo.visita.formatearFechaHora
 import java.time.LocalDateTime
 
-// Cómo se cierra la pantalla: con la calificación guardada o sin calificar.
+// Cómo se cierra la pantalla
 enum class CierreCalificacion {
     GUARDADA,
     OMITIDA
@@ -28,8 +28,7 @@ enum class ErrorCalificar {
     GUARDAR
 }
 
-// Calificar una visita realizada: de 1 a 5 estrellas y comentario opcional.
-// Solo visitas realizadas y sin calificación; una por visita.
+// Calificar una visita realizada
 class CalificarVisitaViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideCalificacionRepository()
@@ -39,9 +38,6 @@ class CalificarVisitaViewModel : ViewModel() {
     private var visitaId = 0
     private var visitaElegida = false
 
-    // La visita se elige una sola vez, cuando ya llegaron las visitas, las calificaciones, los jardines
-    // y los jardineros.
-    // Si se volviera a elegir después de enviar, la visita ya estaría calificada y se vería el error.
     private val visita = MediatorLiveData<Visita?>().also { datos ->
         datos.addSource(visitaRepositorio.visitas) { elegirVisita() }
         datos.addSource(repositorio.calificaciones) { elegirVisita() }
@@ -56,10 +52,8 @@ class CalificarVisitaViewModel : ViewModel() {
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasVisita: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // Firestore guarda primero en el teléfono: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
-    // Tarjeta de la visita.
     val fechaHora: LiveData<String> = visita.map { v -> v?.let { formatearFechaHora(it.fecha, it.hora) }.orEmpty() }
     val nombreJardin: LiveData<String> = visita.map { v ->
         v?.let { jardinRepositorio.buscarJardin(it.jardinId) }?.nombre.orEmpty()
@@ -68,13 +62,11 @@ class CalificarVisitaViewModel : ViewModel() {
         v?.let { usuarioRepositorio.buscarJardinero(it.jardineroId) }?.nombre.orEmpty()
     }
 
-    // Estrellas de la RatingBar (0 = sin elegir) y comentario.
     val estrellas = MutableLiveData(0f)
     val comentario = MutableLiveData("")
 
     private val _errores = MutableLiveData<Map<CampoCalificacion, ErrorCampo>>(emptyMap())
 
-    // El aviso de estrellas se ve después de intentar enviar sin ellas y se quita al elegirlas.
     val errorEstrellas: LiveData<Boolean> = MediatorLiveData<Boolean>().also { aviso ->
         val actualizar = {
             aviso.value = _errores.value?.containsKey(CampoCalificacion.ESTRELLAS) == true &&
@@ -96,10 +88,8 @@ class CalificarVisitaViewModel : ViewModel() {
         elegirVisita()
     }
 
-    // Solo visitas realizadas y sin calificación.
     private fun elegirVisita() {
         if (visitaId == 0 || visitaElegida) return
-        // Todavía no llegan de Firestore.
         val visitas = visitaRepositorio.visitas.value ?: return
         if (repositorio.calificaciones.value == null || jardinRepositorio.jardines.value == null) return
         if (usuarioRepositorio.jardineros.value == null) return
@@ -130,7 +120,6 @@ class CalificarVisitaViewModel : ViewModel() {
         }
     }
 
-    // Sin guardar: la visita queda en "Por calificar".
     fun omitir() {
         _cerrar.value = Event(CierreCalificacion.OMITIDA)
     }

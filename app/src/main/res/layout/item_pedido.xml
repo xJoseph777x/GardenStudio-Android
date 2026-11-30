@@ -29,7 +29,6 @@
                 android:textColor="?attr/colorOnSurface"
                 tools:text="Pedido #0001" />
 
-            <!-- Estado del pedido: texto y color los pone el ViewHolder. -->
             <TextView
                 android:id="@+id/tvEstado"
                 android:layout_width="wrap_content"

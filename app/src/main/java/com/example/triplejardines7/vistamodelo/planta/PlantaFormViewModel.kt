@@ -25,12 +25,10 @@ class PlantaFormViewModel : ViewModel() {
     private val _temporada = MutableLiveData(Temporada.TODO_EL_ANIO)
     val temporada: LiveData<Temporada> get() = _temporada
 
-    // Foto elegida, ya reducida a JPEG por la vista.
     private val _foto = MutableLiveData<ByteArray?>(null)
     val foto: LiveData<ByteArray?> get() = _foto
     val tieneFoto: LiveData<Boolean> = _foto.map { it != null }
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _errores = MutableLiveData<Map<CampoPlanta, ErrorCampo>>(emptyMap())
@@ -49,7 +47,6 @@ class PlantaFormViewModel : ViewModel() {
         _temporada.value = temporada
     }
 
-    // El ViewModel no abre el selector de fotos: se lo pide al Fragment.
     fun onElegirFoto() {
         _elegirFoto.value = Event(Unit)
     }

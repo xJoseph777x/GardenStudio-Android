@@ -35,7 +35,6 @@ class PagoFormFragment : Fragment() {
 
     private val viewModel: PagoFormViewModel by viewModels()
 
-    // Opciones de los menús, en el mismo orden que sus textos.
     private var clientes: List<Cliente> = emptyList()
     private var cargos: List<Pago> = emptyList()
 
@@ -52,13 +51,11 @@ class PagoFormFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
-        // Sin argumentos o con -1: sin cliente ni cargo elegidos.
         viewModel.prepararPago(
             arguments?.getInt(ARG_CLIENTE_ID, -1)?.takeIf { it > 0 },
             arguments?.getInt(ARG_PAGO_ID, -1)?.takeIf { it > 0 }
         )
 
-        // Los textos de las opciones necesitan Context: los pone la vista.
         binding.etTipo.setSimpleItems(TipoPago.entries.map { getString(it.textoRes()) }.toTypedArray())
         binding.etTipo.setOnItemClickListener { _, _, posicion, _ ->
             viewModel.onTipoSeleccionado(TipoPago.entries[posicion])
@@ -90,7 +87,6 @@ class PagoFormFragment : Fragment() {
         viewModel.elegirFechaEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let { mostrarSelectorFecha(it.fecha) }
         }
-        // Si la pantalla giró con el selector abierto, se le vuelve a poner su respuesta.
         (childFragmentManager.findFragmentByTag(TAG_FECHA) as? MaterialDatePicker<*>)?.let { escucharFecha(it) }
 
         viewModel.errores.observe(viewLifecycleOwner) { errores ->
@@ -125,7 +121,6 @@ class PagoFormFragment : Fragment() {
         formatearFecha(cargo.fechaLimite)
     )
 
-    // Solo fechas de hoy hacia atrás. MaterialDatePicker trabaja con milisegundos en UTC.
     private fun mostrarSelectorFecha(actual: LocalDate?) {
         val hoyUtc = LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         val picker = MaterialDatePicker.Builder.datePicker()

@@ -52,7 +52,6 @@
                 android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
                 tools:visibility="visible" />
 
-            <!-- Datos de Persona del cliente. Los opcionales que faltan se ocultan. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardDatos"
                 style="@style/Widget.Material3.CardView.Elevated"
@@ -139,7 +138,6 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Sección: Jardines -->
             <TextView
                 android:id="@+id/tvSeccionJardines"
                 android:layout_width="match_parent"
@@ -159,7 +157,6 @@
                 android:text="@string/cliente_detalle_ver_jardines"
                 android:textAllCaps="false" />
 
-            <!-- Trabajos con fotos de sus jardines (módulo 12); el cliente también los abre desde su perfil. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVerPortafolio"
                 style="@style/Widget.Material3.Button.OutlinedButton"
@@ -170,8 +167,6 @@
                 android:text="@string/cliente_detalle_ver_portafolio"
                 android:textAllCaps="false" />
 
-
-            <!-- Sección: Contratos activos (no vencidos, módulo 10). Las filas las llena el ViewHolder. -->
             <TextView
                 android:id="@+id/tvSeccionContratos"
                 android:layout_width="match_parent"
@@ -201,7 +196,6 @@
                 android:visibility="@{viewModel.sinContratos ? View.VISIBLE : View.GONE}"
                 tools:visibility="gone" />
 
-            <!-- Sección: Estado de cuenta -->
             <TextView
                 android:id="@+id/tvSeccionEstadoCuenta"
                 android:layout_width="match_parent"
@@ -211,7 +205,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.TitleSmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Adeudo del cliente: lo calcula el ViewModel. -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/cardEstadoCuenta"
                 style="@style/Widget.Material3.CardView.Filled"
@@ -248,7 +241,6 @@
 
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Abre el estado de cuenta del cliente. -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnVerEstadoCuenta"
                 android:onClick="@{() -> viewModel.onVerEstadoCuenta()}"

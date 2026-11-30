@@ -9,8 +9,6 @@ enum class CampoRegistro {
 }
 
 // Datos del registro de visita tal como se llenan en la pantalla.
-// Obligatorios: el tipo de servicio y al menos una actividad de ese tipo. El resto es opcional;
-// las fotos van aparte.
 data class DatosRegistro(
     val visitaId: Int,
     val tipoServicio: TipoServicio?,
@@ -19,7 +17,6 @@ data class DatosRegistro(
     val insumos: List<InsumoUtilizado>
 ) {
 
-    // Errores por campo; vacío si los datos son válidos.
     fun validar(): Map<CampoRegistro, ErrorCampo> {
         val errores = mutableMapOf<CampoRegistro, ErrorCampo>()
         if (tipoServicio == null) {
@@ -30,7 +27,6 @@ data class DatosRegistro(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío). Solo quedan las actividades del tipo elegido.
     fun aRegistro(fechaHora: LocalDateTime): RegistroVisita {
         val tipo = tipoServicio ?: TipoServicio.MANTENIMIENTO_GENERAL
         return RegistroVisita(

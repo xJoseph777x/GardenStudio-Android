@@ -17,9 +17,7 @@ import com.example.triplejardines7.vistamodelo.visita.SelectorFecha
 import com.example.triplejardines7.vistamodelo.visita.formatearFecha
 import java.time.LocalDate
 
-// Registrar un pago. Mensualidad o compra: se liquida un cargo sin pagar del cliente.
-// Servicio adicional: se escriben concepto y monto, y queda como un cargo ya pagado.
-// Puede abrirse con un cliente (desde el estado de cuenta) o con un cargo ya elegido.
+// Registrar un pago.
 class PagoFormViewModel : ViewModel() {
 
     private val repositorio = AppModule.providePagoRepository()
@@ -36,7 +34,6 @@ class PagoFormViewModel : ViewModel() {
     val esServicioAdicional: LiveData<Boolean> = _tipo.map { it == TipoPago.SERVICIO_ADICIONAL }
     val usaCargo: LiveData<Boolean> = _tipo.map { it != null && it != TipoPago.SERVICIO_ADICIONAL }
 
-    // Cargos sin pagar del cliente y del tipo elegidos, del que vence primero al último.
     val cargos: LiveData<List<Pago>> = MediatorLiveData<List<Pago>>().also { lista ->
         lista.addSource(repositorio.pagos) { lista.value = armarCargos() }
         lista.addSource(_cliente) { lista.value = armarCargos() }
@@ -46,18 +43,15 @@ class PagoFormViewModel : ViewModel() {
     private val _cargo = MutableLiveData<Pago?>(null)
     val cargo: LiveData<Pago?> get() = _cargo
 
-    // Solo para servicio adicional.
     val concepto = MutableLiveData("")
     val monto = MutableLiveData("")
 
-    // Fecha de pago: hoy por defecto; se cambia con el selector.
     private val _fecha = MutableLiveData<LocalDate?>(LocalDate.now())
     val fechaTexto: LiveData<String> = _fecha.map { it?.let(::formatearFecha).orEmpty() }
 
     private val _elegirFecha = MutableLiveData<Event<SelectorFecha>>()
     val elegirFechaEvent: LiveData<Event<SelectorFecha>> get() = _elegirFecha
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _errores = MutableLiveData<Map<CampoPago, ErrorCampo>>(emptyMap())
@@ -69,7 +63,6 @@ class PagoFormViewModel : ViewModel() {
     private val _errorAlGuardar = MutableLiveData<Event<Unit>>()
     val errorAlGuardar: LiveData<Event<Unit>> get() = _errorAlGuardar
 
-    // Cliente o cargo con los que se abrió la pantalla (null si no vino ninguno).
     fun prepararPago(clienteId: Int?, pagoId: Int?) {
         if (inicialAplicado) return
         inicialAplicado = true

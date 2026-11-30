@@ -17,7 +17,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
 
-// Los registros de visita se guardan en la colección "registros" de Firestore; cada documento se llama como su id.
+// Los registros de visita se guardan en la colección "registros" de Firestore
 class RegistroVisitaRepository(
     private val visitaRepository: VisitaRepository,
     private val insumoRepository: InsumoRepository,
@@ -27,7 +27,6 @@ class RegistroVisitaRepository(
     private val baseDeDatos = FirebaseFirestore.getInstance()
     private val coleccion = baseDeDatos.collection("registros")
 
-    // Todos los registros, del más reciente al más antiguo.
     private val listaRegistros = MutableLiveData<List<RegistroVisita>>()
     val registros: LiveData<List<RegistroVisita>> get() = listaRegistros
 
@@ -45,9 +44,6 @@ class RegistroVisitaRepository(
         }
     }
 
-    // Descuenta los insumos, marca la visita como Realizada y guarda el registro con sus fotos (JPEG,
-    // opcionales), todo en un solo lote. Si un insumo no alcanza lanza ExistenciaInsuficienteException
-    // y no cambia nada.
     fun registrarVisita(registro: RegistroVisita, fotoAntes: ByteArray?, fotoDespues: ByteArray?): RegistroVisita {
         check(registros.value.orEmpty().none { it.visitaId == registro.visitaId }) {
             "La visita ${registro.visitaId} ya tiene registro"
@@ -62,7 +58,6 @@ class RegistroVisitaRepository(
         if (registro.insumos.isNotEmpty()) insumoRepository.gastarInsumos(registro.insumos, visita.id, lote)
         visitaRepository.marcarComoRealizada(visita.id, lote)
 
-        // Id nuevo: el mayor que ya existe + 1.
         val id = (registros.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1
         val nuevo = registro.copy(
             id = id,
@@ -75,12 +70,10 @@ class RegistroVisitaRepository(
         }
         lote.set(coleccion.document(nuevo.id.toString()), aDocumento(nuevo))
         lote.commit().addOnFailureListener { Log.e("RegistroVisitaRepository", "No se pudo guardar el registro", it) }
-        // Se muestra enseguida; Firestore lo sube cuando hay internet.
         listaRegistros.value = (registros.value.orEmpty() + nuevo).masRecientesPrimero()
         return nuevo
     }
 
-    // Sin registros en el servidor: primera vez.
     private fun recibirRegistros(resultado: QuerySnapshot) {
         if (resultado.isEmpty) {
             if (!resultado.metadata.isFromCache) escribirDatosDeEjemplo()
@@ -109,7 +102,6 @@ class RegistroVisitaRepository(
             tipoServicio = TipoServicio.valueOf(documento.getString("tipoServicio") ?: TipoServicio.PODA.name),
             actividades = actividades.map { Actividad.valueOf(it.toString()) }.toSet(),
             observaciones = documento.getString("observaciones"),
-            // Un registro de antes de la tarea 95 tiene la URI del teléfono: sigue en el portafolio, con el logo.
             fotoAntes = documento.getString("fotoAntes") ?: documento.getString("fotoAntesUri"),
             fotoDespues = documento.getString("fotoDespues") ?: documento.getString("fotoDespuesUri"),
             fechaHora = LocalDateTime.parse(documento.getString("fechaHora")),
@@ -120,8 +112,6 @@ class RegistroVisitaRepository(
     }
 
     private fun escribirDatosDeEjemplo() {
-        // DATOS-EJEMPLO: borrar antes de publicar
-        // visitaId 5 = visita realizada de ejemplo de VisitaRepository (Jardín Norte, hace 3 días).
         val fecha = LocalDate.now().minusDays(3)
         val ejemplo = RegistroVisita(
             id = 1,

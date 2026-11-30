@@ -70,7 +70,6 @@
                     android:textColor="?attr/colorOnSurface"
                     tools:text="Lavanda" />
 
-                <!-- Existencia con su unidad: la pone el Fragment. -->
                 <TextView
                     android:id="@+id/tvExistencia"
                     android:layout_width="match_parent"

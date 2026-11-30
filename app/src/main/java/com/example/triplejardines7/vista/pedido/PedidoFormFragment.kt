@@ -32,7 +32,6 @@ class PedidoFormFragment : Fragment() {
 
     private val viewModel: PedidoFormViewModel by viewModels()
 
-    // Opciones de los menús, en el mismo orden que sus textos.
     private var clientes: List<Cliente> = emptyList()
     private var plantas: List<OpcionPlanta> = emptyList()
 
@@ -50,7 +49,6 @@ class PedidoFormFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        // Los textos de las opciones necesitan Context: los pone la vista.
         binding.etCliente.setOnItemClickListener { _, _, posicion, _ ->
             clientes.getOrNull(posicion)?.let { viewModel.onClienteSeleccionado(it) }
         }
@@ -116,7 +114,6 @@ class PedidoFormFragment : Fragment() {
         opcion.existencia
     )
 
-    // Líneas del alta: con aviso si la cantidad pasa la existencia y botón Quitar.
     private class LineaAdapter(
         private val onQuitar: (FilaDetallePedido) -> Unit
     ) : ListAdapter<FilaDetallePedido, LineaAdapter.LineaViewHolder>(LineaDiff) {

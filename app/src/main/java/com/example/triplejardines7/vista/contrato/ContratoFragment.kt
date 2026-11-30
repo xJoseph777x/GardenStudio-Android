@@ -30,7 +30,6 @@ class ContratoFragment : Fragment() {
 
     private val viewModel: ContratoViewModel by viewModels()
 
-    // Opciones del filtro: "Todos" (null) y cada estado.
     private val opcionesFiltro: List<EstadoContrato?> = listOf(null) + EstadoContrato.entries
 
     override fun onCreateView(

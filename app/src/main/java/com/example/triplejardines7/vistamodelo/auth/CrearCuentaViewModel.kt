@@ -14,8 +14,6 @@ import com.example.triplejardines7.modelo.usuario.Rol
 import com.example.triplejardines7.vistamodelo.Event
 import java.time.LocalDate
 
-// Registro desde el Login (tarea 93): quien se registra siempre es Cliente. Se validan los datos del
-// cliente y los del usuario con las mismas reglas que sus altas; el cliente ligado se crea al guardar.
 class CrearCuentaViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideAuthRepository()
@@ -28,7 +26,6 @@ class CrearCuentaViewModel : ViewModel() {
     val nombreUsuario = MutableLiveData("")
     val contrasena = MutableLiveData("")
 
-    // "Guardando" mientras Firebase crea la cuenta (pide internet).
     private val _isSaving = MutableLiveData(false)
     val isSaving: LiveData<Boolean> get() = _isSaving
 
@@ -44,7 +41,6 @@ class CrearCuentaViewModel : ViewModel() {
     private val _errorInesperado = MutableLiveData<Event<Unit>>()
     val errorInesperado: LiveData<Event<Unit>> get() = _errorInesperado
 
-    // Ya hay sesión con la cuenta nueva.
     private val _creada = MutableLiveData<Event<Unit>>()
     val creada: LiveData<Event<Unit>> get() = _creada
 
@@ -53,7 +49,6 @@ class CrearCuentaViewModel : ViewModel() {
         val datosCliente = leerDatosCliente()
         val datosUsuario = leerDatosUsuario()
         _erroresCliente.value = datosCliente.validar(LocalDate.now())
-        // El nombre y el apellido ya los revisa el cliente; el cliente ligado todavía no existe.
         _erroresUsuario.value = datosUsuario.validar()
             .filterKeys { it == CampoUsuario.NOMBRE_USUARIO || it == CampoUsuario.CONTRASENA }
         _usuarioRepetido.value = false

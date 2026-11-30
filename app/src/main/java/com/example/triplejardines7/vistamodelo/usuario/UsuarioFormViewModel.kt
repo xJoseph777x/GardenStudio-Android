@@ -15,14 +15,12 @@ import com.example.triplejardines7.modelo.usuario.NombreUsuarioRepetidoException
 import com.example.triplejardines7.modelo.usuario.Rol
 import com.example.triplejardines7.vistamodelo.Event
 
-// Errores que solo se conocen al guardar; se ven en el campo que los causó.
+// Errores que solo se conocen al guardar
 enum class ErrorAlGuardarUsuario {
     USUARIO_REPETIDO,
     CLIENTE_CON_CUENTA
 }
 
-// La zona solo se pide al Jardinero y el cliente ligado solo al rol Cliente
-// (se proponen los clientes que todavía no tienen cuenta).
 class UsuarioFormViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideUsuarioRepository()
@@ -35,7 +33,6 @@ class UsuarioFormViewModel : ViewModel() {
     val contrasena = MutableLiveData("")
     val zona = MutableLiveData("")
 
-    // "Guardando" mientras Firebase Authentication crea la cuenta (pide internet).
     private val _isSaving = MutableLiveData(false)
     val isSaving: LiveData<Boolean> get() = _isSaving
 
@@ -47,7 +44,6 @@ class UsuarioFormViewModel : ViewModel() {
     private val _cliente = MutableLiveData<Cliente?>(null)
     val cliente: LiveData<Cliente?> get() = _cliente
 
-    // Clientes sin cuenta; se actualiza con cada alta de usuario.
     val clientesSinCuenta: LiveData<List<Cliente>> = MediatorLiveData<List<Cliente>>().also { lista ->
         lista.addSource(clienteRepositorio.clientes) { lista.value = buscarClientesSinCuenta() }
         lista.addSource(repositorio.usuarios) { lista.value = buscarClientesSinCuenta() }

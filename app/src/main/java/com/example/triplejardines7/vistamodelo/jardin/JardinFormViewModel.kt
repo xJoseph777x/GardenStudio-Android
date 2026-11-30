@@ -20,7 +20,6 @@ class JardinFormViewModel : ViewModel() {
     val superficie = MutableLiveData("")
     val descripcion = MutableLiveData("")
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _errores = MutableLiveData<Map<CampoJardin, ErrorCampo>>(emptyMap())

@@ -35,7 +35,6 @@ class VisitaFormFragment : Fragment() {
 
     private val viewModel: VisitaFormViewModel by viewModels()
 
-    // Opciones de los menús, en el mismo orden que sus textos.
     private var jardines: List<OpcionJardin> = emptyList()
     private var jardineros: List<Jardinero> = emptyList()
 
@@ -52,10 +51,8 @@ class VisitaFormFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
-        // Sin argumento (desde la Agenda) o con -1: ningún jardín elegido.
         viewModel.prepararAlta(arguments?.getInt(ARG_JARDIN_ID, -1)?.takeIf { it > 0 })
 
-        // Los textos de las opciones necesitan Context: los pone la vista.
         binding.etJardin.setOnItemClickListener { _, _, posicion, _ ->
             jardines.getOrNull(posicion)?.let { viewModel.onJardinSeleccionado(it) }
         }
@@ -83,7 +80,6 @@ class VisitaFormFragment : Fragment() {
         viewModel.elegirHoraEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let { mostrarSelectorHora(it.hora) }
         }
-        // Si la pantalla giró con un selector abierto, se le vuelve a poner su respuesta.
         (childFragmentManager.findFragmentByTag(TAG_FECHA) as? MaterialDatePicker<*>)?.let { escucharFecha(it) }
         (childFragmentManager.findFragmentByTag(TAG_HORA) as? MaterialTimePicker)?.let { escucharHora(it) }
 
@@ -104,7 +100,6 @@ class VisitaFormFragment : Fragment() {
         }
     }
 
-    // Los errores de los campos y el aviso de horario ocupado (que va en el campo del jardinero).
     private fun mostrarErrores() {
         val errores = viewModel.errores.value.orEmpty()
         CampoVisita.entries.forEach { campo ->
@@ -130,7 +125,6 @@ class VisitaFormFragment : Fragment() {
     private fun textoJardinero(jardinero: Jardinero): String =
         getString(R.string.visita_opcion, jardinero.nombre, jardinero.zona)
 
-    // MaterialDatePicker trabaja con milisegundos en UTC; se convierten sin zona horaria.
     private fun mostrarSelectorFecha(actual: LocalDate?) {
         val hoyUtc = LocalDate.now().atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
         val picker = MaterialDatePicker.Builder.datePicker()

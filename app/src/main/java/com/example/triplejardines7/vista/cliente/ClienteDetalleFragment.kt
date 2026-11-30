@@ -87,7 +87,6 @@ class ClienteDetalleFragment : Fragment() {
         _binding = null
     }
 
-    // Contratos activos del cliente: la fila no repite su nombre.
     private class ContratoAdapter : ListAdapter<FilaContrato, ContratoAdapter.ContratoViewHolder>(ContratoDiff) {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ContratoViewHolder {

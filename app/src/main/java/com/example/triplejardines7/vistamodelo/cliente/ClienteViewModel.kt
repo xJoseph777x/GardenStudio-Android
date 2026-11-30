@@ -16,7 +16,6 @@ class ClienteViewModel : ViewModel() {
 
     val clientes: LiveData<List<Cliente>> = repositorio.clientes
 
-    // Empieza cargando hasta que Firestore entrega los clientes.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(clientes) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }

@@ -21,7 +21,6 @@ class InsumoFormViewModel : ViewModel() {
     val existencia = MutableLiveData("")
     val minimo = MutableLiveData("")
 
-    // Tipo, unidad y planta se eligen en menús desplegables; el Fragment llena sus opciones.
     private val _tipo = MutableLiveData<TipoInsumo?>(null)
     val tipo: LiveData<TipoInsumo?> get() = _tipo
     val esPlanta: LiveData<Boolean> = _tipo.map { it == TipoInsumo.PLANTA }
@@ -32,10 +31,8 @@ class InsumoFormViewModel : ViewModel() {
     private val _planta = MutableLiveData<Planta?>(null)
     val planta: LiveData<Planta?> get() = _planta
 
-    // Plantas del catálogo para ligar un insumo de tipo planta.
     val plantas: LiveData<List<Planta>> = AppModule.providePlantaRepository().plantas
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _errores = MutableLiveData<Map<CampoInsumo, ErrorCampo>>(emptyMap())

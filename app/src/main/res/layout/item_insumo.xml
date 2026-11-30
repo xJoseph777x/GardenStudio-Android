@@ -38,7 +38,6 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="Existencia: 3 piezas · Mínimo: 5" />
 
-        <!-- Solo se ve si la existencia está debajo del nivel mínimo (la pone el ViewHolder). -->
         <TextView
             android:id="@+id/tvStockBajo"
             android:layout_width="match_parent"

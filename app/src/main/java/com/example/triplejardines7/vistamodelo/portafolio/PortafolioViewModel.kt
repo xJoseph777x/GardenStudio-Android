@@ -14,7 +14,6 @@ import com.example.triplejardines7.modelo.usuario.Rol
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Trabajo con el nombre de su jardín y sus fotos (null si no tiene o mientras llegan).
 data class FilaTrabajo(
     val trabajo: TrabajoPortafolio,
     val nombreJardin: String,
@@ -22,8 +21,7 @@ data class FilaTrabajo(
     val fotoDespues: ByteArray?
 )
 
-// Portafolio general: registros de visita con fotos, destacados primero. Filtros por jardín, tipo de
-// servicio y solo destacados. Solo el Administrador ve el botón de destacar.
+// Portafolio general
 class PortafolioViewModel : ViewModel() {
 
     private val repositorio = AppModule.providePortafolioRepository()
@@ -41,15 +39,12 @@ class PortafolioViewModel : ViewModel() {
     private val _soloDestacados = MutableLiveData(false)
     val soloDestacados: LiveData<Boolean> get() = _soloDestacados
 
-    // Jardines que tienen trabajos, para el filtro.
     private val _jardines = MutableLiveData<List<Jardin>>(emptyList())
     val jardines: LiveData<List<Jardin>> get() = _jardines
 
-    // Hay trabajos, pero ninguno coincide con los filtros.
     private val _vacioPorFiltro = MutableLiveData(false)
     val vacioPorFiltro: LiveData<Boolean> get() = _vacioPorFiltro
 
-    // La lista se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val _filas = MediatorLiveData<List<FilaTrabajo>>().also { filas ->
         filas.addSource(repositorio.trabajos) { armarFilas() }
         filas.addSource(jardinRepositorio.jardines) { armarFilas() }
@@ -60,7 +55,6 @@ class PortafolioViewModel : ViewModel() {
     }
     val filas: LiveData<List<FilaTrabajo>> get() = _filas
 
-    // Empieza cargando hasta que Firestore entrega los datos.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
@@ -94,7 +88,6 @@ class PortafolioViewModel : ViewModel() {
     }
 
     private fun armarFilas() {
-        // Todavía no llegan de Firestore.
         val trabajos = repositorio.trabajos.value ?: return
         val jardinesConNombre = jardinRepositorio.jardines.value ?: return
         val jardinPorId = jardinesConNombre.associateBy { it.id }
@@ -105,7 +98,6 @@ class PortafolioViewModel : ViewModel() {
         val conTrabajos = trabajos.map { it.jardinId }.toSet()
         _jardines.value = jardinesConNombre.filter { it.id in conTrabajos }.sortedBy { it.nombre.lowercase() }
 
-        // Solo se piden las fotos de los trabajos que se ven.
         val visibles = trabajos
             .filter {
                 (jardinElegido == null || it.jardinId == jardinElegido) &&

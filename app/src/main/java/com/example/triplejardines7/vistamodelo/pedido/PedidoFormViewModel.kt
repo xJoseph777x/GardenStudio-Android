@@ -18,7 +18,7 @@ import com.example.triplejardines7.modelo.planta.Planta
 import com.example.triplejardines7.vistamodelo.Event
 import java.time.LocalDate
 
-// Planta del menú con su existencia en el inventario (aviso; el bloqueo es al despachar).
+// Planta del menú con su existencia en el inventario (aviso
 data class OpcionPlanta(
     val planta: Planta,
     val existencia: Int
@@ -29,15 +29,13 @@ enum class ErrorLineaPedido {
     CANTIDAD
 }
 
-// Alta de pedido: cliente y plantas del catálogo con su cantidad. Se puede pedir más de la
-// existencia: solo se avisa.
+// Alta de pedido
 class PedidoFormViewModel : ViewModel() {
 
     private val repositorio = AppModule.providePedidoRepository()
     private val plantaRepositorio = AppModule.providePlantaRepository()
     private val insumoRepositorio = AppModule.provideInsumoRepository()
 
-    // Opciones de los menús; el Fragment las convierte en texto.
     val clientes: LiveData<List<Cliente>> = AppModule.provideClienteRepository().clientes
 
     val plantas: LiveData<List<OpcionPlanta>> = MediatorLiveData<List<OpcionPlanta>>().also { opciones ->
@@ -55,7 +53,6 @@ class PedidoFormViewModel : ViewModel() {
     private val _errorLinea = MutableLiveData<ErrorLineaPedido?>(null)
     val errorLinea: LiveData<ErrorLineaPedido?> get() = _errorLinea
 
-    // Líneas agregadas, con el precio de la planta al agregarla.
     private val lineas = MutableLiveData<List<DetallePedido>>(emptyList())
     private val _filas = MediatorLiveData<List<FilaDetallePedido>>().also { filas ->
         filas.addSource(lineas) { armarFilas() }
@@ -66,7 +63,6 @@ class PedidoFormViewModel : ViewModel() {
     val sinPlantas: LiveData<Boolean> = filas.map { it.isEmpty() }
     val total: LiveData<String> = filas.map { lista -> Dinero.formatear(lista.sumOf { it.detalle.subtotalCentavos }) }
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _errores = MutableLiveData<Map<CampoPedido, ErrorCampo>>(emptyMap())

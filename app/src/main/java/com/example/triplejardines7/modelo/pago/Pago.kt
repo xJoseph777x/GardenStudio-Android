@@ -3,25 +3,24 @@ package com.example.triplejardines7.modelo.pago
 import java.time.LocalDate
 import java.time.temporal.TemporalAdjusters
 
-// Tipos de cargo (referencia, módulo 10): mensualidades, servicios adicionales y compras de plantas.
+// Tipos de cargo
 enum class TipoPago {
     MENSUALIDAD,
     SERVICIO_ADICIONAL,
     COMPRA_PLANTAS
 }
 
-// Estado de un cargo (decisión del 23/10/2026). Se calcula con la fecha: no se guarda.
+// Estado de un cargo.
 enum class EstadoPago {
     PENDIENTE,
     VENCIDO,
     PAGADO
 }
 
-// Días que tiene el cliente para pagar un pedido despachado (decisión del 23/10/2026).
+// Días que tiene el cliente para pagar un pedido despachado.
 const val DIAS_PARA_PAGAR_PEDIDO = 7
 
-// Cargo de un cliente (módulo 10). "Registrar pago" lo liquida completo (sin pagos parciales).
-// concepto solo en los servicios adicionales; contratoId en las mensualidades; pedidoId en las compras.
+// Cargo de un cliente.
 data class Pago(
     val id: Int = 0,
     val clienteId: Int,
@@ -41,12 +40,10 @@ data class Pago(
         else -> EstadoPago.PENDIENTE
     }
 
-    // Las mensualidades de meses futuros todavía no se cobran ni se muestran. Compras y servicios
-    // adicionales siempre se muestran (una compra despachada a fin de mes vence el mes siguiente).
     fun esExigible(hoy: LocalDate): Boolean =
         tipo != TipoPago.MENSUALIDAD || !fechaLimite.isAfter(hoy.with(TemporalAdjusters.lastDayOfMonth()))
 }
 
-// Adeudo: cargos exigibles que no se han pagado.
+// Adeudo
 fun List<Pago>.adeudoCentavos(hoy: LocalDate): Int =
     filter { it.esExigible(hoy) && !it.pagado }.sumOf { it.montoCentavos }

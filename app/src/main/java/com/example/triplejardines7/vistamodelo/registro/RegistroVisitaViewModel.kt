@@ -53,8 +53,7 @@ enum class ErrorFinalizar {
     GUARDAR
 }
 
-// Registro de una visita programada de hoy o atrasada: servicio con su checklist, insumos
-// (se descuentan del inventario), observaciones y fotos. Al finalizar queda Realizada.
+// Registro de una visita programada de hoy o atrasada
 class RegistroVisitaViewModel : ViewModel() {
 
     private val registroRepositorio = AppModule.provideRegistroVisitaRepository()
@@ -65,8 +64,6 @@ class RegistroVisitaViewModel : ViewModel() {
     private var visitaId = 0
     private var visitaElegida = false
 
-    // La visita se elige una sola vez, cuando ya llegaron las visitas, los jardines y los clientes.
-    // Si se volviera a elegir después de finalizar, la visita ya estaría Realizada y se vería el error.
     private val visita = MediatorLiveData<Visita?>().also { datos ->
         datos.addSource(visitaRepositorio.visitas) { elegirVisita() }
         datos.addSource(jardinRepositorio.jardines) { elegirVisita() }
@@ -80,10 +77,8 @@ class RegistroVisitaViewModel : ViewModel() {
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasVisita: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // Firestore guarda primero en el teléfono: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
-    // Tarjeta de la visita.
     val fechaHora: LiveData<String> = visita.map { v -> v?.let { formatearFechaHora(it.fecha, it.hora) }.orEmpty() }
     val nombreJardin: LiveData<String> = visita.map { v ->
         v?.let { jardinRepositorio.buscarJardin(it.jardinId) }?.nombre.orEmpty()
@@ -93,7 +88,6 @@ class RegistroVisitaViewModel : ViewModel() {
         jardin?.let { clienteRepositorio.buscarCliente(it.clienteId) }?.nombres?.nombreCompleto.orEmpty()
     }
 
-    // Servicio y checklist.
     private val _tipo = MutableLiveData<TipoServicio?>(null)
     val tipo: LiveData<TipoServicio?> get() = _tipo
     val hasTipo: LiveData<Boolean> = _tipo.map { it != null }
@@ -102,7 +96,6 @@ class RegistroVisitaViewModel : ViewModel() {
     private val _actividades = MutableLiveData<List<FilaActividad>>(emptyList())
     val actividades: LiveData<List<FilaActividad>> get() = _actividades
 
-    // Insumos: los que se pueden elegir (con existencia) y los agregados.
     val insumosDisponibles: LiveData<List<Insumo>> = insumoRepositorio.insumos.map { lista ->
         lista.filter { it.existencia > 0 }
     }
@@ -116,23 +109,19 @@ class RegistroVisitaViewModel : ViewModel() {
     val insumosUtilizados: LiveData<List<FilaInsumoUtilizado>> get() = _insumosUtilizados
     val sinInsumos: LiveData<Boolean> = _insumosUtilizados.map { it.isEmpty() }
 
-    // Lo que aún se puede usar del insumo elegido, para el error EXISTENCIA.
     var disponibleDelInsumo = 0
         private set
 
     private val _errorInsumo = MutableLiveData<ErrorAgregarInsumo?>(null)
     val errorInsumo: LiveData<ErrorAgregarInsumo?> get() = _errorInsumo
 
-    // Observaciones (doble vía) y fotos de la galería.
     val observaciones = MutableLiveData("")
 
-    // Fotos elegidas, ya reducidas a JPEG por la vista.
     private val _fotoAntes = MutableLiveData<ByteArray?>(null)
     val fotoAntes: LiveData<ByteArray?> get() = _fotoAntes
     private val _fotoDespues = MutableLiveData<ByteArray?>(null)
     val fotoDespues: LiveData<ByteArray?> get() = _fotoDespues
 
-    // El ViewModel no abre el selector de fotos: se lo pide al Fragment.
     private val _elegirFoto = MutableLiveData<Event<FotoRegistro>>()
     val elegirFotoEvent: LiveData<Event<FotoRegistro>> get() = _elegirFoto
 
@@ -153,14 +142,12 @@ class RegistroVisitaViewModel : ViewModel() {
 
     private fun elegirVisita() {
         if (visitaId == 0 || visitaElegida) return
-        // Todavía no llegan de Firestore.
         val visitas = visitaRepositorio.visitas.value ?: return
         if (jardinRepositorio.jardines.value == null || clienteRepositorio.clientes.value == null) return
         visitaElegida = true
         visita.value = visitas.find { it.id == visitaId }?.takeIf { it.sePuedeRegistrar(LocalDate.now()) }
     }
 
-    // Al cambiar de tipo se quitan las actividades del anterior.
     fun onTipoSeleccionado(tipo: TipoServicio) {
         _tipo.value = tipo
         marcadas.retainAll { it.tipo == tipo }
@@ -179,7 +166,6 @@ class RegistroVisitaViewModel : ViewModel() {
         _errorInsumo.value = null
     }
 
-    // La cantidad no puede pasar la existencia menos lo que ya se agregó de ese insumo.
     fun onAgregarInsumo() {
         val insumo = _insumoSeleccionado.value
         if (insumo == null) {

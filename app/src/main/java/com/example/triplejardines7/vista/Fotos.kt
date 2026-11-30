@@ -14,18 +14,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-// Las fotos se guardan en Firestore como JPEG reducido (tarea 95), para que se vean en todos los teléfonos.
 private const val LADO_FOTO_PX = 800
 private const val CALIDAD_JPEG = 80
 
-// Lee la foto elegida en la galería, la reduce a 800 px por el lado más largo y la pasa a JPEG.
-// Sin librerías de imágenes: ImageDecoder (Android 9+), fuera del hilo principal. null si no se puede leer.
 suspend fun comprimirFoto(context: Context, uri: Uri): ByteArray? =
     withContext(Dispatchers.IO) {
         try {
             val origen = ImageDecoder.createSource(context.contentResolver, uri)
             val foto = ImageDecoder.decodeBitmap(origen) { decoder, info, _ ->
-                // En memoria normal (no de la GPU) para poder pasarla a JPEG.
                 decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
                 val lado = maxOf(info.size.width, info.size.height)
                 if (lado > LADO_FOTO_PX) {
@@ -46,8 +42,7 @@ suspend fun comprimirFoto(context: Context, uri: Uri): ByteArray? =
         }
     }
 
-// Muestra la foto en la vista; sin foto, mientras llega o si no se puede leer, muestra el logo.
-// La etiqueta evita poner la foto en una fila que el RecyclerView ya reutilizó para otra.
+// Muestra la foto en la vista
 fun ImageView.mostrarFoto(foto: ByteArray?, scope: CoroutineScope) {
     tag = foto
     setImageResource(R.drawable.logo)

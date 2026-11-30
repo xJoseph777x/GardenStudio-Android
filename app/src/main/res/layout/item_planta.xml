@@ -53,7 +53,6 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="Temporada: Primavera" />
 
-            <!-- Disponibilidad según el inventario (módulo 6): texto y color los pone el ViewHolder. -->
             <TextView
                 android:id="@+id/tvDisponibilidad"
                 android:layout_width="match_parent"

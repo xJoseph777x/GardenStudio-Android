@@ -11,7 +11,6 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <!-- Fotos del registro de visita: las pone el ViewHolder; sin foto se ve el logo. -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -93,7 +92,6 @@
                     android:textColor="?attr/colorOnSurface"
                     tools:text="Nombre del jardín" />
 
-                <!-- Visibilidad de "Destacado": la pone el ViewHolder. -->
                 <TextView
                     android:id="@+id/tvDestacado"
                     android:layout_width="wrap_content"
@@ -122,7 +120,7 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 tools:text="20 oct 2026" />
 
-            <!-- Solo en el portafolio general (el ViewHolder lo muestra); la vista del cliente no lo tiene. -->
+            <!-- Solo en el portafolio general (el ViewHolder lo muestra) -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnDestacar"
                 style="@style/Widget.Material3.Button.TonalButton"

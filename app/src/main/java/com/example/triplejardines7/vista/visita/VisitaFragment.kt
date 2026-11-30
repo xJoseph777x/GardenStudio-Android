@@ -30,7 +30,6 @@ class VisitaFragment : Fragment() {
 
     private val viewModel: VisitaViewModel by viewModels()
 
-    // Opciones del filtro: "Todas" (null) y las zonas de la agenda, en el mismo orden que el menú.
     private var opcionesZona: List<String?> = listOf(null)
 
     override fun onCreateView(
@@ -46,7 +45,6 @@ class VisitaFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
-        // Desde la tarjeta "Registro de visitas" del menú llega true; desde "Agenda", false.
         viewModel.mostrarAgenda(arguments?.getBoolean(ARG_SOLO_POR_REGISTRAR, false) ?: false)
 
         val adapter = VisitaAdapter(
@@ -164,7 +162,6 @@ class VisitaFragment : Fragment() {
                 val context = itemView.context
                 tvFechaHora.text = formatearFechaHora(fila.visita.fecha, fila.visita.hora)
                 tvAtrasada.visibility = if (fila.atrasada) View.VISIBLE else View.GONE
-                // Solo se registran las de hoy o atrasadas.
                 btnRegistrar.visibility = if (fila.registrable) View.VISIBLE else View.GONE
                 btnRegistrar.setOnClickListener { onRegistrar(fila) }
                 tvJardin.text = fila.nombreJardin

@@ -23,8 +23,7 @@ import com.google.firebase.firestore.WriteBatch
 import java.time.LocalDate
 import java.time.Period
 
-// Los pedidos se guardan en la colección "pedidos" de Firestore; cada documento se llama como su id.
-// Al despachar un pedido descuenta el inventario y crea el cargo de la compra (módulo de Pagos).
+// Los pedidos se guardan en la colección "pedidos" de Firestore
 class PedidoRepository(
     private val clienteRepository: ClienteRepository,
     private val plantaRepository: PlantaRepository,
@@ -35,7 +34,6 @@ class PedidoRepository(
     private val baseDeDatos = FirebaseFirestore.getInstance()
     private val coleccion = baseDeDatos.collection("pedidos")
 
-    // Del más reciente al más antiguo.
     private val listaPedidos = MutableLiveData<List<Pedido>>()
     val pedidos: LiveData<List<Pedido>> get() = listaPedidos
 
@@ -55,7 +53,6 @@ class PedidoRepository(
 
     fun buscarPedido(id: Int): Pedido? = pedidos.value.orEmpty().find { it.id == id }
 
-    // Devuelve el pedido Pendiente con su id, la fecha de hoy y el precio actual de cada planta.
     fun agregarPedido(pedido: Pedido): Pedido {
         val lineas = pedido.detalle.unidas()
         require(lineas.isNotEmpty()) { "El pedido no tiene plantas" }
@@ -63,14 +60,12 @@ class PedidoRepository(
             "No existe el cliente ${pedido.clienteId}"
         }
 
-        // El precio se congela con el del catálogo al crear el pedido.
         val conPrecio = lineas.map { linea ->
             val planta = plantaRepository.buscarPlanta(linea.plantaId)
             requireNotNull(planta) { "No existe la planta ${linea.plantaId}" }
             linea.copy(precioUnitarioCentavos = planta.precioCentavos)
         }
         val nuevo = pedido.copy(
-            // Id nuevo: el mayor que ya existe + 1.
             id = (pedidos.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1,
             fecha = LocalDate.now(),
             detalle = conPrecio,
@@ -80,8 +75,6 @@ class PedidoRepository(
         return nuevo
     }
 
-    // Pendiente → Despachado (descuenta el inventario; lanza PlantaInsuficienteException si no alcanza)
-    // → Entregado.
     fun avanzarEstado(pedidoId: Int): Pedido {
         val actual = buscarPedidoOFalla(pedidoId)
         val siguiente = checkNotNull(actual.estado.siguiente()) { "El pedido $pedidoId ya no avanza" }
@@ -92,7 +85,6 @@ class PedidoRepository(
             return avanzado
         }
 
-        // Al despachar: inventario, cargo de la compra y pedido se guardan juntos (todo o nada).
         val plantas = actual.detalle.groupBy { it.plantaId }
             .mapValues { (_, lineas) -> lineas.sumOf { it.cantidad } }
         val lote = baseDeDatos.batch()
@@ -104,7 +96,6 @@ class PedidoRepository(
         return avanzado
     }
 
-    // Solo pedidos pendientes.
     fun cancelarPedido(pedidoId: Int): Pedido {
         val actual = buscarPedidoOFalla(pedidoId)
         check(actual.estado.sePuedeCancelar) { "El pedido $pedidoId ya no se puede cancelar" }
@@ -114,10 +105,7 @@ class PedidoRepository(
         return cancelado
     }
 
-    // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez.
     private fun recibirPedidos(resultado: QuerySnapshot) {
-        // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez (datos de ejemplo),
-        // o el Cliente con sesión todavía no tiene (lista vacía; el Cliente nunca escribe ejemplos).
         if (resultado.isEmpty && resultado.metadata.isFromCache) return
         if (resultado.isEmpty && clienteConSesion == null) {
             escribirDatosDeEjemplo()
@@ -126,7 +114,6 @@ class PedidoRepository(
         listaPedidos.value = resultado.documents.map { desdeDocumento(it) }.ordenados()
     }
 
-    // Cargo de la compra con fecha límite a 7 días.
     private fun crearCargoDeLaCompra(pedido: Pedido, lote: WriteBatch) {
         val cargo = Pago(
             clienteId = pedido.clienteId,
@@ -147,7 +134,6 @@ class PedidoRepository(
         mostrar(pedido)
     }
 
-    // Se muestra enseguida; Firestore lo sube cuando hay internet.
     private fun mostrar(pedido: Pedido) {
         listaPedidos.value = (pedidos.value.orEmpty().filter { it.id != pedido.id } + pedido).ordenados()
     }
@@ -177,10 +163,6 @@ class PedidoRepository(
     )
 
     private fun escribirDatosDeEjemplo() {
-        // DATOS-EJEMPLO: borrar antes de publicar
-        // clienteId 1 a 3 = María López, Juan Pérez y Ana Gómez (ClienteRepository).
-        // plantaId 1 a 4 = Bugambilia, Lavanda, Crisantemo (agotada) y Helecho (PlantaRepository).
-        // El pedido entregado no tiene movimiento en el inventario de ejemplo.
         val hoy = LocalDate.now()
         val ejemplos = listOf(
             Pedido(

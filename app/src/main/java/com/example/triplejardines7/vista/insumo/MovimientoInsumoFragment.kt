@@ -13,7 +13,6 @@ import com.example.triplejardines7.modelo.insumo.TipoMovimiento
 import com.example.triplejardines7.vistamodelo.insumo.MovimientoInsumoViewModel
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
-// Ventana inferior que se abre al tocar un insumo de la lista (destino <dialog> del grafo).
 class MovimientoInsumoFragment : BottomSheetDialogFragment() {
 
     private var _binding: FragmentMovimientoInsumoBinding? = null
@@ -36,7 +35,6 @@ class MovimientoInsumoFragment : BottomSheetDialogFragment() {
         binding.lifecycleOwner = viewLifecycleOwner
         viewModel.mostrarInsumo(requireArguments().getInt(ARG_INSUMO_ID))
 
-        // La existencia con su unidad necesita los recursos: la escribe la vista.
         viewModel.insumo.observe(viewLifecycleOwner) { insumo ->
             binding.tvExistencia.text = insumo?.let {
                 getString(

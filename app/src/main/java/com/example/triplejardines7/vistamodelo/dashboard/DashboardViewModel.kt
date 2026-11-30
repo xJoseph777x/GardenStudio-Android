@@ -12,7 +12,7 @@ import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 import java.time.LocalDate
 
-// Acceso directo de cada tarjeta a su módulo (mejora aprobada de la referencia).
+// Acceso directo de cada tarjeta a su módulo.
 enum class DashboardDestino {
     AGENDA,
     POR_REGISTRAR,
@@ -22,7 +22,6 @@ enum class DashboardDestino {
 }
 
 // Seis indicadores de hoy.
-// No tiene datos propios: los calcula con los de Visitas, Pagos, Inventario, Pedidos y Valoración.
 class DashboardViewModel : ViewModel() {
 
     private val visitaRepositorio = AppModule.provideVisitaRepository()
@@ -31,7 +30,6 @@ class DashboardViewModel : ViewModel() {
     private val pedidoRepositorio = AppModule.providePedidoRepository()
     private val calificacionRepositorio = AppModule.provideCalificacionRepository()
 
-    // El resumen se calcula de nuevo con cada cambio de los otros módulos.
     private val resumen = MediatorLiveData<ResumenDia>().also { datos ->
         datos.addSource(visitaRepositorio.visitas) { calcular() }
         datos.addSource(pagoRepositorio.pagos) { calcular() }
@@ -40,7 +38,6 @@ class DashboardViewModel : ViewModel() {
         datos.addSource(calificacionRepositorio.calificaciones) { calcular() }
     }
 
-    // El estado sale del resumen: así la pantalla lo recibe en la misma suscripción que el resumen.
     private val estado: LiveData<Estado> = resumen.map { Estado.CON_DATOS }
     val isLoading: LiveData<Boolean> = estado.map { it == Estado.CARGANDO }
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
@@ -58,12 +55,10 @@ class DashboardViewModel : ViewModel() {
     private val _navigationEvent = MutableLiveData<Event<DashboardDestino>>()
     val navigationEvent: LiveData<Event<DashboardDestino>> get() = _navigationEvent
 
-    // Visitas de hoy y servicios próximos: la Agenda.
     fun onVisitasHoy() = navegar(DashboardDestino.AGENDA)
 
     fun onServiciosProximos() = navegar(DashboardDestino.AGENDA)
 
-    // Jardines con visitas atrasadas: "Visitas por registrar" (decisión del 23/10/2026).
     fun onJardinesPendientes() = navegar(DashboardDestino.POR_REGISTRAR)
 
     fun onPagosVencidos() = navegar(DashboardDestino.PAGOS)

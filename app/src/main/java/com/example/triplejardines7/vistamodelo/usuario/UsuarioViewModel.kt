@@ -10,7 +10,7 @@ import com.example.triplejardines7.modelo.usuario.Usuario
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Fila de la lista: el usuario con el nombre de su cliente ligado (solo rol Cliente).
+// Fila de la lista
 data class FilaUsuario(
     val usuario: Usuario,
     val nombreCliente: String?
@@ -22,14 +22,12 @@ class UsuarioViewModel : ViewModel() {
     private val repositorio = AppModule.provideUsuarioRepository()
     private val clienteRepositorio = AppModule.provideClienteRepository()
 
-    // La lista se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val _filas = MediatorLiveData<List<FilaUsuario>>().also { filas ->
         filas.addSource(repositorio.usuarios) { armarFilas() }
         filas.addSource(clienteRepositorio.clientes) { armarFilas() }
     }
     val filas: LiveData<List<FilaUsuario>> get() = _filas
 
-    // Empieza cargando hasta que Firestore entrega los datos.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
@@ -46,7 +44,6 @@ class UsuarioViewModel : ViewModel() {
     }
 
     private fun armarFilas() {
-        // Todavía no llegan de Firestore.
         val usuarios = repositorio.usuarios.value ?: return
         val clientes = clienteRepositorio.clientes.value ?: return
         val clientePorId = clientes.associateBy { it.id }

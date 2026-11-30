@@ -13,7 +13,7 @@ import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 import java.math.BigDecimal
 
-// Fila del historial de mantenimiento: un registro de visita del jardín con el nombre del jardinero.
+// Fila del historial de mantenimiento
 data class FilaHistorialJardin(
     val registro: RegistroVisita,
     val nombreJardinero: String
@@ -21,7 +21,6 @@ data class FilaHistorialJardin(
 
 class JardinDetalleViewModel : ViewModel() {
 
-    // El Cliente no ve los botones del personal (tarea 94).
     val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
 
     private val repositorio = AppModule.provideJardinRepository()
@@ -31,7 +30,6 @@ class JardinDetalleViewModel : ViewModel() {
     private val usuarioRepositorio = AppModule.provideUsuarioRepository()
     private var jardinId = 0
 
-    // El jardín se busca en la lista cada vez que cambia: así aparece aunque Firestore tarde en entregarla.
     private val idElegido = MutableLiveData<Int>()
     private val jardin: LiveData<Jardin?> =
         idElegido.switchMap { id -> repositorio.jardines.map { lista -> lista.find { it.id == id } } }
@@ -42,7 +40,6 @@ class JardinDetalleViewModel : ViewModel() {
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasJardin: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // El nombre del cliente se vuelve a buscar cuando cambia el jardín o llegan los clientes.
     private val _nombreCliente = MediatorLiveData("").also { nombre ->
         nombre.addSource(jardin) { nombre.value = buscarNombreCliente() }
         nombre.addSource(clienteRepositorio.clientes) { nombre.value = buscarNombreCliente() }
@@ -63,7 +60,6 @@ class JardinDetalleViewModel : ViewModel() {
     private val _programarVisita = MutableLiveData<Event<Int>>()
     val programarVisitaEvent: LiveData<Event<Int>> get() = _programarVisita
 
-    // El historial se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val _historial = MediatorLiveData<List<FilaHistorialJardin>>().also { historial ->
         historial.addSource(registroRepositorio.registros) { armarHistorial() }
         historial.addSource(visitaRepositorio.visitas) { armarHistorial() }
@@ -101,7 +97,6 @@ class JardinDetalleViewModel : ViewModel() {
         return clienteRepositorio.buscarCliente(clienteId)?.nombres?.nombreCompleto.orEmpty()
     }
 
-    // 25000 centésimas se muestran como "250" y 8050 como "80.5".
     private fun formatearSuperficie(centesimas: Int): String =
         BigDecimal(centesimas).movePointLeft(2).stripTrailingZeros().toPlainString()
 }

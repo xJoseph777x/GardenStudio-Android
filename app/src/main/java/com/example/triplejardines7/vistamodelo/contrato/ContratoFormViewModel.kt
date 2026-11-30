@@ -31,16 +31,14 @@ enum class FechaContrato {
     FIN
 }
 
-// Pedido al Fragment para abrir el selector de una de las dos fechas, con su valor actual.
 data class SelectorFechaContrato(val campo: FechaContrato, val fecha: LocalDate?)
 
-// Por qué no se pudieron programar las visitas del contrato (tarea 96).
 enum class ErrorVisitasContrato {
     HORARIO_OCUPADO,
     DEMASIADAS
 }
 
-// Alta de contrato. Al guardarlo se generan sus mensualidades y se programan sus visitas.
+// Alta de contrato.
 class ContratoFormViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideContratoRepository()
@@ -52,7 +50,6 @@ class ContratoFormViewModel : ViewModel() {
     private val _cliente = MutableLiveData<Cliente?>(null)
     val cliente: LiveData<Cliente?> get() = _cliente
 
-    // Solo los jardines del cliente elegido.
     val jardines: LiveData<List<Jardin>> = MediatorLiveData<List<Jardin>>().also { lista ->
         lista.addSource(jardinRepositorio.jardines) { lista.value = armarJardines() }
         lista.addSource(_cliente) { lista.value = armarJardines() }
@@ -67,7 +64,6 @@ class ContratoFormViewModel : ViewModel() {
     val visitas = MutableLiveData("")
     val mensualidad = MutableLiveData("")
 
-    // Se proponen los jardineros de la zona del jardín elegido; si no hay ninguno, todos (tarea 96).
     val jardineros: LiveData<List<Jardinero>> = MediatorLiveData<List<Jardinero>>().also { lista ->
         lista.addSource(todosLosJardineros) { lista.value = armarJardineros() }
         lista.addSource(_jardin) { lista.value = armarJardineros() }
@@ -82,7 +78,6 @@ class ContratoFormViewModel : ViewModel() {
     private val _elegirHora = MutableLiveData<Event<SelectorHora>>()
     val elegirHoraEvent: LiveData<Event<SelectorHora>> get() = _elegirHora
 
-    // null si no hubo error al programar las visitas.
     private val _errorVisitas = MutableLiveData<ErrorVisitasContrato?>(null)
     val errorVisitas: LiveData<ErrorVisitasContrato?> get() = _errorVisitas
 
@@ -91,14 +86,12 @@ class ContratoFormViewModel : ViewModel() {
     private val _fechaFin = MutableLiveData<LocalDate?>(null)
     val fechaFinTexto: LiveData<String> = _fechaFin.map { it?.let(::formatearFecha).orEmpty() }
 
-    // Cuántas mensualidades se generarán con la vigencia elegida (0 si aún no es válida).
     val numeroMensualidades: LiveData<Int> = MediatorLiveData<Int>().also { numero ->
         numero.addSource(_fechaInicio) { numero.value = contarMensualidades() }
         numero.addSource(_fechaFin) { numero.value = contarMensualidades() }
     }
     val tieneMensualidades: LiveData<Boolean> = numeroMensualidades.map { it > 0 }
 
-    // Cuántas visitas se programarán en la Agenda (0 si aún faltan datos).
     val numeroVisitas: LiveData<Int> = MediatorLiveData<Int>().also { numero ->
         numero.addSource(_fechaInicio) { numero.value = contarVisitas() }
         numero.addSource(_fechaFin) { numero.value = contarVisitas() }
@@ -110,7 +103,6 @@ class ContratoFormViewModel : ViewModel() {
     private val _elegirFecha = MutableLiveData<Event<SelectorFechaContrato>>()
     val elegirFechaEvent: LiveData<Event<SelectorFechaContrato>> get() = _elegirFecha
 
-    // En memoria se guarda al instante: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _errores = MutableLiveData<Map<CampoContrato, ErrorCampo>>(emptyMap())
@@ -122,7 +114,6 @@ class ContratoFormViewModel : ViewModel() {
     private val _errorAlGuardar = MutableLiveData<Event<Unit>>()
     val errorAlGuardar: LiveData<Event<Unit>> get() = _errorAlGuardar
 
-    // Al cambiar de cliente se quita el jardín, que era del anterior (y con él, el jardinero).
     fun onClienteSeleccionado(cliente: Cliente) {
         if (_cliente.value?.id == cliente.id) return
         _cliente.value = cliente
@@ -131,7 +122,6 @@ class ContratoFormViewModel : ViewModel() {
         limpiarErrores()
     }
 
-    // Al cambiar de jardín se quita el jardinero: puede ser de otra zona.
     fun onJardinSeleccionado(jardin: Jardin) {
         if (_jardin.value?.id != jardin.id) _jardinero.value = null
         _jardin.value = jardin
@@ -220,14 +210,12 @@ class ContratoFormViewModel : ViewModel() {
 
     private fun contarMensualidades(): Int = contratoDePrueba(1)?.fechasMensualidad()?.size ?: 0
 
-    // Sin hora todavía, se cuentan también las de hoy.
     private fun contarVisitas(): Int {
         val visitasPorMes = leerCantidad(visitas.value.orEmpty())?.takeIf { it in 1..31 } ?: return 0
         val contrato = contratoDePrueba(visitasPorMes) ?: return 0
         return contrato.visitas(0, _hora.value ?: LocalTime.MAX, LocalDateTime.now()).size
     }
 
-    // Contrato con la vigencia elegida, solo para contar; null si la vigencia aún no es válida.
     private fun contratoDePrueba(visitasPorMes: Int): Contrato? {
         val inicio = _fechaInicio.value
         val fin = _fechaFin.value

@@ -47,7 +47,6 @@ class EstadoCuentaFragment : Fragment() {
         binding.rvMovimientos.adapter = adapter
         viewModel.filas.observe(viewLifecycleOwner) { adapter.submitList(it) }
 
-        // Un renglón por contrato activo: "Servicio · Jardín". Los textos necesitan Context.
         viewModel.contratos.observe(viewLifecycleOwner) { contratos ->
             binding.tvContrato.text = if (contratos.isEmpty()) {
                 getString(R.string.estado_cuenta_sin_contrato)

@@ -27,7 +27,7 @@
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
-        <!-- Opciones de jardín (los que tienen trabajos) y de tipo de servicio: las pone el Fragment. -->
+        <!-- Opciones de jardín (los que tienen trabajos) y de tipo de servicio -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -69,7 +69,6 @@
 
         </LinearLayout>
 
-        <!-- El Fragment avisa al ViewModel al cambiarla. -->
         <com.google.android.material.checkbox.MaterialCheckBox
             android:id="@+id/cbSoloDestacados"
             android:layout_width="wrap_content"

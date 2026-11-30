@@ -49,7 +49,6 @@ class PedidoDetalleFragment : Fragment() {
         binding.rvDetalle.adapter = adapter
         viewModel.filas.observe(viewLifecycleOwner) { adapter.submitList(it) }
 
-        // Texto y color del estado: necesitan Context.
         viewModel.estado.observe(viewLifecycleOwner) { estado ->
             estado?.let {
                 binding.tvEstado.setText(it.textoRes())
@@ -96,7 +95,6 @@ class PedidoDetalleFragment : Fragment() {
         dialogo.show()
     }
 
-    // Líneas del detalle: sin aviso de existencia ni botón Quitar.
     private class LineaAdapter : ListAdapter<FilaDetallePedido, LineaAdapter.LineaViewHolder>(LineaDiff) {
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LineaViewHolder {

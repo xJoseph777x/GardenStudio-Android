@@ -16,13 +16,12 @@ import com.google.firebase.firestore.QuerySnapshot
 import com.google.firebase.firestore.WriteBatch
 import java.time.LocalDate
 
-// Los cargos se guardan en la colección "pagos" de Firestore; cada documento se llama como su id.
+// Los cargos se guardan en la colección "pagos" de Firestore
 class PagoRepository(private val clienteRepository: ClienteRepository) {
 
     private val baseDeDatos = FirebaseFirestore.getInstance()
     private val coleccion = baseDeDatos.collection("pagos")
 
-    // Todos los cargos, también los futuros; del más reciente al más antiguo por fecha límite.
     private val listaPagos = MutableLiveData<List<Pago>>()
     val pagos: LiveData<List<Pago>> get() = listaPagos
 
@@ -42,7 +41,6 @@ class PagoRepository(private val clienteRepository: ClienteRepository) {
 
     fun buscarPago(id: Int): Pago? = pagos.value.orEmpty().find { it.id == id }
 
-    // Servicio adicional del formulario de pagos: se guarda solo.
     fun crearCargos(cargos: List<Pago>): List<Pago> {
         val lote = baseDeDatos.batch()
         val nuevos = crearCargos(cargos, lote)
@@ -50,8 +48,6 @@ class PagoRepository(private val clienteRepository: ClienteRepository) {
         return nuevos
     }
 
-    // Cargos nuevos (mensualidades de un contrato o compra de un pedido), anotados en el lote de quien
-    // los pide para guardarse juntos. Todo o nada. Devuelve los cargos con su id.
     fun crearCargos(cargos: List<Pago>, lote: WriteBatch): List<Pago> {
         for (cargo in cargos) {
             require(cargo.montoCentavos > 0) { "El monto debe ser mayor que 0" }
@@ -60,18 +56,15 @@ class PagoRepository(private val clienteRepository: ClienteRepository) {
             }
         }
 
-        // Ids nuevos: desde el mayor que ya existe + 1.
         val primerId = (pagos.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1
         val nuevos = cargos.mapIndexed { i, cargo -> cargo.copy(id = primerId + i) }
         for (cargo in nuevos) {
             lote.set(coleccion.document(cargo.id.toString()), aDocumento(cargo))
         }
-        // Se muestran enseguida; Firestore los sube cuando hay internet.
         listaPagos.value = (pagos.value.orEmpty() + nuevos).ordenados()
         return nuevos
     }
 
-    // Liquida un cargo sin pagar. La fecha de pago no puede ser futura.
     fun registrarPago(pagoId: Int, fechaPago: LocalDate): Pago {
         val actual = buscarPago(pagoId) ?: throw NoSuchElementException("No existe el cargo $pagoId")
         check(!actual.pagado) { "El cargo $pagoId ya está pagado" }
@@ -84,10 +77,7 @@ class PagoRepository(private val clienteRepository: ClienteRepository) {
         return pagado
     }
 
-    // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez.
     private fun recibirPagos(resultado: QuerySnapshot) {
-        // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez (datos de ejemplo),
-        // o el Cliente con sesión todavía no tiene (lista vacía; el Cliente nunca escribe ejemplos).
         if (resultado.isEmpty && resultado.metadata.isFromCache) return
         if (resultado.isEmpty && clienteConSesion == null) {
             escribirDatosDeEjemplo()
@@ -121,11 +111,6 @@ class PagoRepository(private val clienteRepository: ClienteRepository) {
     )
 
     private fun escribirDatosDeEjemplo() {
-        // DATOS-EJEMPLO: borrar antes de publicar
-        // Mensualidades de los contratos de ejemplo (contratosDeEjemplo): pagadas a tiempo hasta el mes
-        // pasado, menos la última del contrato 2 (Juan Pérez), que queda vencida.
-        // Además, la compra del pedido 1 (María López, entregado y pagado) y un servicio adicional
-        // de Ana Gómez (clienteId 3) vencido hace 2 días.
         val hoy = LocalDate.now()
         val inicioMes = hoy.withDayOfMonth(1)
         val mensualidades = contratosDeEjemplo(hoy).flatMap { contrato ->

@@ -5,8 +5,7 @@ import com.example.triplejardines7.modelo.registro.TipoServicio
 import com.example.triplejardines7.modelo.visita.Visita
 import java.time.LocalDate
 
-// Trabajo del portafolio (módulo 12): un registro de visita con al menos una foto (decisión del
-// 23/10/2026). El destacado es dato del portafolio, no del registro.
+// Trabajo del portafolio
 data class TrabajoPortafolio(
     val registroId: Int,
     val visitaId: Int,
@@ -20,8 +19,7 @@ data class TrabajoPortafolio(
 
 fun RegistroVisita.tieneFotos(): Boolean = fotoAntes != null || fotoDespues != null
 
-// Destacados primero y luego del más reciente al más antiguo. Se quedan fuera los registros
-// sin fotos y los que no tienen su visita (no se sabría de qué jardín son).
+// Destacados primero y luego del más reciente al más antiguo.
 fun armarPortafolio(
     registros: List<RegistroVisita>,
     visitas: List<Visita>,
@@ -44,6 +42,5 @@ fun armarPortafolio(
                 destacado = registro.id in destacados
             )
         }
-        // sortedBy es estable: dentro de cada grupo se conserva el orden por fecha.
         .sortedBy { !it.destacado }
 }

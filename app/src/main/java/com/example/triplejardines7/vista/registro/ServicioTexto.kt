@@ -5,7 +5,6 @@ import com.example.triplejardines7.R
 import com.example.triplejardines7.modelo.registro.Actividad
 import com.example.triplejardines7.modelo.registro.TipoServicio
 
-// Texto visible de los tipos de servicio y de su checklist (los ViewModels no usan Context).
 @StringRes
 fun TipoServicio.textoRes(): Int = when (this) {
     TipoServicio.PODA -> R.string.tipo_servicio_poda

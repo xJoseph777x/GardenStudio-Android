@@ -28,7 +28,7 @@
             android:textAppearance="@style/TextAppearance.Material3.HeadlineSmall"
             android:textColor="?attr/colorOnSurface" />
 
-        <!-- Opciones de zona ("Todas" y las zonas de la agenda): las pone el Fragment. -->
+        <!-- Opciones de zona ("Todas" y las zonas de la agenda) -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/tilZona"
             style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"

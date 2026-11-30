@@ -14,14 +14,12 @@ import com.example.triplejardines7.modelo.visita.Visita
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Visita a reasignar con su jardín, su jardinero actual y los jardineros que se proponen.
 data class DetalleReasignacion(
     val visita: Visita,
     val nombreJardin: String,
     val zona: String,
     val jardineroActual: String,
     val opciones: List<Jardinero>,
-    // true: las opciones son de la zona de la visita; false: no hay otros en la zona y se muestran todos.
     val soloZona: Boolean
 )
 
@@ -30,8 +28,7 @@ enum class ErrorReasignar {
     HORARIO_OCUPADO
 }
 
-// Reasignar el jardinero de una visita programada. Se proponen los jardineros de la zona del jardín;
-// si no hay otros, todos.
+// Reasignar el jardinero de una visita programada.
 class ReasignarVisitaViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideVisitaRepository()
@@ -40,8 +37,6 @@ class ReasignarVisitaViewModel : ViewModel() {
     private var visitaId = 0
     private var detalleArmado = false
 
-    // Se arma una sola vez, cuando ya llegaron las visitas, los jardines y los jardineros. Si se volviera a armar
-    // después de reasignar, el jardinero actual cambiaría antes de cerrar la pantalla.
     private val _detalle = MediatorLiveData<DetalleReasignacion?>().also { datos ->
         datos.addSource(repositorio.visitas) { armarDetalle() }
         datos.addSource(jardinRepositorio.jardines) { armarDetalle() }
@@ -56,7 +51,6 @@ class ReasignarVisitaViewModel : ViewModel() {
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasVisita: LiveData<Boolean> = estado.map { it == Estado.CON_DATOS }
 
-    // Firestore guarda primero en el teléfono: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     val fechaHora: LiveData<String> = _detalle.map { d ->
@@ -87,14 +81,12 @@ class ReasignarVisitaViewModel : ViewModel() {
 
     private fun armarDetalle() {
         if (visitaId == 0 || detalleArmado) return
-        // Todavía no llegan de Firestore.
         val visitas = repositorio.visitas.value ?: return
         val jardines = jardinRepositorio.jardines.value ?: return
         val jardineros = usuarioRepositorio.jardineros.value ?: return
         detalleArmado = true
 
         val visita = visitas.find { it.id == visitaId }
-        // Solo se reasignan visitas programadas.
         if (visita == null || visita.estado != EstadoVisita.PROGRAMADA) {
             _detalle.value = null
             return

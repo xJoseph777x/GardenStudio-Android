@@ -1,15 +1,9 @@
 rules_version = '2';
 
-// Reglas de Firestore de Garden Studio (tareas 91 a 97).
-// Solo leen y escriben los usuarios de la app con sesión de Firebase Authentication; además se revisa
-// la forma de cada documento. El Cliente solo lee sus datos personales y de dinero, y solo escribe
-// sus calificaciones (tarea 94). Solo el Administrador crea usuarios, salvo la cuenta de Cliente que
-// una persona se crea en el Login (tarea 93).
-// Se publican copiando este archivo en la consola de Firebase: Firestore Database → Reglas → Publicar.
+// Reglas de Firestore de Garden Studio.
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Cualquier cuenta de Authentication, también la que se está registrando en el Login.
     function conCuenta() {
       return request.auth != null;
     }
@@ -19,7 +13,6 @@ service cloud.firestore {
     }
 
     // Tiene sesión y es usuario de la app: su documento "usuarios/<uid>" existe.
-    // (Cualquiera puede crearse una cuenta en Authentication, pero no su documento.)
     function conSesion() {
       return conCuenta() && exists(documentoDeUsuario());
     }
@@ -42,6 +35,11 @@ service cloud.firestore {
       return conSesion() && miUsuario().rol == 'CLIENTE' && miUsuario().clienteId == clienteId;
     }
 
+    // Vendedor con sesión, con ese id.
+    function esVendedorDe(vendedorId) {
+      return conSesion() && miUsuario().rol == 'VENDEDOR' && miUsuario().id == vendedorId;
+    }
+
     // Datos personales o de dinero: el personal, o el Cliente si son suyos.
     function puedeVer(clienteId) {
       return esPersonal() || esClienteDe(clienteId);
@@ -54,20 +52,17 @@ service cloud.firestore {
       return esClienteDe(jardin.clienteId);
     }
 
-    // Quien crea un cliente o un usuario deja su contador al día en el mismo lote.
     function contadorAlDia(nombre, id) {
       return getAfter(/databases/$(database)/documents/contadores/$(nombre)).data.ultimoId >= id;
     }
 
-    // Registro en el Login: la cuenta todavía no tiene usuario y, en el mismo lote, crea uno ligado
-    // a este cliente.
+    // Registro en el Login: crea su usuario y su cliente en el mismo lote.
     function registraSuCliente() {
       return conCuenta() && !exists(documentoDeUsuario())
         && getAfter(documentoDeUsuario()).data.clienteId == datos().id;
     }
 
-    // Registro en el Login: su propio usuario, rol Cliente, con el nombre de usuario de su correo y
-    // ligado a un cliente que no existía y que se crea en el mismo lote.
+    // Registro en el Login: su propio usuario, con rol Cliente.
     function seRegistraComoCliente(uid) {
       return conCuenta() && request.auth.uid == uid
         && datos().rol == 'CLIENTE' && datos().zona == null && datos().clienteId is int
@@ -76,7 +71,6 @@ service cloud.firestore {
         && existsAfter(/databases/$(database)/documents/clientes/$(string(datos().clienteId)));
     }
 
-    // Registro en el Login: el contador sube justo hasta los ids de su cliente y su usuario nuevos.
     function contadorDeSuRegistro(nombre) {
       let usuarioNuevo = getAfter(documentoDeUsuario()).data;
       return conCuenta() && !exists(documentoDeUsuario()) && usuarioNuevo.rol == 'CLIENTE'
@@ -105,7 +99,6 @@ service cloud.firestore {
       return valor == null || valor is int;
     }
 
-    // Últimos ids usados de clientes y usuarios; solo números, los lee cualquier cuenta (tarea 94).
     match /contadores/{nombre} {
       allow read: if conCuenta();
       allow create, update: if nombre in ['clientes', 'usuarios']
@@ -123,12 +116,11 @@ service cloud.firestore {
         && datos().correos is list && datos().telefonos is list;
     }
 
-    // El documento se llama como la cuenta de Authentication (uid); el id entero va dentro.
     // La contraseña no está aquí: la guarda Authentication.
-    // El Cliente lee su propio documento y a los jardineros (sus nombres salen en el historial).
+    // Usuarios de la app.
     match /usuarios/{uid} {
       allow read: if esPersonal() || (conCuenta() && request.auth.uid == uid)
-        || (conSesion() && resource.data.rol == 'JARDINERO');
+        || (conSesion() && (resource.data.rol == 'JARDINERO' || resource.data.rol == 'VENDEDOR'));
       allow create: if (esAdministrador() || seRegistraComoCliente(uid))
         && contadorAlDia('usuarios', datos().id)
         && soloCampos(['id', 'nombre', 'apellidoPaterno', 'apellidoMaterno', 'curp', 'rfc', 'fechaNacimiento',
@@ -154,6 +146,10 @@ service cloud.firestore {
         && soloCampos(['id', 'nombre', 'precioCentavos', 'temporada', 'cuidados', 'riego', 'poda', 'fertilizacion',
                        'foto'])
         && datos().nombre is string && datos().precioCentavos is int && datos().temporada is string;
+      allow update: if esAdministrador()
+        && datos().diff(resource.data).affectedKeys().hasOnly(['foto'])
+        && datos().foto is string && datos().foto.matches('planta-' + docId + '-[0-9]+')
+        && existsAfter(/databases/$(database)/documents/fotos/$(datos().foto));
     }
 
     // La existencia cambia con entradas, ajustes, consumos y ventas.
@@ -233,29 +229,27 @@ service cloud.firestore {
         && enteroOVacio(datos().usuarioId);
     }
 
-    // Fotos del catálogo y del registro de visitas, en JPEG reducido (tarea 95). Se guardan en el mismo
-    // lote que su planta o su registro y no se cambian. No tienen datos personales.
     match /fotos/{nombre} {
       allow read: if conSesion();
-      allow create: if esPersonal() && nombre.matches('planta-[0-9]+|registro-[0-9]+-(antes|despues)')
-        && soloCampos(['bytes']) && datos().bytes is bytes && datos().bytes.size() <= 1000000;
+      allow create: if soloCampos(['bytes']) && datos().bytes is bytes && datos().bytes.size() <= 1000000
+        && ((esPersonal() && nombre.matches('planta-[0-9]+|registro-[0-9]+-(antes|despues)'))
+            || (esAdministrador() && nombre.matches('planta-[0-9]+-[0-9]+')));
+      allow delete: if esAdministrador() && nombre.matches('planta-[0-9]+(-[0-9]+)?');
     }
 
-    // Conversación de cada cliente con el personal (tarea 97). El nombre del documento lo pone
-    // Firestore. Cada quien escribe con su propio id: el Cliente en su conversación y el personal en
-    // cualquiera. No se cambian ni se borran.
+    // No se cambian ni se borran. La hora la pone el servidor.
     match /mensajes/{docId} {
-      allow read: if puedeVer(resource.data.clienteId);
-      allow create: if soloCampos(['clienteId', 'texto', 'fechaHora', 'autorId', 'autorNombre', 'delCliente'])
-        && datos().clienteId is int && datos().texto is string
-        && datos().texto.size() >= 1 && datos().texto.size() <= 500
-        && datos().fechaHora is string && datos().autorNombre is string && datos().autorId is int
+      allow read: if esAdministrador() || esClienteDe(resource.data.clienteId)
+        || esVendedorDe(resource.data.vendedorId);
+      allow create: if soloCampos(['clienteId', 'vendedorId', 'texto', 'fechaHora', 'autorId', 'autorNombre', 'delCliente'])
+        && datos().clienteId is int && datos().vendedorId is int && datos().vendedorId > 0
+        && datos().texto is string && datos().texto.size() >= 1 && datos().texto.size() <= 500
+        && datos().fechaHora == request.time && datos().autorNombre is string && datos().autorId is int
         && ((datos().delCliente == true && esClienteDe(datos().clienteId))
-            || (datos().delCliente == false && esPersonal()))
+            || (datos().delCliente == false && (esAdministrador() || esVendedorDe(datos().vendedorId))))
         && datos().autorId == miUsuario().id;
     }
 
-    // El documento se llama como el registro destacado; quitar el destacado lo borra.
     match /destacados/{docId} {
       allow read: if conSesion();
       allow create: if esPersonal() && soloCampos(['registroId'])

@@ -2,8 +2,7 @@ package com.example.triplejardines7.modelo.pedido
 
 import java.time.LocalDate
 
-// Estados del pedido (decisión del 23/10/2026): avanzan en orden Pendiente → Despachado → Entregado.
-// Solo se cancela si está Pendiente, para no tener que devolver existencias al inventario.
+// Estados del pedido
 enum class EstadoPedido {
     PENDIENTE,
     DESPACHADO,
@@ -19,7 +18,7 @@ enum class EstadoPedido {
     val sePuedeCancelar: Boolean get() = this == PENDIENTE
 }
 
-// Línea del pedido (clase de asociación de la referencia). El precio se congela al crear el pedido.
+// Línea del pedido.
 data class DetallePedido(
     val plantaId: Int,
     val cantidad: Int,
@@ -28,7 +27,7 @@ data class DetallePedido(
     val subtotalCentavos: Int get() = cantidad * precioUnitarioCentavos
 }
 
-// Pedido de plantas de un cliente (módulo 9). Al despacharse descuenta el inventario.
+// Pedido de plantas de un cliente.
 data class Pedido(
     val id: Int = 0,
     val clienteId: Int,

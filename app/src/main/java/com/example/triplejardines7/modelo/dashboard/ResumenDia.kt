@@ -11,10 +11,10 @@ import com.example.triplejardines7.modelo.visita.Visita
 import java.time.LocalDate
 import java.time.Period
 
-// Días hacia adelante que cuenta "Servicios próximos" (decisión del 23/10/2026).
+// Días hacia adelante que cuenta "Servicios próximos".
 const val DIAS_SERVICIOS_PROXIMOS = 7
 
-// Resumen del día (módulo 2). No tiene tabla propia: se calcula con los otros módulos.
+// Resumen del día.
 data class ResumenDia(
     val visitasHoy: Int,
     val jardinesPendientes: Int,
@@ -24,14 +24,10 @@ data class ResumenDia(
     val pedidosPendientes: Int,
     val visitasPorCalificar: Int
 ) {
-    // "Actividades pendientes": pedidos por despachar más visitas por calificar.
     val actividadesPendientes: Int get() = pedidosPendientes + visitasPorCalificar
 }
 
-// Definiciones del 23/10/2026: visitas de hoy = programadas con fecha de hoy; jardines pendientes =
-// jardines distintos con visitas atrasadas; pagos vencidos = cargos con estado Vencido; insumos bajos =
-// existencia menor que el mínimo; servicios próximos = programadas de mañana a dentro de 7 días;
-// pedidos pendientes = estado Pendiente; por calificar = realizadas sin calificación.
+// Definiciones del 23/10/2026
 fun calcularResumenDia(
     hoy: LocalDate,
     visitas: List<Visita>,

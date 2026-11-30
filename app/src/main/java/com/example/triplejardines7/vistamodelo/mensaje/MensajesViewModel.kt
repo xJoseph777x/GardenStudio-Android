@@ -13,32 +13,31 @@ import com.example.triplejardines7.modelo.mensaje.validarMensaje
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Mensaje de la conversación; esMio = lo escribió este lado (el Cliente o el personal), va a la derecha.
+// Mensaje de la conversación
 data class FilaMensaje(
     val mensaje: Mensaje,
     val esMio: Boolean
 )
 
-// Conversación de un cliente con Garden Studio (tarea 97). La abren el Cliente (desde Mi perfil) y el
-// personal (desde Mensajes).
 class MensajesViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideMensajeRepository()
     private val clienteRepositorio = AppModule.provideClienteRepository()
+    private val usuarioRepositorio = AppModule.provideUsuarioRepository()
     private var clienteId = 0
+    private var vendedorId = 0
 
-    // El personal ve el nombre del cliente; el Cliente, la ayuda de qué puede pedir.
     val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
 
-    // La conversación se busca en la lista cada vez que cambia: así llegan los mensajes nuevos.
     private val clienteActual = MutableLiveData<Int>()
-    val filas: LiveData<List<FilaMensaje>> = clienteActual.switchMap { id ->
+    private val vendedorActual = MutableLiveData<Int>()
+    val filas: LiveData<List<FilaMensaje>> = vendedorActual.switchMap { vendedor ->
         repositorio.mensajes.map { lista ->
-            lista.filter { it.clienteId == id }.map { FilaMensaje(it, esMio = it.delCliente != esPersonal) }
+            lista.filter { it.clienteId == clienteId && it.vendedorId == vendedor }
+                .map { FilaMensaje(it, esMio = it.delCliente != esPersonal) }
         }
     }
 
-    // Empieza cargando hasta que Firestore entrega los mensajes.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
@@ -51,8 +50,13 @@ class MensajesViewModel : ViewModel() {
         clienteRepositorio.clientes.map { lista -> lista.find { it.id == id }?.nombres?.nombreCompleto.orEmpty() }
     }
 
-    // Texto que se escribe (doble vía).
+    val nombreVendedor: LiveData<String> = vendedorActual.switchMap { id ->
+        usuarioRepositorio.usuarios.map { lista -> lista.find { it.id == id }?.nombres?.nombreCompleto.orEmpty() }
+    }
+
     val texto = MutableLiveData("")
+
+    val puedeEnviar: LiveData<Boolean> = texto.map { it.isNotBlank() }
 
     private val _errorTexto = MutableLiveData<ErrorCampo?>(null)
     val errorTexto: LiveData<ErrorCampo?> get() = _errorTexto
@@ -60,10 +64,12 @@ class MensajesViewModel : ViewModel() {
     private val _errorAlEnviar = MutableLiveData<Event<Unit>>()
     val errorAlEnviar: LiveData<Event<Unit>> get() = _errorAlEnviar
 
-    fun mostrarConversacion(id: Int) {
-        if (id == clienteId) return
-        clienteId = id
-        clienteActual.value = id
+    fun mostrarConversacion(cliente: Int, vendedor: Int) {
+        if (cliente == clienteId && vendedor == vendedorId) return
+        clienteId = cliente
+        vendedorId = vendedor
+        clienteActual.value = cliente
+        vendedorActual.value = vendedor
     }
 
     fun enviar() {
@@ -73,7 +79,7 @@ class MensajesViewModel : ViewModel() {
         if (error != null) return
 
         try {
-            repositorio.enviarMensaje(clienteId, escrito)
+            repositorio.enviarMensaje(clienteId, vendedorId, escrito)
             texto.value = ""
         } catch (e: Exception) {
             _errorAlEnviar.value = Event(Unit)

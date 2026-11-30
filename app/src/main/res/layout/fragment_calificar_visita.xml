@@ -59,7 +59,6 @@
                 android:orientation="vertical"
                 android:visibility="@{viewModel.hasVisita ? View.VISIBLE : View.GONE}">
 
-                <!-- Datos de la visita realizada. -->
                 <com.google.android.material.card.MaterialCardView
                     android:id="@+id/cardVisita"
                     style="@style/Widget.Material3.CardView.Filled"
@@ -115,7 +114,6 @@
                     android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
                     android:textColor="?attr/colorOnSurface" />
 
-                <!-- Calificación de 1 a 5 (doble vía). -->
                 <RatingBar
                     android:id="@+id/ratingCalificacion"
                     android:layout_width="wrap_content"
@@ -168,7 +166,6 @@
                     android:text="@string/calificar_visita_enviar"
                     android:textAllCaps="false" />
 
-                <!-- Sin calificar: la visita queda en "Por calificar" del ranking. -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnOmitir"
                     style="@style/Widget.Material3.Button.TextButton"

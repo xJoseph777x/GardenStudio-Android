@@ -28,10 +28,9 @@ data class EstadoCuenta(
     val filas: List<FilaPago>
 )
 
-// Estado de cuenta de un cliente: cargos exigibles, lo pagado y el adeudo.
+// Estado de cuenta de un cliente
 class EstadoCuentaViewModel : ViewModel() {
 
-    // El Cliente no ve los botones del personal (tarea 94).
     val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
 
     private val repositorio = AppModule.providePagoRepository()
@@ -40,7 +39,6 @@ class EstadoCuentaViewModel : ViewModel() {
     private val contratoRepositorio = AppModule.provideContratoRepository()
     private var clienteId = 0
 
-    // Null si el cliente no existe. Se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val cuenta = MediatorLiveData<EstadoCuenta?>().also { datos ->
         datos.addSource(repositorio.pagos) { armarCuenta() }
         datos.addSource(clienteRepositorio.clientes) { armarCuenta() }
@@ -48,7 +46,6 @@ class EstadoCuentaViewModel : ViewModel() {
         datos.addSource(contratoRepositorio.contratos) { armarCuenta() }
     }
 
-    // Empieza cargando hasta que Firestore entrega todos sus datos.
     private val pantalla = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(cuenta) { estado -> datos.value = if (estado == null) Estado.ERROR else Estado.CON_DATOS }
     }
@@ -79,7 +76,6 @@ class EstadoCuentaViewModel : ViewModel() {
         armarCuenta()
     }
 
-    // Solo los cargos sin pagar abren el alta de pago.
     fun onCargoSeleccionado(fila: FilaPago) {
         if (!fila.pago.pagado) _irAPagarCargo.value = Event(fila.pago.id)
     }
@@ -90,7 +86,6 @@ class EstadoCuentaViewModel : ViewModel() {
 
     private fun armarCuenta() {
         if (clienteId == 0) return
-        // Todavía no llegan de Firestore.
         val clientes = clienteRepositorio.clientes.value ?: return
         val pagos = repositorio.pagos.value ?: return
         val jardines = jardinRepositorio.jardines.value ?: return

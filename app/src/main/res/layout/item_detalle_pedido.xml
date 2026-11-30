@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Línea del pedido. Se usa en el alta (con aviso de existencia y Quitar) y en el detalle (sin ellos):
-     el ViewHolder de cada pantalla decide qué se ve. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"

@@ -19,15 +19,12 @@ import com.example.triplejardines7.vistamodelo.aviso.AvisosViewModel
 
 class MainActivity : AppCompatActivity() {
 
-    // Los avisos (tarea 98) son de toda la app, no de una pantalla.
     private val avisosViewModel: AvisosViewModel by viewModels()
 
-    // Se escuchan también con la app en segundo plano: por eso observeForever, que se quita al cerrar.
     private val alLlegarAvisos = Observer<AvisosDelUsuario?> { avisos ->
         if (avisos != null) mostrarAvisosNuevos(this, avisos)
     }
 
-    // Si el usuario niega el permiso, la app funciona igual, sin avisos.
     private val pedirPermisoDeAvisos = registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,7 +47,6 @@ class MainActivity : AppCompatActivity() {
         super.onDestroy()
     }
 
-    // Android 13 o más nuevo pide permiso para mostrar notificaciones.
     private fun pedirPermisoSiFalta() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
         val permiso = Manifest.permission.POST_NOTIFICATIONS

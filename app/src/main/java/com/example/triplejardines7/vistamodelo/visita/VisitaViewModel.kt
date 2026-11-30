@@ -14,7 +14,7 @@ import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 import java.time.LocalDate
 
-// Fila de la agenda: la visita con los nombres de su jardín, cliente y jardinero, y la zona del jardín.
+// Fila de la agenda
 data class FilaVisita(
     val visita: Visita,
     val nombreJardin: String,
@@ -30,9 +30,7 @@ enum class VisitaMensaje {
     ERROR_CANCELAR
 }
 
-// Agenda: todas las visitas programadas, por fecha y hora; las atrasadas sin registrar salen marcadas.
-// Con soloPorRegistrar (tarjeta "Registro de visitas" del menú) solo se ven las de hoy y las atrasadas.
-// Un jardinero con sesión solo ve las suyas.
+// Agenda
 class VisitaViewModel : ViewModel() {
 
     private val repositorio = AppModule.provideVisitaRepository()
@@ -47,11 +45,9 @@ class VisitaViewModel : ViewModel() {
     private val _filtroZona = MutableLiveData<String?>(null)
     val filtroZona: LiveData<String?> get() = _filtroZona
 
-    // Zonas de las visitas que se muestran, para el filtro; null en el filtro = todas.
     private val _zonas = MutableLiveData<List<String>>(emptyList())
     val zonas: LiveData<List<String>> get() = _zonas
 
-    // La lista se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val _filas = MediatorLiveData<List<FilaVisita>>().also { filas ->
         filas.addSource(repositorio.visitas) { armarFilas() }
         filas.addSource(jardinRepositorio.jardines) { armarFilas() }
@@ -62,7 +58,6 @@ class VisitaViewModel : ViewModel() {
     }
     val filas: LiveData<List<FilaVisita>> get() = _filas
 
-    // Empieza cargando hasta que Firestore entrega los datos.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(repositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
@@ -104,7 +99,6 @@ class VisitaViewModel : ViewModel() {
         _irARegistrar.value = Event(visitaId)
     }
 
-    // El Fragment pide confirmación antes de llamar aquí.
     fun onCancelarVisita(visitaId: Int) {
         try {
             repositorio.cancelarVisita(visitaId)

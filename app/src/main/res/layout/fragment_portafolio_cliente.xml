@@ -66,7 +66,6 @@
             android:orientation="vertical"
             android:visibility="@{viewModel.hasJardin ? View.VISIBLE : View.GONE}">
 
-            <!-- Jardines del cliente: las opciones las pone el Fragment. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilJardin"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -138,7 +137,6 @@
                 android:visibility="@{viewModel.sinTrabajos ? View.VISIBLE : View.GONE}"
                 tools:visibility="gone" />
 
-            <!-- Trabajos del jardín elegido, por fecha: las filas las llena el ViewHolder. -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvTrabajos"
                 android:layout_width="match_parent"

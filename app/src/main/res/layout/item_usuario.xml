@@ -45,7 +45,6 @@
             android:textColor="?attr/colorOnSurfaceVariant"
             tools:text="Usuario: carlos" />
 
-        <!-- Zona (Jardinero) o cliente ligado (Cliente): el ViewHolder lo oculta en los otros roles. -->
         <TextView
             android:id="@+id/tvDetalle"
             android:layout_width="match_parent"

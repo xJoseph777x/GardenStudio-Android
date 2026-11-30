@@ -14,9 +14,11 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.triplejardines7.R
 import com.example.triplejardines7.databinding.FragmentConversacionesBinding
+import com.example.triplejardines7.vistamodelo.mensaje.ConQuien
 import com.example.triplejardines7.vistamodelo.mensaje.ConversacionesViewModel
 import com.example.triplejardines7.vistamodelo.mensaje.FilaConversacion
 import com.example.triplejardines7.vistamodelo.visita.formatearFechaHora
+import java.time.ZoneId
 
 class ConversacionesFragment : Fragment() {
 
@@ -39,17 +41,20 @@ class ConversacionesFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        val adapter = ConversacionAdapter { viewModel.onConversacionSeleccionada(it.clienteId) }
+        val adapter = ConversacionAdapter(viewModel.conQuien) { viewModel.onConversacionSeleccionada(it) }
         binding.rvConversaciones.layoutManager = LinearLayoutManager(requireContext())
         binding.rvConversaciones.adapter = adapter
 
         viewModel.filas.observe(viewLifecycleOwner) { adapter.submitList(it) }
 
         viewModel.irAConversacion.observe(viewLifecycleOwner) { evento ->
-            evento.getContentIfNotHandled()?.let { clienteId ->
+            evento.getContentIfNotHandled()?.let { fila ->
                 findNavController().navigate(
                     R.id.action_conversaciones_to_mensajes,
-                    Bundle().apply { putInt(MensajesFragment.ARG_CLIENTE_ID, clienteId) }
+                    Bundle().apply {
+                        putInt(MensajesFragment.ARG_CLIENTE_ID, fila.clienteId)
+                        putInt(MensajesFragment.ARG_VENDEDOR_ID, fila.vendedorId)
+                    }
                 )
             }
         }
@@ -62,6 +67,7 @@ class ConversacionesFragment : Fragment() {
     }
 
     private class ConversacionAdapter(
+        private val conQuien: ConQuien,
         private val onClick: (FilaConversacion) -> Unit
     ) : ListAdapter<FilaConversacion, ConversacionAdapter.ConversacionViewHolder>(ConversacionDiff) {
 
@@ -72,7 +78,7 @@ class ConversacionesFragment : Fragment() {
         }
 
         override fun onBindViewHolder(holder: ConversacionViewHolder, position: Int) {
-            holder.bind(getItem(position), onClick)
+            holder.bind(getItem(position), conQuien, onClick)
         }
 
         class ConversacionViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -81,11 +87,26 @@ class ConversacionesFragment : Fragment() {
             private val tvUltimo: TextView = itemView.findViewById(R.id.tvUltimo)
             private val tvPorResponder: TextView = itemView.findViewById(R.id.tvPorResponder)
 
-            fun bind(fila: FilaConversacion, onClick: (FilaConversacion) -> Unit) {
-                val fecha = fila.ultimo.fechaHora
-                tvFechaHora.text = formatearFechaHora(fecha.toLocalDate(), fecha.toLocalTime())
-                tvCliente.text = fila.nombreCliente
-                tvUltimo.text = fila.ultimo.texto
+            fun bind(fila: FilaConversacion, conQuien: ConQuien, onClick: (FilaConversacion) -> Unit) {
+                val context = itemView.context
+                tvCliente.text = when (conQuien) {
+                    ConQuien.VENDEDOR -> fila.nombreVendedor
+                    ConQuien.CLIENTE -> fila.nombreCliente
+                    ConQuien.LOS_DOS -> context.getString(
+                        R.string.conversaciones_cliente_con_vendedor, fila.nombreCliente, fila.nombreVendedor
+                    )
+                }
+
+                val ultimo = fila.ultimo
+                if (ultimo == null) {
+                    tvFechaHora.visibility = View.GONE
+                    tvUltimo.text = context.getString(R.string.mensajes_vacio)
+                } else {
+                    tvFechaHora.visibility = View.VISIBLE
+                    val local = ultimo.fechaHora.atZone(ZoneId.systemDefault())
+                    tvFechaHora.text = formatearFechaHora(local.toLocalDate(), local.toLocalTime())
+                    tvUltimo.text = ultimo.texto
+                }
                 tvPorResponder.visibility = if (fila.porResponder) View.VISIBLE else View.GONE
                 itemView.setOnClickListener { onClick(fila) }
             }
@@ -93,7 +114,7 @@ class ConversacionesFragment : Fragment() {
 
         private object ConversacionDiff : DiffUtil.ItemCallback<FilaConversacion>() {
             override fun areItemsTheSame(oldItem: FilaConversacion, newItem: FilaConversacion): Boolean =
-                oldItem.clienteId == newItem.clienteId
+                oldItem.clienteId == newItem.clienteId && oldItem.vendedorId == newItem.vendedorId
 
             override fun areContentsTheSame(oldItem: FilaConversacion, newItem: FilaConversacion): Boolean =
                 oldItem == newItem

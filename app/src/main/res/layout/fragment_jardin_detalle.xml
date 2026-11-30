@@ -52,7 +52,6 @@
                 android:visibility="@{viewModel.hasError ? View.VISIBLE : View.GONE}"
                 tools:visibility="visible" />
 
-            <!-- Contenido: solo se muestra cuando el jardín se cargó. -->
             <LinearLayout
                 android:id="@+id/layoutContenido"
                 android:layout_width="match_parent"
@@ -106,7 +105,6 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Sección: Características -->
                 <TextView
                     android:id="@+id/tvSeccionCaracteristicas"
                     android:layout_width="match_parent"
@@ -163,7 +161,6 @@
 
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Sección: Historial de mantenimiento -->
                 <TextView
                     android:id="@+id/tvSeccionHistorial"
                     android:layout_width="match_parent"
@@ -184,7 +181,6 @@
                     android:visibility="@{viewModel.sinHistorial ? View.VISIBLE : View.GONE}"
                     tools:visibility="gone" />
 
-                <!-- Historial de mantenimiento: registros de las visitas del jardín (módulo 8). Las filas las llena el ViewHolder. -->
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/rvHistorial"
                     android:layout_width="match_parent"
@@ -194,7 +190,6 @@
                     tools:itemCount="3"
                     tools:listitem="@layout/item_historial_jardin" />
 
-                <!-- Abre el alta de visita (módulo 7) con este jardín ya elegido. -->
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnProgramarVisita"
                     style="@style/Widget.Material3.Button.OutlinedButton"

@@ -262,7 +262,6 @@
                         android:textColor="?attr/colorOnSurface"
                         tools:text="0" />
 
-                    <!-- Detalle: pedidos por despachar y visitas por calificar. -->
                     <TextView
                         android:id="@+id/tvActividadesPendientesDetalle"
                         android:layout_width="match_parent"

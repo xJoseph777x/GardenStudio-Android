@@ -11,7 +11,6 @@ import com.example.triplejardines7.modelo.visita.Visita
 import com.example.triplejardines7.vistamodelo.Estado
 import com.example.triplejardines7.vistamodelo.Event
 
-// Visita realizada sin calificación, con los nombres de su jardín, cliente y jardinero.
 data class FilaPorCalificar(
     val visita: Visita,
     val nombreJardin: String,
@@ -19,8 +18,7 @@ data class FilaPorCalificar(
     val nombreJardinero: String
 )
 
-// Visitas por calificar: las realizadas sin calificación, de la más reciente a la más antigua.
-// Con clienteId ("Calificar servicios" del perfil del cliente) solo las de sus jardines.
+// Visitas por calificar
 class PorCalificarViewModel : ViewModel() {
 
     private val visitaRepositorio = AppModule.provideVisitaRepository()
@@ -30,7 +28,6 @@ class PorCalificarViewModel : ViewModel() {
     private val usuarioRepositorio = AppModule.provideUsuarioRepository()
     private val clienteId = MutableLiveData<Int?>(null)
 
-    // La lista se vuelve a armar cuando cambia cualquiera de sus fuentes: al calificar, la visita sale.
     private val _filas = MediatorLiveData<List<FilaPorCalificar>>().also { filas ->
         filas.addSource(visitaRepositorio.visitas) { armarFilas() }
         filas.addSource(calificacionRepositorio.calificaciones) { armarFilas() }
@@ -41,7 +38,6 @@ class PorCalificarViewModel : ViewModel() {
     }
     val filas: LiveData<List<FilaPorCalificar>> get() = _filas
 
-    // Empieza cargando hasta que Firestore entrega los datos.
     private val estado = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(filas) { lista -> datos.value = if (lista.isEmpty()) Estado.VACIO else Estado.CON_DATOS }
         datos.addSource(calificacionRepositorio.errorAlCargar) { error -> if (error) datos.value = Estado.ERROR }
@@ -50,11 +46,9 @@ class PorCalificarViewModel : ViewModel() {
     val hasError: LiveData<Boolean> = estado.map { it == Estado.ERROR }
     val hasEmpty: LiveData<Boolean> = estado.map { it == Estado.VACIO }
 
-    // Id de la visita a calificar.
     private val _irACalificar = MutableLiveData<Event<Int>>()
     val irACalificar: LiveData<Event<Int>> get() = _irACalificar
 
-    // id es el cliente de "Calificar servicios", o null para ver las de todos.
     fun mostrarVisitas(id: Int?) {
         if (clienteId.value != id) clienteId.value = id
     }
@@ -64,7 +58,6 @@ class PorCalificarViewModel : ViewModel() {
     }
 
     private fun armarFilas() {
-        // Todavía no llegan de Firestore.
         val visitas = visitaRepositorio.visitas.value ?: return
         val calificaciones = calificacionRepositorio.calificaciones.value ?: return
         val jardines = jardinRepositorio.jardines.value ?: return

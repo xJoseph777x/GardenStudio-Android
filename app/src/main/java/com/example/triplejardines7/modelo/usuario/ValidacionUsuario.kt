@@ -5,6 +5,7 @@ import com.example.triplejardines7.modelo.comun.Nombres
 
 // Firebase Authentication también pide al menos 6 caracteres.
 const val CONTRASENA_MINIMA = 6
+const val CONTRASENA_MAXIMA = 27
 
 enum class CampoUsuario {
     NOMBRE,
@@ -17,8 +18,6 @@ enum class CampoUsuario {
 }
 
 // Datos del alta de usuario tal como se llenan en la pantalla.
-// Obligatorios: nombre, apellido paterno, usuario, contraseña (mínimo 6) y rol; la zona si es
-// Jardinero y el cliente ligado si es Cliente. El apellido materno es opcional.
 data class DatosUsuario(
     val nombre: String,
     val apellidoPaterno: String,
@@ -30,7 +29,6 @@ data class DatosUsuario(
     val clienteId: Int?
 ) {
 
-    // Errores por campo; vacío si los datos son válidos.
     fun validar(): Map<CampoUsuario, ErrorCampo> {
         val errores = mutableMapOf<CampoUsuario, ErrorCampo>()
         if (nombre.isBlank()) errores[CampoUsuario.NOMBRE] = ErrorCampo.OBLIGATORIO
@@ -41,7 +39,7 @@ data class DatosUsuario(
         }
         when {
             contrasena.isEmpty() -> errores[CampoUsuario.CONTRASENA] = ErrorCampo.OBLIGATORIO
-            contrasena.length < CONTRASENA_MINIMA ->
+            contrasena.length < CONTRASENA_MINIMA || contrasena.length > CONTRASENA_MAXIMA ->
                 errores[CampoUsuario.CONTRASENA] = ErrorCampo.FORMATO_INVALIDO
         }
         if (rol == null) errores[CampoUsuario.ROL] = ErrorCampo.OBLIGATORIO
@@ -50,8 +48,6 @@ data class DatosUsuario(
         return errores
     }
 
-    // Llamar solo con datos válidos (validar() vacío). La contraseña no va en el usuario:
-    // se le pasa aparte a Firebase Authentication.
     fun aUsuario(): Usuario {
         val elegido = rol ?: Rol.VENDEDOR
         return Usuario(
@@ -64,7 +60,6 @@ data class DatosUsuario(
     }
 
     companion object {
-        // De 3 a 20 letras minúsculas, números, punto o guion bajo.
         private val FORMATO_NOMBRE_USUARIO = Regex("^[a-z0-9._]{3,20}$")
 
         fun normalizarNombreUsuario(nombreUsuario: String): String = nombreUsuario.trim().lowercase()

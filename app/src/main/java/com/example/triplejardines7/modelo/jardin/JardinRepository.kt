@@ -14,7 +14,7 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.MetadataChanges
 import com.google.firebase.firestore.QuerySnapshot
 
-// Los jardines se guardan en la colección "jardines" de Firestore; cada documento se llama como su id.
+// Los jardines se guardan en la colección "jardines" de Firestore
 class JardinRepository(private val clienteRepository: ClienteRepository) {
 
     private val baseDeDatos = FirebaseFirestore.getInstance()
@@ -50,7 +50,6 @@ class JardinRepository(private val clienteRepository: ClienteRepository) {
             "No existe el cliente ${jardin.clienteId}"
         }
 
-        // Id nuevo: el mayor que ya existe + 1.
         val nuevo = jardin.copy(id = (jardines.value.orEmpty().maxOfOrNull { it.id } ?: 0) + 1)
         coleccion.document(nuevo.id.toString()).set(aDocumento(nuevo))
             .addOnFailureListener { Log.e("JardinRepository", "No se pudo guardar el jardín", it) }
@@ -59,8 +58,6 @@ class JardinRepository(private val clienteRepository: ClienteRepository) {
     }
 
     private fun recibirJardines(resultado: QuerySnapshot) {
-        // Vacía en la caché: se espera al servidor. Vacía en el servidor: primera vez (datos de ejemplo),
-        // o el Cliente con sesión todavía no tiene (lista vacía; el Cliente nunca escribe ejemplos).
         if (resultado.isEmpty && resultado.metadata.isFromCache) return
         if (resultado.isEmpty && clienteConSesion == null) {
             escribirDatosDeEjemplo()
@@ -90,8 +87,6 @@ class JardinRepository(private val clienteRepository: ClienteRepository) {
     )
 
     private fun escribirDatosDeEjemplo() {
-        // DATOS-EJEMPLO: borrar antes de publicar
-        // clienteId 1 = María López y 2 = Juan Pérez (datos de ejemplo de ClienteRepository).
         val ejemplos = listOf(
             Jardin(
                 id = 1,

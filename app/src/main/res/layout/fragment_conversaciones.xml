@@ -10,8 +10,7 @@
             name="viewModel"
             type="com.example.triplejardines7.vistamodelo.mensaje.ConversacionesViewModel" />
     </data>
-
-    <!-- Mensajes de los clientes (tarea 97): un renglón por cliente. -->
+    
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -53,7 +52,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="@string/conversaciones_vacio"
+            android:text="@{viewModel.esCliente ? @string/conversaciones_sin_vendedores : @string/conversaciones_vacio}"
             android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:visibility="@{viewModel.hasEmpty ? View.VISIBLE : View.GONE}"

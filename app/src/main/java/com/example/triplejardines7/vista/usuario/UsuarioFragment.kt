@@ -81,7 +81,6 @@ class UsuarioFragment : Fragment() {
                 tvNombre.text = usuario.nombres.nombreCompleto
                 tvNombreUsuario.text = context.getString(R.string.usuario_nombre_usuario, usuario.nombreUsuario)
                 tvRol.setText(usuario.rol.textoRes())
-                // Zona del jardinero o cliente ligado; nada para los otros roles.
                 val detalle = when {
                     usuario.zona != null -> context.getString(R.string.jardin_zona, usuario.zona)
                     fila.nombreCliente != null -> context.getString(R.string.visita_cliente, fila.nombreCliente)

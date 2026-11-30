@@ -21,7 +21,6 @@ data class PedidoCompleto(
     val filas: List<FilaDetallePedido>
 )
 
-// Lo que el Fragment debe confirmar antes de que el ViewModel cambie el pedido.
 enum class ConfirmacionPedido {
     DESPACHAR,
     ENTREGAR,
@@ -35,10 +34,9 @@ enum class PedidoMensaje {
     SIN_EXISTENCIA
 }
 
-// Detalle del pedido y su seguimiento: Pendiente → Despachado → Entregado, o Cancelado.
+// Detalle del pedido y su seguimiento
 class PedidoDetalleViewModel : ViewModel() {
 
-    // El Cliente no ve los botones del personal (tarea 94).
     val esPersonal: Boolean = AppModule.provideAuthRepository().esPersonal
 
     private val repositorio = AppModule.providePedidoRepository()
@@ -46,14 +44,12 @@ class PedidoDetalleViewModel : ViewModel() {
     private val plantaRepositorio = AppModule.providePlantaRepository()
     private var pedidoId = 0
 
-    // Null si el pedido no existe. Se vuelve a armar cuando cambia cualquiera de sus fuentes.
     private val completo = MediatorLiveData<PedidoCompleto?>().also { datos ->
         datos.addSource(repositorio.pedidos) { armarPedido() }
         datos.addSource(clienteRepositorio.clientes) { armarPedido() }
         datos.addSource(plantaRepositorio.plantas) { armarPedido() }
     }
 
-    // Empieza cargando hasta que Firestore entrega los pedidos, los clientes y las plantas.
     private val pantalla = MediatorLiveData(Estado.CARGANDO).also { datos ->
         datos.addSource(completo) { pedido -> datos.value = if (pedido == null) Estado.ERROR else Estado.CON_DATOS }
     }
@@ -68,18 +64,15 @@ class PedidoDetalleViewModel : ViewModel() {
     val total: LiveData<String> = completo.map { it?.pedido?.let { p -> Dinero.formatear(p.totalCentavos) }.orEmpty() }
     val filas: LiveData<List<FilaDetallePedido>> = completo.map { it?.filas.orEmpty() }
 
-    // Botones de seguimiento: el siguiente paso (oculto si no hay) y cancelar (solo Pendiente).
     val tieneSiguiente: LiveData<Boolean> = estado.map { esPersonal && it?.siguiente() != null }
     val siguienteEsEntregado: LiveData<Boolean> = estado.map { it?.siguiente() == EstadoPedido.ENTREGADO }
     val sePuedeCancelar: LiveData<Boolean> = estado.map { esPersonal && it?.sePuedeCancelar == true }
 
-    // En memoria el cambio es inmediato: nunca se ve "guardando".
     val isSaving: LiveData<Boolean> = MutableLiveData(false)
 
     private val _confirmar = MutableLiveData<Event<ConfirmacionPedido>>()
     val confirmarEvent: LiveData<Event<ConfirmacionPedido>> get() = _confirmar
 
-    // Planta que falta en el inventario, para el mensaje SIN_EXISTENCIA.
     var plantaSinExistencia = ""
         private set
 
@@ -103,7 +96,6 @@ class PedidoDetalleViewModel : ViewModel() {
         if (estado.value?.sePuedeCancelar == true) _confirmar.value = Event(ConfirmacionPedido.CANCELAR)
     }
 
-    // Lo llama el Fragment después de la confirmación.
     fun confirmar(accion: ConfirmacionPedido) {
         try {
             if (accion == ConfirmacionPedido.CANCELAR) {
@@ -123,7 +115,6 @@ class PedidoDetalleViewModel : ViewModel() {
 
     private fun armarPedido() {
         if (pedidoId == 0) return
-        // Todavía no llegan de Firestore.
         val pedidos = repositorio.pedidos.value ?: return
         val clientes = clienteRepositorio.clientes.value ?: return
         val plantas = plantaRepositorio.plantas.value ?: return

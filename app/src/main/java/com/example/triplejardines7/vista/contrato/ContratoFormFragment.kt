@@ -38,7 +38,6 @@ class ContratoFormFragment : Fragment() {
 
     private val viewModel: ContratoFormViewModel by viewModels()
 
-    // Opciones de los menús, en el mismo orden que sus textos.
     private var clientes: List<Cliente> = emptyList()
     private var jardines: List<Jardin> = emptyList()
     private var jardineros: List<Jardinero> = emptyList()
@@ -57,7 +56,6 @@ class ContratoFormFragment : Fragment() {
         binding.viewModel = viewModel
         binding.lifecycleOwner = viewLifecycleOwner
 
-        // Los textos de las opciones necesitan Context: los pone la vista.
         binding.etServicio.setSimpleItems(TipoServicio.entries.map { getString(it.textoRes()) }.toTypedArray())
         binding.etServicio.setOnItemClickListener { _, _, posicion, _ ->
             viewModel.onServicioSeleccionado(TipoServicio.entries[posicion])
@@ -112,7 +110,6 @@ class ContratoFormFragment : Fragment() {
         viewModel.elegirFechaEvent.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let { mostrarSelectorFecha(it.campo, it.fecha) }
         }
-        // Si la pantalla giró con un selector abierto, se le vuelve a poner su respuesta.
         FechaContrato.entries.forEach { campo ->
             (childFragmentManager.findFragmentByTag(campo.tag()) as? MaterialDatePicker<*>)
                 ?.let { escucharFecha(campo, it) }
@@ -140,8 +137,6 @@ class ContratoFormFragment : Fragment() {
         _binding = null
     }
 
-    // Los errores de los campos y el de las visitas (horario ocupado en el jardinero; demasiadas en
-    // las visitas al mes).
     private fun mostrarErrores() {
         val errores = viewModel.errores.value.orEmpty()
         CampoContrato.entries.forEach { campo ->
@@ -176,8 +171,6 @@ class ContratoFormFragment : Fragment() {
         }
     }
 
-    // MaterialDatePicker trabaja con milisegundos en UTC; se convierten sin zona horaria.
-    // El inicio puede ser pasado (contratos que ya corren).
     private fun mostrarSelectorFecha(campo: FechaContrato, actual: LocalDate?) {
         val inicial = actual ?: LocalDate.now()
         val picker = MaterialDatePicker.Builder.datePicker()

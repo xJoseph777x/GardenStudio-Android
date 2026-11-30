@@ -42,7 +42,6 @@
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall"
                 android:textColor="?attr/colorOnSurfaceVariant" />
 
-            <!-- Sección: Datos -->
             <TextView
                 android:id="@+id/tvSeccionDatos"
                 android:layout_width="match_parent"
@@ -69,7 +68,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Opciones de tipo, unidad y planta: las pone el Fragment (setSimpleItems). -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilTipo"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -102,7 +100,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Solo para insumos de tipo planta. -->
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/tilPlanta"
                 style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
@@ -122,7 +119,6 @@
 
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Sección: Existencias -->
             <TextView
                 android:id="@+id/tvSeccionExistencias"
                 android:layout_width="match_parent"

@@ -46,10 +46,8 @@ class RegistroVisitaFragment : Fragment() {
 
     private val viewModel: RegistroVisitaViewModel by viewModels()
 
-    // Insumos que muestra el menú, en el mismo orden que sus textos.
     private var insumos: List<Insumo> = emptyList()
 
-    // Un selector por foto, para saber a cuál va la elegida aunque la pantalla gire.
     private val elegirFotoAntes = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) guardarFoto(FotoRegistro.ANTES, uri)
     }
@@ -72,7 +70,6 @@ class RegistroVisitaFragment : Fragment() {
         binding.lifecycleOwner = viewLifecycleOwner
         viewModel.mostrarVisita(requireArguments().getInt(ARG_VISITA_ID))
 
-        // Tipo de servicio: los textos necesitan Context, por eso las opciones las pone la vista.
         binding.etTipoServicio.setSimpleItems(TipoServicio.entries.map { getString(it.textoRes()) }.toTypedArray())
         binding.etTipoServicio.setOnItemClickListener { _, _, posicion, _ ->
             viewModel.onTipoSeleccionado(TipoServicio.entries[posicion])
@@ -88,7 +85,6 @@ class RegistroVisitaFragment : Fragment() {
         binding.rvActividades.adapter = actividadAdapter
         viewModel.actividades.observe(viewLifecycleOwner) { actividadAdapter.submitList(it) }
 
-        // Insumos.
         binding.etInsumo.setOnItemClickListener { _, _, posicion, _ ->
             insumos.getOrNull(posicion)?.let { viewModel.onInsumoSeleccionado(it) }
         }
@@ -121,7 +117,6 @@ class RegistroVisitaFragment : Fragment() {
             }
         }
 
-        // Fotos: sin foto, la tarjeta queda vacía con su texto.
         viewModel.fotoAntes.observe(viewLifecycleOwner) { mostrar(binding.ivFotoAntes, it) }
         viewModel.fotoDespues.observe(viewLifecycleOwner) { mostrar(binding.ivFotoDespues, it) }
         viewModel.elegirFotoEvent.observe(viewLifecycleOwner) { event ->
@@ -149,8 +144,6 @@ class RegistroVisitaFragment : Fragment() {
             Snackbar.make(binding.root, mensaje, Snackbar.LENGTH_LONG).show()
         }
 
-        // Al cerrar el registro se pide la calificación (módulo 11). La acción saca el registro de la
-        // pila: al enviar u omitir se regresa a la Agenda.
         viewModel.guardado.observe(viewLifecycleOwner) { event ->
             event.getContentIfNotHandled()?.let {
                 Toast.makeText(requireContext(), R.string.registro_visita_guardado, Toast.LENGTH_SHORT).show()
@@ -185,7 +178,6 @@ class RegistroVisitaFragment : Fragment() {
         }
     }
 
-    // La foto se reduce a JPEG para guardarla en Firestore (tarea 95).
     private fun guardarFoto(cual: FotoRegistro, uri: Uri) {
         viewLifecycleOwner.lifecycleScope.launch {
             comprimirFoto(requireContext(), uri)?.let { viewModel.onFotoElegida(cual, it) }
@@ -210,7 +202,6 @@ class RegistroVisitaFragment : Fragment() {
             private val cbActividad: MaterialCheckBox = itemView.findViewById(R.id.cbActividad)
 
             fun bind(fila: FilaActividad, onCambio: (Actividad, Boolean) -> Unit) {
-                // Sin listener mientras se pone el valor, para no avisar un cambio que no hizo el usuario.
                 cbActividad.setOnCheckedChangeListener(null)
                 cbActividad.setText(fila.actividad.textoRes())
                 cbActividad.isChecked = fila.marcada
