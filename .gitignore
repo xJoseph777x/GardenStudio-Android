@@ -17,3 +17,6 @@
 local.properties
 
 .idea/
+
+# Configuración de Firebase propia de cada desarrollador (ver README)
+app/google-services.json
