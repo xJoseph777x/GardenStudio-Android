@@ -50,8 +50,6 @@ Necesitas Android Studio y un proyecto propio de Firebase:
 ./gradlew :app:assembleDebug
 ```
 
-Para crear el primer usuario administrador hay que crear su cuenta y su documento `usuarios/<uid>` con rol `ADMINISTRADOR` desde la consola de Firebase; después el resto se gestiona desde la app.
-
 ## Módulos
 
 1. Login y roles · 2. Dashboard · 3. Clientes · 4. Jardines · 5. Catálogo de plantas · 6. Inventario · 7. Agenda de visitas · 8. Registro de visitas · 9. Pedidos · 10. Pagos y contratos · 11. Valoración de jardineros · 12. Portafolio · 13. Reportes. Además: mensajes entre el Cliente y el personal, y avisos del sistema.
